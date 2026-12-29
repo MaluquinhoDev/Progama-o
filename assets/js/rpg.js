@@ -116,7 +116,7 @@ function updateNPCs(){
   state.lastNpcSchedule=slot;
   const ana=api.npc.find(n=>n.id==="ana"),beto=api.npc.find(n=>n.id==="beto");
   if(ana){const p=slot===0?{x:12,y:8}:slot===2?{x:15,y:17}:{x:13,y:10};ana.x=p.x*api.T+16;ana.y=p.y*api.T+16}
-  if(beto){const p=slot===0?{x:29,y:15}:slot===1?{x:17,y:8}:{x:30,y:14};beto.x=p.x*api.T+16;beto.y=p.y*api.T+16}
+  if(beto){const p=slot===0?{x:29,y:15}:slot===1?{x:19,y:8}:{x:30,y:14};beto.x=p.x*api.T+16;beto.y=p.y*api.T+16}
 }
 function update(dt){
   state.attackCooldown=Math.max(0,state.attackCooldown-dt);
@@ -280,7 +280,7 @@ document.getElementById("craftClose").onclick=()=>document.getElementById("craft
 document.getElementById("modsClose").onclick=()=>document.getElementById("modsModal").classList.add("hidden");
 document.getElementById("achievementsClose").onclick=()=>document.getElementById("achievementsModal").classList.add("hidden");
 document.getElementById("characterClose").onclick=()=>document.getElementById("characterModal").classList.add("hidden");
-document.getElementById("craftBtn").onclick=()=>{const s=nearStation();openCrafting(s?s.station.kind:"workbench")};
+document.getElementById("craftBtn").onclick=()=>{const s=nearStation();if(!s){api.toast("Aproxime-se da bancada ou da forja para fabricar.");return}openCrafting(s.station.kind)};
 document.getElementById("modsBtn").onclick=openMods;
 document.getElementById("achievementsBtn").onclick=openAchievements;
 document.getElementById("characterBtn").onclick=openCharacter;
