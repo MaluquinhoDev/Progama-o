@@ -19,6 +19,8 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 **Sistemas do jogo:**
 - Mundo 2D em blocos com movimentação, colisões, personagens, recursos e exploração.
 - Inventário, coleta de recursos por proximidade, objetivos, diálogos com escolhas e progressão vinculada às respostas corretas.
+- Salvamento automático local de posição, mapa alterado, inventário, missões e progresso da oficina; sem conta, servidor ou conexão externa.
+- Oficina com editor sequencial, execução simulada dos comandos, saída do programa e depuração com indicação da linha problemática.
 - Oficina de Portugol com montagem de uma sequência de instruções, validação da ordem e dicas adaptativas após erros.
 - Restauração da estação altera o cenário; iluminação muda suavemente conforme o horário do mundo.
 - Mapa do mundo.
