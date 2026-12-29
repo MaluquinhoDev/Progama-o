@@ -4,7 +4,7 @@ Jogos didáticos interativos para acompanhar o curso de Lógica de Programação
 
 ## Jogo disponível
 
-### A Fronteira das Linguagens — Moodle 1.1, 1.2 e 1.4
+### A Fronteira das Linguagens — Moodle 1.1, 1.2, 1.4 e 1.6
 
 Um pequeno mundo explorável em blocos, inspirado na sensação de exploração de jogos sandbox. O jogador caminha pelo vale, encontra personagens, conversa, consulta placas e constrói uma sequência de instruções em Portugol.
 
@@ -20,7 +20,7 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Mundo 2D em blocos com movimentação, colisões, personagens, recursos e exploração.
 - Inventário, coleta de recursos por proximidade, objetivos, diálogos com escolhas e progressão vinculada às respostas corretas.
 - Salvamento automático local de posição, mapa alterado, inventário, missões e progresso da oficina; sem conta, servidor ou conexão externa.
-- Oficina narrativa da aula 1.4 com editor de código-fonte, reconstrução de instrução, correção de erro de sintaxe, execução simulada e comparação da saída com o objetivo.
+- Oficina narrativa da aula 1.4 com editor de código-fonte, reconstrução de instrução, correção de erro de sintaxe, execução simulada e comparação da saída com o objetivo.\n- Aula 1.6: oficina do Núcleo de Memória, com declaração, atribuição, reatribuição, operações aritméticas simples e tipos `inteiro`, `real`, `logico`, `caracter` e `cadeia`.\n- Interpretador didático restrito, sem `eval()`, com tabela de memória, rastreamento por instrução, saída, validação de tipos e erros explicados.\n- Quatro desafios progressivos: guardar um valor, substituir um valor, usar o valor anterior numa operação e combinar tipos.
 - Desafios progressivos: inserir `escreva()` dentro de `funcao inicio()`, corrigir uma chave ausente e completar um programa com múltiplas mensagens.
 - Pistas graduais, feedback imediato, console de saída e persistência do estágio da oficina.
 - Oficina de Portugol com montagem de uma sequência de instruções, validação da ordem e dicas adaptativas após erros.
