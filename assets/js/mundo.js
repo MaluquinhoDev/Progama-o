@@ -3,7 +3,7 @@
 const canvas=document.getElementById("world"),ctx=canvas.getContext("2d"),mapCanvas=document.getElementById("mapCanvas"),mctx=mapCanvas.getContext("2d");
 const W=48,H=32,T=32,world=Array.from({length:H},()=>Array(W).fill("grass"));
 const player={x:7*T+16,y:7*T+16,px:7*T+16,py:7*T+16,speed:141,dir:"down"};
-const keys={},inventory=new Map(),events=[],runtimeErrors=[],testHistory=[],frameSamples=[],renderSamples=[],updateSamples=[];let tick=performance.now(),last=performance.now(),frames=0,fps=0,frameTime=0,frameTimeAverage=0,frameTimeMin=Infinity,frameTimeMax=0,frameTimeWindowMin=0,frameTimeWindowMax=0,renderTime=0,updateTime=0,renderTimeAverage=0,updateTimeAverage=0,renderTimeMax=0,updateTimeMax=0,slowFrames=0,verySlowFrames=0,frameP95=0,frameP99=0,metricsWindowMs=0,metricsSampleCount=0,visibleTiles=0,drawCalls=0,collisions=0,collisionWindow=0,collisionsPerSecond=0,blockedXTotal=0,blockedYTotal=0,blockedXWindow=0,blockedYWindow=0,blockedXPerSecond=0,blockedYPerSecond=0,near=[],showGrid=false,showHit=false,debugOpen=false,activeDialog=null,toastTimer=0,day=8*60,quests=0,interacted=new Set(),lastTile="grama",lastObject="nenhum",lastNearCount=-1,performanceObserver=null,sequenceMistakes=0,programRuns=0,programChallengeStage=1,programChallengeDone=false,lastProgramOutput=[],variableStage=1,variableDone=false,variableRuns=0,variableMistakes=0,lastVariableMemory={},lastVariableTrace=[],lastVariableOutput=[],worldRestored=false,lastSaveAt=0,concepts=new Set();
+const keys={},inventory=new Map(),events=[],runtimeErrors=[],testHistory=[],frameSamples=[],renderSamples=[],updateSamples=[];let tick=performance.now(),last=performance.now(),frames=0,fps=0,frameTime=0,frameTimeAverage=0,frameTimeMin=Infinity,frameTimeMax=0,frameTimeWindowMin=0,frameTimeWindowMax=0,renderTime=0,updateTime=0,renderTimeAverage=0,updateTimeAverage=0,renderTimeMax=0,updateTimeMax=0,slowFrames=0,verySlowFrames=0,frameP95=0,frameP99=0,metricsWindowMs=0,metricsSampleCount=0,visibleTiles=0,drawCalls=0,collisions=0,collisionWindow=0,collisionsPerSecond=0,blockedXTotal=0,blockedYTotal=0,blockedXWindow=0,blockedYWindow=0,blockedXPerSecond=0,blockedYPerSecond=0,near=[],showGrid=false,showHit=false,debugOpen=false,activeDialog=null,toastTimer=0,day=8*60,quests=0,interacted=new Set(),lastTile="grama",lastObject="nenhum",lastNearCount=-1,performanceObserver=null,sequenceMistakes=0,programRuns=0,programChallengeStage=1,programChallengeDone=false,lastProgramOutput=[],variableStage=1,variableDone=false,variableRuns=0,variableMistakes=0,lastVariableMemory={},lastVariableTrace=[],lastVariableOutput=[],worldRestored=false,lastSaveAt=0,concepts=new Set(),storyFlags=new Set(),variableHintLevel=0;
 const SAVE_KEY="fronteira-linguagens-save-v1";
 let isResetting=false;
 function resetGameProgress(){if(!window.confirm("Começar um jogo novo? Todo o progresso salvo neste navegador será apagado."))return;isResetting=true;try{localStorage.removeItem(SAVE_KEY)}catch(err){isResetting=false;toast("NÃO FOI POSSÍVEL APAGAR O SALVAMENTO");log("Falha ao apagar progresso: "+err.message);return}location.reload()}
@@ -15,7 +15,7 @@ const itemData={leaf:["🍃","Folha"],stone:["🪨","Pedra"],wood:["🪵","Madei
 function log(s){events.push({time:new Date().toISOString(),message:String(s)});if(events.length>300)events.shift();renderLogs()}
 function recordTest(name,checks){const result={time:new Date().toISOString(),name,passed:checks.filter(x=>x.ok).length,total:checks.length,checks};testHistory.push(result);if(testHistory.length>100)testHistory.shift();return result}
 function percentile(values,p){if(!values.length)return 0;const a=values.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.ceil(p*a.length)-1)]}
-function buildDiagnosticReport(){return {reportType:"terra-viva-game-diagnostic",schemaVersion:3,generatedAt:new Date().toISOString(),game:{title:document.title,url:location.href,version:"diagnostics-v3"},environment:{userAgent:navigator.userAgent,language:navigator.language,platform:navigator.platform,hardwareConcurrency:navigator.hardwareConcurrency||null,deviceMemoryGB:navigator.deviceMemory||null,online:navigator.onLine,screen:{width:screen.width,height:screen.height},viewport:{width:innerWidth,height:innerHeight},devicePixelRatio,memory:performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize,jsHeapSizeLimit:performance.memory.jsHeapSizeLimit}:null},runtime:{fps,metricsWindowMs,metricsSampleCount,frameTimeMs:frameTimeAverage,frameTimeAverageMs:frameTimeAverage,frameTimeLastMs:frameTime,frameTimeMinMs:frameTimeWindowMin,frameTimeMaxMs:frameTimeWindowMax,frameP95Ms:frameP95,frameP99Ms:frameP99,renderTimeAverageMs:renderTimeAverage,renderTimeMaxMs:renderTimeMax,updateTimeAverageMs:updateTimeAverage,updateTimeMaxMs:updateTimeMax,slowFramesOver25ms:slowFrames,verySlowFramesOver50ms:verySlowFrames,visibleTiles,worldTiles:W*H,drawCalls,canvas:{width:canvas.width,height:canvas.height,pixels:canvas.width*canvas.height},collisionsTotal:collisions,collisionsPerSecond,blockedMoveAttemptsTotal:collisions,blockedMoveAttemptsPerSecond:collisionsPerSecond,blockedHorizontalTotal:blockedXTotal,blockedVerticalTotal:blockedYTotal,blockedHorizontalPerSecond:blockedXPerSecond,blockedVerticalPerSecond:blockedYPerSecond,collisionMetricDefinition:"Contadores representam tentativas de movimento bloqueadas por obstáculo; não representam contatos físicos independentes.",player:{x:player.x,y:player.y,speed:player.speed,direction:player.dir},map:{width:W,height:H,tileSize:T},questProgress:quests,sequenceMistakes,programRuns,programChallengeStage,programChallengeDone,lastProgramOutput,variableStage,variableDone,variableRuns,variableMistakes,lastVariableMemory,lastVariableTrace,lastVariableOutput,worldRestored,concepts:Array.from(concepts),conceptProgress:concepts.size,inventory:Object.fromEntries(inventory),entities:{npcs:npc.length,objects:props.length},dialogOpen:activeDialog,debugOpen},errors:runtimeErrors.slice(-100),tests:testHistory.slice(-100),events:events.slice(-300)}} 
+function buildDiagnosticReport(){return {reportType:"terra-viva-game-diagnostic",schemaVersion:4,generatedAt:new Date().toISOString(),game:{title:document.title,url:location.href,version:"missions-v4"},environment:{userAgent:navigator.userAgent,language:navigator.language,platform:navigator.platform,hardwareConcurrency:navigator.hardwareConcurrency||null,deviceMemoryGB:navigator.deviceMemory||null,online:navigator.onLine,screen:{width:screen.width,height:screen.height},viewport:{width:innerWidth,height:innerHeight},devicePixelRatio,memory:performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize,jsHeapSizeLimit:performance.memory.jsHeapSizeLimit}:null},runtime:{fps,metricsWindowMs,metricsSampleCount,frameTimeMs:frameTimeAverage,frameTimeAverageMs:frameTimeAverage,frameTimeLastMs:frameTime,frameTimeMinMs:frameTimeWindowMin,frameTimeMaxMs:frameTimeWindowMax,frameP95Ms:frameP95,frameP99Ms:frameP99,renderTimeAverageMs:renderTimeAverage,renderTimeMaxMs:renderTimeMax,updateTimeAverageMs:updateTimeAverage,updateTimeMaxMs:updateTimeMax,slowFramesOver25ms:slowFrames,verySlowFramesOver50ms:verySlowFrames,visibleTiles,worldTiles:W*H,drawCalls,canvas:{width:canvas.width,height:canvas.height,pixels:canvas.width*canvas.height},collisionsTotal:collisions,collisionsPerSecond,blockedMoveAttemptsTotal:collisions,blockedMoveAttemptsPerSecond:collisionsPerSecond,blockedHorizontalTotal:blockedXTotal,blockedVerticalTotal:blockedYTotal,blockedHorizontalPerSecond:blockedXPerSecond,blockedVerticalPerSecond:blockedYPerSecond,collisionMetricDefinition:"Contadores representam tentativas de movimento bloqueadas por obstáculo; não representam contatos físicos independentes.",player:{x:player.x,y:player.y,speed:player.speed,direction:player.dir},map:{width:W,height:H,tileSize:T},questProgress:quests,storyFlags:Array.from(storyFlags),sequenceMistakes,programRuns,programChallengeStage,programChallengeDone,lastProgramOutput,variableStage,variableDone,variableRuns,variableMistakes,lastVariableMemory,lastVariableTrace,lastVariableOutput,worldRestored,concepts:Array.from(concepts),conceptProgress:concepts.size,inventory:Object.fromEntries(inventory),entities:{npcs:npc.length,objects:props.length},dialogOpen:activeDialog,debugOpen},errors:runtimeErrors.slice(-100),tests:testHistory.slice(-100),events:events.slice(-300)}} 
 function downloadDiagnosticReport(){const report=buildDiagnosticReport(),blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="relatorio-diagnostico-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);log("Relatório JSON exportado");toast("RELATÓRIO EXPORTADO")}
 async function copyDiagnosticReport(){try{await navigator.clipboard.writeText(JSON.stringify(buildDiagnosticReport(),null,2));log("Relatório JSON copiado");toast("RELATÓRIO COPIADO")}catch(err){log("Falha ao copiar relatório: "+err.message);toast("CÓPIA INDISPONÍVEL")}}
 function renderLogs(){const el=document.getElementById("consoleLines");if(el){el.innerHTML=events.slice(-30).map(x=>"<div>"+esc((x.time?new Date(x.time).toLocaleTimeString()+"  ":"")+x.message)+"</div>").join("");el.scrollTop=el.scrollHeight;document.getElementById("logCount").textContent=events.length+" eventos"}}
@@ -34,7 +34,7 @@ function render(){ctx.clearRect(0,0,canvas.width,canvas.height);const camX=Math.
 function saveGame(force=false){
   const now=performance.now();if(!force&&now-lastSaveAt<1800)return;
   try{
-    const data={schemaVersion:1,savedAt:new Date().toISOString(),player:{x:player.x,y:player.y,dir:player.dir},world,props,inventory:Array.from(inventory.entries()),quests,interacted:Array.from(interacted),day,sequenceMistakes,programRuns,lastProgramOutput,variableStage,variableDone,variableRuns,variableMistakes,lastVariableMemory,lastVariableTrace,lastVariableOutput,worldRestored,concepts:Array.from(concepts)};
+    const data={schemaVersion:2,savedAt:new Date().toISOString(),player:{x:player.x,y:player.y,dir:player.dir},world,props,inventory:Array.from(inventory.entries()),quests,interacted:Array.from(interacted),storyFlags:Array.from(storyFlags),day,sequenceMistakes,programRuns,programChallengeStage,programChallengeDone,lastProgramOutput,variableStage,variableDone,variableRuns,variableMistakes,lastVariableMemory,lastVariableTrace,lastVariableOutput,worldRestored,concepts:Array.from(concepts)};
     localStorage.setItem(SAVE_KEY,JSON.stringify(data));lastSaveAt=now;
     const status=document.getElementById("saveState");if(status)status.textContent="PROGRESSO SALVO";
   }catch(err){const status=document.getElementById("saveState");if(status)status.textContent="SALVAMENTO INDISPONÍVEL";runtimeErrors.push({time:new Date().toISOString(),type:"storage",message:err.message})}
@@ -42,8 +42,7 @@ function saveGame(force=false){
 function loadGame(){
   try{
     const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
-    const data=JSON.parse(raw);if(!data||data.schemaVersion!==1)throw new Error("Versão do salvamento incompatível");
-    const validTiles=world.every(row=>row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile)));
+    const data=JSON.parse(raw);if(!data||![1,2].includes(data.schemaVersion))throw new Error("Versão do salvamento incompatível");
     if(!Array.isArray(data.world)||data.world.length!==H||!data.world.every(row=>Array.isArray(row)&&row.length===W&&row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile))))throw new Error("Mapa salvo inválido");
     if(!Array.isArray(data.props)||!data.props.every(p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<W&&p.y>=0&&p.y<H&&["tree","rock"].includes(p.k)))throw new Error("Objetos salvos inválidos");
     if(!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.y)||data.player.x<0||data.player.y<0||data.player.x>=W*T||data.player.y>=H*T)throw new Error("Posição salva inválida");
@@ -51,21 +50,49 @@ function loadGame(){
     player.x=data.player.x;player.y=data.player.y;player.dir=["up","down","left","right"].includes(data.player.dir)?data.player.dir:"down";
     if(blockedAtPosition(player.x,player.y)){player.x=7*T+16;player.y=7*T+16}
     inventory.clear();if(Array.isArray(data.inventory))data.inventory.forEach(([key,value])=>{if(itemData[key]&&Number.isInteger(value)&&value>0)inventory.set(key,value)});
-    quests=Number.isInteger(data.quests)?Math.max(0,Math.min(4,data.quests)):0;
+    const savedQuests=Number.isInteger(data.quests)?Math.max(0,Math.min(4,data.quests)):0;
     interacted.clear();if(Array.isArray(data.interacted))data.interacted.filter(id=>["ana","beto"].includes(id)).forEach(id=>interacted.add(id));
+    storyFlags.clear();
+    if(Array.isArray(data.storyFlags))data.storyFlags.filter(flag=>["anaGreeting","anaFollowup","betoAnalogy"].includes(flag)).forEach(flag=>storyFlags.add(flag));
+    else{if(savedQuests>=1)storyFlags.add("anaGreeting");if(savedQuests>=2)storyFlags.add("betoAnalogy")}
     day=Number.isFinite(data.day)?((data.day%1440)+1440)%1440:8*60;
     sequenceMistakes=Number.isInteger(data.sequenceMistakes)?Math.max(0,data.sequenceMistakes):0;
     programRuns=Number.isInteger(data.programRuns)?Math.max(0,data.programRuns):0;
-    programChallengeStage=Number.isInteger(data.programChallengeStage)?Math.max(1,Math.min(3,data.programChallengeStage)):1;
-    programChallengeDone=!!data.programChallengeDone;
+    programChallengeDone=typeof data.programChallengeDone==="boolean"?data.programChallengeDone:(data.schemaVersion===1&&savedQuests>=3);
+    programChallengeStage=Number.isInteger(data.programChallengeStage)?Math.max(1,Math.min(3,data.programChallengeStage)):(programChallengeDone?3:1);
     lastProgramOutput=Array.isArray(data.lastProgramOutput)?data.lastProgramOutput.filter(x=>typeof x==="string").slice(0,10):[];
-    variableStage=Number.isInteger(data.variableStage)?Math.max(1,Math.min(4,data.variableStage)):1;variableDone=!!data.variableDone;variableRuns=Number.isInteger(data.variableRuns)?Math.max(0,data.variableRuns):0;variableMistakes=Number.isInteger(data.variableMistakes)?Math.max(0,data.variableMistakes):0;lastVariableMemory=data.lastVariableMemory&&typeof data.lastVariableMemory==="object"?data.lastVariableMemory:{};lastVariableTrace=Array.isArray(data.lastVariableTrace)?data.lastVariableTrace.slice(0,100):[];lastVariableOutput=Array.isArray(data.lastVariableOutput)?data.lastVariableOutput.filter(x=>typeof x==="string").slice(0,20):[];
-    worldRestored=!!data.worldRestored;concepts.clear();if(Array.isArray(data.concepts))data.concepts.filter(key=>["algorithm","source","program","studio"].includes(key)).forEach(key=>concepts.add(key));const status=document.getElementById("saveState");if(status)status.textContent="PROGRESSO RECUPERADO";
-    log("Progresso recuperado do armazenamento local ("+new Date(data.savedAt||Date.now()).toLocaleString()+")");return true;
+    variableStage=Number.isInteger(data.variableStage)?Math.max(1,Math.min(4,data.variableStage)):1;
+    variableDone=!!data.variableDone;variableRuns=Number.isInteger(data.variableRuns)?Math.max(0,data.variableRuns):0;variableMistakes=Number.isInteger(data.variableMistakes)?Math.max(0,data.variableMistakes):0;
+    lastVariableMemory=data.lastVariableMemory&&typeof data.lastVariableMemory==="object"?data.lastVariableMemory:{};
+    lastVariableTrace=Array.isArray(data.lastVariableTrace)?data.lastVariableTrace.slice(0,100):[];
+    lastVariableOutput=Array.isArray(data.lastVariableOutput)?data.lastVariableOutput.filter(x=>typeof x==="string").slice(0,20):[];
+    worldRestored=!!data.worldRestored;concepts.clear();if(Array.isArray(data.concepts))data.concepts.filter(key=>["algorithm","source","program","studio"].includes(key)).forEach(key=>concepts.add(key));
+    // Compatibilidade: versões antigas avançavam 3/4 e 4/4 juntas ao concluir o programa.
+    quests=variableDone?4:programChallengeDone?3:storyFlags.has("betoAnalogy")?2:storyFlags.has("anaGreeting")?1:0;
+    const status=document.getElementById("saveState");if(status)status.textContent="PROGRESSO RECUPERADO";
+    log("Progresso recuperado e reconciliado ("+new Date(data.savedAt||Date.now()).toLocaleString()+") · campanha "+quests+"/4");
+    return true;
   }catch(err){const status=document.getElementById("saveState");if(status)status.textContent="SALVAMENTO INVÁLIDO";log("Não foi possível recuperar o progresso: "+err.message);return false}
-}
-function updateHUD(){const q=[["Uma língua para o mundo","Explore o vale e converse com Ana."],["O esqueleto da conversa","Encontre Beto e descubra como a estrutura vira instrução."],["Traduzindo o mundo","Monte uma sequência de comandos em Portugol."],["Primeiro programa","Execute seu primeiro diálogo e restaure a estação."]];let n=Math.min(3,quests);document.getElementById("questCount").textContent=quests+"/4";document.getElementById("questTitle").textContent=q[n][0];document.getElementById("questText").textContent=q[n][1];document.getElementById("questBar").style.width=(quests/4*100)+"%";document.getElementById("objective").textContent="OBJETIVO: "+q[n][1];document.getElementById("conceptCount").textContent=concepts.size+"/4";document.getElementById("conceptList").innerHTML=[["algorithm","Algoritmo"],["source","Código-fonte"],["program","Programa"],["studio","Portugol Studio"]].map(([key,label])=>'<span class="concept-chip '+(concepts.has(key)?"found":"")+'">'+(concepts.has(key)?"✓ ":"◇ ")+label+'</span>').join("");document.getElementById("inventory").innerHTML=Array.from(inventory.entries()).map(([k,v])=>'<div class="slot" title="'+itemData[k][1]+'">'+itemData[k][0]+'<small>'+v+'</small></div>').join("")||'<div class="slot empty">·</div>'.repeat(4)}
-function addItem(k,n=1){inventory.set(k,(inventory.get(k)||0)+n);updateHUD();saveGame(true);toast("COLETADO: "+itemData[k][1]);log("Inventário +"+n+" "+itemData[k][1])}
+}function updateHUD(){
+ const q=[
+  ["Uma língua para o mundo","Converse com Ana. Descubra como uma conversa começa e qual estrutura torna a comunicação reconhecível."],
+  ["O esqueleto da conversa","A estrutura foi identificada. Encontre Beto e explique o que permanece quando as palavras mudam de idioma."],
+  ["A estação precisa executar instruções","Construa e depure o programa que reativa o transmissor."],
+  ["A memória esquecida","O transmissor voltou a funcionar. Restaure o Núcleo de Memória usando variáveis."],
+  ["O vale recuperou a memória","Campanha principal concluída. A estação executa instruções e consegue guardar informações."]
+ ];
+ const n=Math.max(0,Math.min(4,quests));let detail=q[n][1];
+ if(n===2)detail+=" Etapa da oficina: "+(programChallengeDone?3:programChallengeStage)+"/3.";
+ if(n===3)detail+=" Etapa do núcleo: "+(variableDone?4:variableStage)+"/4.";
+ document.getElementById("questCount").textContent=quests+"/4";
+ document.getElementById("questTitle").textContent=q[n][0];
+ document.getElementById("questText").textContent=detail;
+ document.getElementById("questBar").style.width=(quests/4*100)+"%";
+ document.getElementById("objective").textContent="OBJETIVO: "+detail;
+ document.getElementById("conceptCount").textContent=concepts.size+"/4";
+ document.getElementById("conceptList").innerHTML=[["algorithm","Algoritmo"],["source","Código-fonte"],["program","Programa"],["studio","Portugol Studio"]].map(([key,label])=>'<span class="concept-chip '+(concepts.has(key)?"found":"")+'">'+(concepts.has(key)?"✓ ":"◇ ")+label+'</span>').join("");
+ document.getElementById("inventory").innerHTML=Array.from(inventory.entries()).map(([k,v])=>'<div class="slot" title="'+itemData[k][1]+'">'+itemData[k][0]+'<small>'+v+'</small></div>').join("")||'<div class="slot empty">·</div>'.repeat(4);
+}function addItem(k,n=1){inventory.set(k,(inventory.get(k)||0)+n);updateHUD();saveGame(true);toast("COLETADO: "+itemData[k][1]);log("Inventário +"+n+" "+itemData[k][1])}
 function completeQuest(n){if(quests<n){quests=n;updateHUD();saveGame(true);log("Objetivo concluído: etapa "+n);toast("MISSÃO ATUALIZADA")}}
 function nearest(){let list=npc.filter(e=>e.id!=="memoria"||programChallengeDone).map(e=>({...e,d:Math.hypot(e.x-player.x,e.y-player.y)})).filter(e=>e.d<65).sort((a,b)=>a.d-b.d);return list[0]}
 function openDialog(who,title,txt,choices){activeDialog=true;document.getElementById("dialogWho").textContent=who;document.getElementById("dialogTitle").textContent=title;document.getElementById("dialogText").textContent=txt;const box=document.getElementById("dialogChoices");box.replaceChildren();choices.forEach(c=>{const b=document.createElement("button");b.textContent=c.label;b.onclick=()=>{closeDialog();c.run()};box.appendChild(b)});document.getElementById("dialog").classList.remove("hidden")}
@@ -153,7 +180,7 @@ function runWorkshop(){
  }
  lastProgramOutput=result.output.slice();
  if(stage<3){
-  programChallengeStage=stage+1;saveGame(true);
+  programChallengeStage=stage+1;saveGame(true);updateHUD();
   document.getElementById("studioStage").textContent="ETAPA "+programChallengeStage+"/3";
   document.getElementById("studioTitle").textContent=programChallengeStage===2?"2 · Encontrar a falha no farol":"3 · Enviar a mensagem completa";
   document.getElementById("studioBrief").textContent=programChallengeStage===2?"O farol recebeu um código quase pronto, mas o programa não inicia. Existe uma chave de fechamento ausente. Corrija a estrutura sem remover a mensagem.":'Adicione escreva("VALE SEGURO") depois das duas mensagens existentes. Preserve a ordem.';
@@ -169,7 +196,7 @@ function runWorkshop(){
   document.getElementById("studioTitle").textContent="A estação voltou a falar";
   document.getElementById("studioBrief").textContent="As três transmissões foram executadas. Você escreveu código, executou o programa e corrigiu um erro de sintaxe.";
   document.getElementById("studioFeedback").textContent="MISSÃO CONCLUÍDA. O código produziu a saída esperada.";
-  completeQuest(3);completeQuest(4);restoreWorld();addItem("badge");
+  completeQuest(3);restoreWorld();addItem("badge");
   log("Oficina concluída: programa escrito, executado e depurado");
  }else{
   document.getElementById("studioFeedback").textContent="Execução correta. A estação continua operando.";
@@ -183,14 +210,14 @@ function resetWorkshop(){
 }
 
 function variableStarter(stage){
- const a=[
- 'programa\n{\n funcao inicio()\n {\n  inteiro energia\n  energia = 2\n  escreva(energia)\n }\n}',
- 'programa\n{\n funcao inicio()\n {\n  inteiro energia\n  energia = 2\n  energia = 5\n  escreva(energia)\n }\n}',
- 'programa\n{\n funcao inicio()\n {\n  inteiro energia\n  energia = 3\n  energia = energia + 2\n  escreva(energia)\n }\n}',
- 'programa\n{\n funcao inicio()\n {\n  real peso\n  cadeia setor\n  logico aberta\n  caracter simbolo\n  peso = 68.5\n  setor = "Farol"\n  aberta = verdadeiro\n  simbolo = \'A\'\n  escreva(setor)\n  escreva(peso)\n  escreva(aberta)\n  escreva(simbolo)\n }\n}'
- ];return a[stage-1];
-}
-function variableTask(stage){return [
+ const templates=[
+  'programa\n{\n funcao inicio()\n {\n  \n }\n}',
+  'programa\n{\n funcao inicio()\n {\n  inteiro energia\n  energia = 2\n  \n  \n }\n}',
+  'programa\n{\n funcao inicio()\n {\n  inteiro energia\n  energia = 3\n  \n  \n }\n}',
+  'programa\n{\n funcao inicio()\n {\n  real peso\n  cadeia setor\n  logico aberta\n  caracter simbolo\n  \n  \n  \n  \n  \n  \n  \n  \n }\n}'
+ ];
+ return templates[Math.max(0,Math.min(3,stage-1))];
+}function variableTask(stage){return [
  {title:"1 · Guardar energia",brief:"Declare inteiro energia, atribua 2 e mostre o valor com escreva(energia)."},
  {title:"2 · Substituir o valor",brief:"A variável já guarda 2. Atribua 5 ao mesmo nome e exiba o novo valor. Não crie outra variável."},
  {title:"3 · Usar o valor anterior",brief:"A energia começa em 3 e recebe mais 2. Faça energia = energia + 2. O resultado deve ser 5."},
@@ -229,22 +256,48 @@ function openVariableWorkshop(){
  document.getElementById("variableStage").textContent=variableDone?"NÚCLEO RESTAURADO":"ETAPA "+stage+"/4";
  document.getElementById("variableTitle").textContent=variableDone?"A memória do Vale está ativa":task.title;
  document.getElementById("variableBrief").textContent=variableDone?"O núcleo voltou a armazenar informações. O programa final continua disponível para revisão.":task.brief;
- document.getElementById("variableCode").value=variableStarter(stage);document.getElementById("variableOutput").textContent="Aguardando execução...";document.getElementById("variableFeedback").textContent="";renderVariableMemory({});renderVariableTrace([]);document.getElementById("variableModal").classList.remove("hidden");log("Oficina de variáveis aberta · etapa "+stage+"/4");
+ document.getElementById("variableCode").value=variableStarter(stage);variableHintLevel=0;document.getElementById("variableOutput").textContent="Aguardando execução...";document.getElementById("variableFeedback").textContent="";renderVariableMemory({});renderVariableTrace([]);document.getElementById("variableModal").classList.remove("hidden");log("Oficina de variáveis aberta · etapa "+stage+"/4");
 }
 function renderVariableMemory(memory){const el=document.getElementById("variableMemory"),entries=Object.entries(memory||{});el.innerHTML=entries.length?entries.map(([name,v])=>'<div class="memory-row"><div><b>'+esc(name)+'</b><small>'+esc(v.type)+'</small></div><strong>'+esc(v.initialized?(typeof v.value==="boolean"?(v.value?"verdadeiro":"falso"):String(v.value)):"não inicializada")+'</strong></div>').join(""):'<div class="memory-empty">Nenhuma variável registrada.</div>'}
 function renderVariableTrace(trace){const el=document.getElementById("variableTrace");el.innerHTML=trace.length?trace.slice(-12).map(t=>'<div class="trace-row"><small>LINHA '+t.line+' · '+esc(t.event)+'</small><code>'+esc(t.code)+'</code><span>'+esc(Object.entries(t.memory).map(([k,v])=>k+" = "+(v.initialized?String(v.value):"—")).join(" | "))+'</span></div>').join(""):'<div class="memory-empty">O passo a passo aparecerá aqui.</div>'}
-function variableHint(){const s=variableDone?4:variableStage;document.getElementById("variableFeedback").textContent=["Pista: inteiro energia cria a variável; energia = 2 guarda o valor; escreva(energia) mostra o conteúdo.","Pista: atribua 5 à variável energia já declarada. A nova atribuição substitui o valor antigo.","Pista: energia = energia + 2 usa o valor atual antes de guardar o resultado.","Pista: peso é real; setor é cadeia; aberta é logico; simbolo é caracter e usa aspas simples."][s-1]}
-function runVariableWorkshop(){
- const result=runVariableProgram(document.getElementById("variableCode").value);variableRuns++;renderVariableMemory(result.memory);renderVariableTrace(result.trace);document.getElementById("variableOutput").textContent=result.output.length?result.output.join("\n"):result.ok?"(sem saída)":"ERRO NA LINHA "+result.line;
+function variableHint(){
+ const s=variableDone?4:variableStage;
+ const hints=[
+  ["Comece identificando o tipo de dado e o nome que a estação precisa guardar.","A variável precisa ser declarada, receber um valor e depois ser exibida. Use as três instruções nessa ordem: inteiro, atribuição e escreva."],
+  ["A variável energia já existe e guarda 2. Não declare outra com o mesmo nome.","Atribua um novo valor à variável existente e depois exiba energia. A nova atribuição substitui o conteúdo anterior."],
+  ["A expressão deve usar o conteúdo atual de energia, não um número inventado no lugar dele.","Use uma atribuição em que energia apareça dos dois lados: o valor atual mais 2. Depois mostre o resultado."],
+  ["Associe cada informação ao tipo adequado: decimal, texto, verdadeiro/falso e um único caractere.","Depois das declarações, atribua os quatro valores e use escreva() na ordem solicitada. Caracter usa aspas simples."]
+ ][s-1];
+ const level=Math.min(variableHintLevel,hints.length-1);
+ document.getElementById("variableFeedback").textContent="PISTA "+(level+1)+"/"+hints.length+" · "+hints[level];
+ variableHintLevel=Math.min(variableHintLevel+1,hints.length-1);
+}function runVariableWorkshop(){
+ const result=runVariableProgram(document.getElementById("variableCode").value);variableRuns++;renderVariableMemory(result.memory);renderVariableTrace(result.trace);
+ document.getElementById("variableOutput").textContent=result.output.length?result.output.join("\n"):result.ok?"(sem saída)":"ERRO NA LINHA "+result.line;
  if(!result.ok){variableMistakes++;document.getElementById("variableFeedback").textContent="LINHA "+result.line+" · "+result.message;log("Variáveis · "+result.message);saveGame(true);return}
  const s=variableDone?4:variableStage,expected=[["2"],["5"],["5"],["Farol","68.5","verdadeiro","A"]][s-1];
  const types=s===4?result.memory.peso?.type==="real"&&result.memory.setor?.type==="cadeia"&&result.memory.aberta?.type==="logico"&&result.memory.simbolo?.type==="caracter":true;
- if(JSON.stringify(result.output)!==JSON.stringify(expected)||!types){variableMistakes++;document.getElementById("variableFeedback").textContent="A execução ocorreu, mas os valores ou tipos não correspondem ao objetivo. Confira a memória.";log("Variáveis · objetivo não atingido na etapa "+s);saveGame(true);return}
+ if(JSON.stringify(result.output)!==JSON.stringify(expected)||!types){variableMistakes++;document.getElementById("variableFeedback").textContent="A execução ocorreu, mas os valores ou tipos não correspondem ao objetivo. Confira a memória e a ordem das saídas.";log("Variáveis · objetivo não atingido na etapa "+s);saveGame(true);return}
  lastVariableMemory=JSON.parse(JSON.stringify(result.memory));lastVariableTrace=result.trace.slice(-100);lastVariableOutput=result.output.slice();log("Desafio de variáveis concluído · etapa "+s);
- if(s<4){variableStage=s+1;saveGame(true);document.getElementById("variableStage").textContent="ETAPA "+variableStage+"/4";document.getElementById("variableTitle").textContent=variableTask(variableStage).title;document.getElementById("variableBrief").textContent=variableTask(variableStage).brief;document.getElementById("variableCode").value=variableStarter(variableStage);document.getElementById("variableFeedback").textContent="Execução correta. Novo registro liberado.";return}
- if(!variableDone){variableDone=true;saveGame(true);document.getElementById("variableStage").textContent="NÚCLEO RESTAURADO";document.getElementById("variableTitle").textContent="A memória do Vale está ativa";document.getElementById("variableBrief").textContent="Você declarou variáveis, substituiu valores, usou uma variável numa operação e escolheu tipos adequados.";document.getElementById("variableFeedback").textContent="MISSÃO CONCLUÍDA · o núcleo voltou a armazenar informações.";for(let y=16;y<=19;y++)for(let x=32;x<=36;x++)if(world[y][x]==="grass")world[y][x]="flower";addItem("badge");saveGame(true);toast("NÚCLEO DE MEMÓRIA RESTAURADO")}
-}
-function resetVariableWorkshop(){document.getElementById("variableCode").value=variableStarter(variableDone?4:variableStage);document.getElementById("variableOutput").textContent="Aguardando execução...";document.getElementById("variableFeedback").textContent="Código reiniciado para esta etapa.";renderVariableMemory({});renderVariableTrace([])}
+ if(s<4){
+  variableStage=s+1;saveGame(true);updateHUD();
+  document.getElementById("variableStage").textContent="ETAPA "+variableStage+"/4";
+  document.getElementById("variableTitle").textContent=variableTask(variableStage).title;
+  document.getElementById("variableBrief").textContent=variableTask(variableStage).brief;
+  document.getElementById("variableCode").value=variableStarter(variableStage);variableHintLevel=0;
+  document.getElementById("variableFeedback").textContent="Execução correta. A memória registrou a etapa; novo desafio liberado.";
+  return;
+ }
+ if(!variableDone){
+  variableDone=true;completeQuest(4);
+  document.getElementById("variableStage").textContent="NÚCLEO RESTAURADO";
+  document.getElementById("variableTitle").textContent="A memória do Vale está ativa";
+  document.getElementById("variableBrief").textContent="Você declarou variáveis, substituiu valores, usou o valor anterior numa operação e escolheu tipos adequados.";
+  document.getElementById("variableFeedback").textContent="MISSÃO CONCLUÍDA · o núcleo voltou a armazenar informações.";
+  for(let y=16;y<=19;y++)for(let x=32;x<=36;x++)if(world[y][x]==="grass")world[y][x]="flower";
+  addItem("badge");saveGame(true);toast("NÚCLEO DE MEMÓRIA RESTAURADO");
+ }
+}function resetVariableWorkshop(){document.getElementById("variableCode").value=variableStarter(variableDone?4:variableStage);variableHintLevel=0;document.getElementById("variableOutput").textContent="Aguardando execução...";document.getElementById("variableFeedback").textContent="Código reiniciado para esta etapa.";renderVariableMemory({});renderVariableTrace([])}
 
 function openConceptArchive(){
   const entries=[
@@ -280,102 +333,58 @@ function openStudioDesk(){
 function openWebDesk(){
   openDialog("BANCADA ONLINE // WEBSTUDIO","Programar pelo navegador","A aula informa que o Portugol Webstudio foi lançado em 2024 e pode ser acessado pela internet. É uma alternativa online ao ambiente instalado, apresentada no próprio material do curso.",[{label:"Voltar ao arquivo",run:openConceptArchive}]);
 }
-function interact() {
-  const e = nearest();
-
-  if (!e) {
-    const candidates=[];const cx=Math.floor(player.x/T),cy=Math.floor(player.y/T);
-    for(let y=Math.max(0,cy-2);y<=Math.min(H-1,cy+2);y++)for(let x=Math.max(0,cx-2);x<=Math.min(W-1,cx+2);x++){const d=Math.hypot((x+.5)*T-player.x,(y+.5)*T-player.y);if(d<=58&&tileAt(x,y)==="flower")candidates.push({type:"flower",x,y,d});const p=propAt(x,y);if(p&&d<=58)candidates.push({type:"prop",prop:p,d})}
-    candidates.sort((a,b)=>a.d-b.d);const target=candidates[0];if(!target){toast("Aproxime-se de uma flor, árvore ou pedra.");return}
-    if(target.type==="flower"){addItem("leaf");world[target.y][target.x]="grass";log("Flor coletada em "+target.x+","+target.y);saveGame(true)}else{const p=target.prop;addItem(p.k==="rock"?"stone":"wood");props.splice(props.indexOf(p),1);log((p.k==="rock"?"Pedra":"Árvore")+" removida do mundo");saveGame(true)}
-    return;
+function interact(){
+ const e=nearest();
+ if(!e){
+  const candidates=[];const cx=Math.floor(player.x/T),cy=Math.floor(player.y/T);
+  for(let y=Math.max(0,cy-2);y<=Math.min(H-1,cy+2);y++)for(let x=Math.max(0,cx-2);x<=Math.min(W-1,cx+2);x++){
+   const d=Math.hypot((x+.5)*T-player.x,(y+.5)*T-player.y);
+   if(d<=58&&tileAt(x,y)==="flower")candidates.push({type:"flower",x,y,d});
+   const p=propAt(x,y);if(p&&d<=58)candidates.push({type:"prop",prop:p,d});
   }
-
-  if (e.id === "memoria") {
-    openDialog("NÚCLEO // MEMÓRIA DA ESTAÇÃO","A máquina que esqueceu","A estação voltou a falar, mas ainda não consegue guardar informações. Cada valor desaparece quando chega o próximo. O núcleo precisa aprender a criar espaços identificados, armazenar valores e atualizar sua memória.",[{label:"Reconstruir a memória",run:openVariableWorkshop},{label:"O que é uma variável?",run:()=>openDialog("ANOTAÇÃO DE BETO","Uma caixa com nome","Uma variável é um espaço identificado por um nome, associado a um tipo e a um valor. A declaração cria esse espaço; a atribuição guarda ou substitui o valor.",[{label:"Voltar ao núcleo",run:()=>interact()}])}]);
-    return;
-  }
-
-  if (e.id === "ana") {
-    if (!interacted.has("ana")) {
-      interacted.add("ana");
-      addItem("leaf");
-      completeQuest(1);
-    }
-
-    openDialog(
-      "ENCONTRO // ANA",
-      "A conversa começa antes das palavras",
-      "Oi! Sou Ana. Estou tentando ensinar o computador a conversar com as pessoas. Mas ele só entende instruções escritas numa linguagem que conhece. Como você começa uma conversa?",
-      [
-        {
-          label: "Cumprimentar — “Bom dia!”",
-          run: () => {
-            openDialog(
-              "ANA",
-              "Isso! Uma estrutura reconhecível.",
-              "Uma conversa costuma ter começo, desenvolvimento e despedida. A forma pode variar, mas existe uma estrutura geral. Beto está trabalhando numa oficina ao leste. Ele conhece uma forma de traduzir essa estrutura para instruções de computador.",
-              [
-                {
-                  label: "Entendi. Vou explorar.",
-                  run: () => {
-                    completeQuest(2);
-                    addItem("paper");
-                  }
-                }
-              ]
-            );
-          }
-        },
-        {
-          label: "Começar falando sem contexto",
-          run: () => toast("Ana espera um começo que a outra pessoa reconheça.")
-        }
-      ]
-    );
-    return;
-  }
-
-  if (e.id === "beto") {
-    if (quests < 2) {
-      toast("Ana ainda precisa explicar a estrutura da conversa.");
-      return;
-    }
-
-    openDialog(
-      "ENCONTRO // BETO",
-      "O construtor de pontes",
-      "A estrutura da conversa é parecida mesmo quando o idioma muda. Em português dizemos “Olá” e em inglês “Hi”. A palavra muda; a função de cumprimentar permanece. As linguagens de programação também têm estruturas e particularidades.",
-      [
-        {
-          label: "Quero montar o programa.",
-          run: () => {
-            if (!interacted.has("beto")) {
-              interacted.add("beto");
-              addItem("book");
-            }
-            openProgrammingWorkshop();
-          }
-        },
-        {
-          label: "Ainda não entendi a analogia.",
-          run: () => toast("Pense na estrutura: cumprimentar, conversar e se despedir.")
-        }
-      ]
-    );
-    return;
-  }
-  openDialog(
-    "ARQUIVO // PLACA ANTIGA",
-    "O conhecimento não cabe numa placa",
-    "A placa revela uma passagem para o antigo arquivo do vale. Há registros sobre a lógica, sua transformação em código e a ferramenta usada para aprender programação.",
-    [
-      {label:"Abrir o caderno de conceitos",run:openConceptArchive},
-      {label:"Guardar o mapa do arquivo",run:()=>{addItem("paper");log("Arquivo de conceitos localizado")}}
-    ]
-  );
-}
-function action(){const e=nearest();if(e){interact();return}const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T);if(tileAt(tx,ty)==="flower")interact();else toast("Ação sem alvo. Aproxime-se de uma pessoa, placa ou recurso.")}
+  candidates.sort((a,b)=>a.d-b.d);const target=candidates[0];
+  if(!target){toast("Aproxime-se de uma flor, árvore ou pedra.");return}
+  if(target.type==="flower"){addItem("leaf");world[target.y][target.x]="grass";log("Flor coletada em "+target.x+","+target.y);saveGame(true)}
+  else{const p=target.prop;addItem(p.k==="rock"?"stone":"wood");props.splice(props.indexOf(p),1);log((p.k==="rock"?"Pedra":"Árvore")+" removida do mundo");saveGame(true)}
+  return;
+ }
+ if(e.id==="memoria"){
+  openDialog("NÚCLEO // MEMÓRIA DA ESTAÇÃO","A máquina que esqueceu","A estação voltou a falar, mas ainda não consegue guardar informações. Cada valor desaparece quando chega o próximo. O núcleo precisa aprender a criar espaços identificados, armazenar valores e atualizar sua memória.",[{label:"Reconstruir a memória",run:openVariableWorkshop},{label:"O que é uma variável?",run:()=>openDialog("ANOTAÇÃO DE BETO","Uma caixa com nome","Uma variável é um espaço identificado por um nome, associado a um tipo e a um valor. A declaração cria esse espaço; a atribuição guarda ou substitui o valor.",[{label:"Voltar ao núcleo",run:()=>interact()}])}]);
+  return;
+ }
+ if(e.id==="ana"){
+  if(!interacted.has("ana")){interacted.add("ana");saveGame(true);log("Ana encontrada: primeira conversa iniciada");}
+  openDialog("ENCONTRO // ANA","A conversa começa antes das palavras","Oi! Sou Ana. Estou tentando ensinar o computador a conversar com as pessoas. Mas ele só entende instruções escritas numa linguagem que conhece. Como você começa uma conversa?",[
+   {label:"Cumprimentar — “Bom dia!”",run:()=>{
+    if(!storyFlags.has("anaGreeting")){storyFlags.add("anaGreeting");completeQuest(1);addItem("leaf");log("Estrutura de conversa reconhecida: cumprimento, desenvolvimento e despedida");}
+    openDialog("ANA","Isso! Uma estrutura reconhecível.","Uma conversa costuma ter começo, desenvolvimento e despedida. A forma pode variar, mas existe uma estrutura geral. Beto está trabalhando numa oficina ao leste. Ele conhece uma forma de traduzir essa estrutura para instruções de computador.",[
+     {label:"Entendi. Vou explorar.",run:()=>{
+      if(!storyFlags.has("anaFollowup")){storyFlags.add("anaFollowup");addItem("paper");saveGame(true);}
+      toast("Beto está trabalhando a leste. A próxima etapa é comparar estrutura e idioma.");
+     }}
+    ]);
+   }},
+   {label:"Começar falando sem contexto",run:()=>toast("Ana espera um começo que a outra pessoa reconheça. Observe a função de um cumprimento.")}
+  ]);
+  return;
+ }
+ if(e.id==="beto"){
+  if(quests<1){toast("Primeiro, identifique com Ana a estrutura de uma conversa.");return}
+  openDialog("ENCONTRO // BETO","O construtor de pontes","A estrutura da conversa é parecida mesmo quando o idioma muda. Em português dizemos “Olá” e em inglês “Hi”. A palavra muda; a função de cumprimentar permanece. As linguagens de programação também têm estruturas e particularidades.",[
+   {label:"A forma pode permanecer, mesmo com palavras diferentes.",run:()=>{
+    if(!storyFlags.has("betoAnalogy")){storyFlags.add("betoAnalogy");completeQuest(2);if(!interacted.has("beto")){interacted.add("beto");addItem("book")}log("Analogia compreendida: função comunicativa e palavras são coisas distintas");}
+    openProgrammingWorkshop();
+   }},
+   {label:"Toda linguagem tem exatamente as mesmas regras.",run:()=>toast("Não exatamente: linguagens compartilham algumas ideias, mas cada uma tem sintaxe e regras próprias.")},
+   {label:"Programar é apenas traduzir palavras do português.",run:()=>toast("Não. É preciso expressar instruções seguindo as regras da linguagem.")}
+  ]);
+  return;
+ }
+ openDialog("ARQUIVO // PLACA ANTIGA","O conhecimento não cabe numa placa","A placa revela uma passagem para o antigo arquivo do vale. Há registros sobre a lógica, sua transformação em código e a ferramenta usada para aprender programação.",[
+  {label:"Abrir o caderno de conceitos",run:openConceptArchive},
+  {label:"Guardar o mapa do arquivo",run:()=>{addItem("paper");log("Arquivo de conceitos localizado")}}
+ ]);
+}function action(){const e=nearest();if(e){interact();return}const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T);if(tileAt(tx,ty)==="flower")interact();else toast("Ação sem alvo. Aproxime-se de uma pessoa, placa ou recurso.")}
 function drawMap(){mctx.fillStyle="#1b2b27";mctx.fillRect(0,0,560,360);for(let y=0;y<H;y++)for(let x=0;x<W;x++){mctx.fillStyle=colors[tileAt(x,y)]||"#72a96c";mctx.fillRect(x*560/W,y*360/H,560/W+1,360/H+1)}props.forEach(p=>{mctx.fillStyle=p.k==="tree"?"#214a2e":"#777";mctx.fillRect(p.x*560/W,p.y*360/H,7,7)});npc.forEach(e=>{mctx.fillStyle=e.kind==="npc"?"#f1d77b":"#fff";mctx.fillRect(e.x/T*560/W-2,e.y/T*360/H-2,5,5)});mctx.fillStyle="#fff";mctx.beginPath();mctx.arc(player.x/T*560/W,player.y/T*360/H,5,0,Math.PI*2);mctx.fill()}
 function diagnostic(){document.getElementById("debug").classList.toggle("hidden");debugOpen=!document.getElementById("debug").classList.contains("hidden");if(debugOpen){log("Painel de diagnóstico aberto");refreshDebug()}}
 function refreshDebug(){const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};set("fps",fps);set("frameMs",frameTimeAverage.toFixed(1)+" ms médio");set("coords",Math.round(player.x)+", "+Math.round(player.y));set("tileCoord",Math.floor(player.x/T)+", "+Math.floor(player.y/T));set("velocity",player.speed.toFixed(1)+" px/s");set("collisionMode","ATIVA");set("tileName",tileAt(Math.floor(player.x/T),Math.floor(player.y/T)));set("objectName",lastObject);set("entityCount",1+npc.length+props.length+" (jogador + NPCs + objetos)");set("memoryStat",(W*H*4/1024).toFixed(1)+" KB (estimativa do mapa)");set("nearStat",near.length+props.filter(p=>Math.hypot((p.x+.5)*T-player.x,(p.y+.5)*T-player.y)<65).length);set("collisionStat",collisionsPerSecond+" bloqueios/s ("+collisions+" total · X "+blockedXPerSecond+"/s · Y "+blockedYPerSecond+"/s)");set("regionStat",W+"×"+H+" tiles");set("renderMs",renderTimeAverage.toFixed(2)+" ms médio / "+renderTimeMax.toFixed(2)+" máx.");set("updateMs",updateTimeAverage.toFixed(2)+" ms médio / "+updateTimeMax.toFixed(2)+" máx.");set("framePercentiles","P95 "+frameP95.toFixed(1)+" ms · P99 "+frameP99.toFixed(1)+" ms");set("slowFrames",slowFrames+" >25 ms · "+verySlowFrames+" >50 ms");set("visibleTiles",visibleTiles+" / "+(W*H));set("drawCalls",drawCalls)}
@@ -390,7 +399,7 @@ function runStartupDiagnostics(){
   {name:"Elementos da interface",ok:domIds.every(id=>!!document.getElementById(id))},
   {name:"Contextos Canvas",ok:!!ctx&&!!mctx},
   {name:"Inventário",ok:Array.from(inventory.entries()).every(([key,value])=>!!itemData[key]&&Number.isInteger(value)&&value>0)},
-  {name:"Progresso",ok:Number.isInteger(quests)&&quests>=0&&quests<=4&&Number.isInteger(variableStage)&&variableStage>=1&&variableStage<=4},
+  {name:"Progresso",ok:Number.isInteger(quests)&&quests>=0&&quests<=4&&Number.isInteger(variableStage)&&variableStage>=1&&variableStage<=4},{name:"Campanha coerente",ok:(!programChallengeDone||quests>=3)&&(!variableDone||quests===4)&&(!storyFlags.has("betoAnalogy")||storyFlags.has("anaGreeting"))},
   {name:"Amostragem de desempenho",ok:Array.isArray(frameSamples)&&Array.isArray(renderSamples)&&Array.isArray(updateSamples)}
  ];
  recordTest("Diagnóstico automático · inicialização",checks);
@@ -460,7 +469,7 @@ document.getElementById("gridToggle").onchange=e=>{showGrid=e.target.checked;log
 document.getElementById("testAssets").onclick=()=>{const results=[];try{const testCtx=canvas.getContext("2d"),mapCtx=mapCanvas.getContext("2d");if(!testCtx||!mapCtx)throw new Error("Contexto 2D indisponível");const pixel=testCtx.getImageData(0,0,1,1);testCtx.save();testCtx.fillStyle="#ff00ff";testCtx.fillRect(0,0,1,1);const drawn=testCtx.getImageData(0,0,1,1).data;testCtx.putImageData(pixel,0,0);testCtx.restore();if(drawn[0]!==255||drawn[2]!==255)throw new Error("Canvas não confirmou o desenho de teste");results.push("Canvas principal: PASSOU","Canvas do mapa: "+(mapCtx?"PASSOU":"FALHOU"));log("TESTE GRÁFICO PASSOU — "+results.join("; "));recordTest("Recursos gráficos",[{name:"Canvas principal",ok:true},{name:"Canvas do mapa",ok:!!mapCtx}]);toast("TESTE GRÁFICO PASSOU")}catch(err){recordTest("Recursos gráficos",[{name:"Canvas",ok:false,error:err.message}]);log("TESTE GRÁFICO FALHOU: "+err.message);toast("FALHA GRÁFICA")}};
 document.getElementById("testCollision").onclick=()=>{const tree=props.find(p=>p.k==="tree"),rock=props.find(p=>p.k==="rock");let free=null;for(let y=1;y<H-1&&!free;y++)for(let x=1;x<W-1;x++)if(!solidAt(x*T+16,y*T+16)){free={x,y};break}const checks=[{name:"água",ok:solidAt(T/2,T/2)},{name:"árvore existente",ok:!!tree&&solidAt(tree.x*T+16,tree.y*T+16)},{name:"pedra existente",ok:!!rock&&solidAt(rock.x*T+16,rock.y*T+16)},{name:"grama/terreno livre",ok:!!free},{name:"hitbox na água",ok:blockedAtPosition(T/2,T/2)},{name:"limite do mapa",ok:blockedAtPosition(1,1)}];checks.forEach(c=>log("COLISÃO "+(c.ok?"PASSOU":"FALHOU")+" — "+c.name));recordTest("Colisões · teste manual",checks);const passed=checks.filter(c=>c.ok).length;log("RESUMO DE COLISÃO: "+passed+"/"+checks.length+" testes aprovados");toast(passed===checks.length?"COLISÕES OK":"FALHA EM COLISÕES")};
 document.getElementById("teleport").onclick=()=>{player.x=7*T+16;player.y=7*T+16;log("Teleporte de diagnóstico para marco inicial");toast("MARCO INICIAL")};
-document.getElementById("testIntegrity").onclick=()=>{const checks=[["dimensões do mapa",world.length===H&&world.every(row=>row.length===W)],["tiles válidos",world.every(row=>row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile)))],["jogador dentro do mapa",player.x>=0&&player.y>=0&&player.x<W*T&&player.y<H*T],["NPCs com posição válida",npc.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y))],["objetos dentro do mapa",props.every(p=>p.x>=0&&p.y>=0&&p.x<W&&p.y<H)],["missões dentro do intervalo",Number.isInteger(quests)&&quests>=0&&quests<=4],["itens do inventário válidos",Array.from(inventory.keys()).every(k=>!!itemData[k])],["elementos essenciais da interface",["world","mapCanvas","debug","consoleLines","questCount","inventory","studioModal","studioCode","studioRun","variableModal","variableCode","variableRun","variableMemory","variableTrace"].every(id=>!!document.getElementById(id))]];let passed=0;checks.forEach(([name,ok])=>{if(ok)passed++;log("INTEGRIDADE "+(ok?"PASSOU":"FALHOU")+" — "+name)});recordTest("Integridade",checks.map(([name,ok])=>({name,ok})));log("RESUMO DE INTEGRIDADE: "+passed+"/"+checks.length+" testes aprovados");toast(passed===checks.length?"INTEGRIDADE OK":"INTEGRIDADE COM FALHAS")};document.getElementById("testSave").onclick=()=>{const checks=[];try{saveGame(true);const raw=localStorage.getItem(SAVE_KEY),data=raw?JSON.parse(raw):null;checks.push({name:"Gravação no armazenamento local",ok:!!raw},{name:"Versão do salvamento",ok:!!data&&data.schemaVersion===1},{name:"Mapa completo",ok:!!data&&Array.isArray(data.world)&&data.world.length===H&&data.world.every(row=>row.length===W)},{name:"Posição do jogador",ok:!!data&&Number.isFinite(data.player?.x)&&Number.isFinite(data.player?.y)},{name:"Caderno de conceitos",ok:!!data&&Array.isArray(data.concepts)&&data.concepts.every(key=>["algorithm","source","program","studio"].includes(key))},{name:"Oficina de variáveis",ok:!!data&&Number.isInteger(data.variableStage)&&data.variableStage>=1&&data.variableStage<=4},{name:"Memória simulada",ok:!!data&&typeof data.lastVariableMemory==="object"&&Array.isArray(data.lastVariableTrace)}); }catch(err){checks.push({name:"Armazenamento local",ok:false,error:err.message})}recordTest("Salvamento local",checks);const passed=checks.filter(x=>x.ok).length;log("TESTE DE SALVAMENTO: "+passed+"/"+checks.length+" aprovados");toast(passed===checks.length?"SALVAMENTO OK":"FALHA NO SALVAMENTO")};document.getElementById("exportReport").onclick=downloadDiagnosticReport;document.getElementById("copyReport").onclick=copyDiagnosticReport;document.getElementById("clearLog").onclick=()=>{events.length=0;renderLogs()};document.getElementById("runCommand").onclick=()=>{const i=document.getElementById("commandInput");command(i.value);i.value=""};document.getElementById("commandInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("runCommand").click()});
+document.getElementById("testIntegrity").onclick=()=>{const checks=[["dimensões do mapa",world.length===H&&world.every(row=>row.length===W)],["tiles válidos",world.every(row=>row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile)))],["jogador dentro do mapa",player.x>=0&&player.y>=0&&player.x<W*T&&player.y<H*T],["NPCs com posição válida",npc.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y))],["objetos dentro do mapa",props.every(p=>p.x>=0&&p.y>=0&&p.x<W&&p.y<H)],["missões dentro do intervalo",Number.isInteger(quests)&&quests>=0&&quests<=4],["itens do inventário válidos",Array.from(inventory.keys()).every(k=>!!itemData[k])],["elementos essenciais da interface",["world","mapCanvas","debug","consoleLines","questCount","inventory","studioModal","studioCode","studioRun","variableModal","variableCode","variableRun","variableMemory","variableTrace"].every(id=>!!document.getElementById(id))]];let passed=0;checks.forEach(([name,ok])=>{if(ok)passed++;log("INTEGRIDADE "+(ok?"PASSOU":"FALHOU")+" — "+name)});recordTest("Integridade",checks.map(([name,ok])=>({name,ok})));log("RESUMO DE INTEGRIDADE: "+passed+"/"+checks.length+" testes aprovados");toast(passed===checks.length?"INTEGRIDADE OK":"INTEGRIDADE COM FALHAS")};document.getElementById("testSave").onclick=()=>{const checks=[];try{saveGame(true);const raw=localStorage.getItem(SAVE_KEY),data=raw?JSON.parse(raw):null;checks.push({name:"Gravação no armazenamento local",ok:!!raw},{name:"Versão do salvamento",ok:!!data&&data.schemaVersion===2},{name:"Mapa completo",ok:!!data&&Array.isArray(data.world)&&data.world.length===H&&data.world.every(row=>row.length===W)},{name:"Posição do jogador",ok:!!data&&Number.isFinite(data.player?.x)&&Number.isFinite(data.player?.y)},{name:"Caderno de conceitos",ok:!!data&&Array.isArray(data.concepts)&&data.concepts.every(key=>["algorithm","source","program","studio"].includes(key))},{name:"Oficina de variáveis",ok:!!data&&Number.isInteger(data.variableStage)&&data.variableStage>=1&&data.variableStage<=4},{name:"Memória simulada",ok:!!data&&typeof data.lastVariableMemory==="object"&&Array.isArray(data.lastVariableTrace)},{name:"Etapas da campanha",ok:!!data&&Number.isInteger(data.programChallengeStage)&&typeof data.programChallengeDone==="boolean"&&Array.isArray(data.storyFlags)}); }catch(err){checks.push({name:"Armazenamento local",ok:false,error:err.message})}recordTest("Salvamento local",checks);const passed=checks.filter(x=>x.ok).length;log("TESTE DE SALVAMENTO: "+passed+"/"+checks.length+" aprovados");toast(passed===checks.length?"SALVAMENTO OK":"FALHA NO SALVAMENTO")};document.getElementById("exportReport").onclick=downloadDiagnosticReport;document.getElementById("copyReport").onclick=copyDiagnosticReport;document.getElementById("clearLog").onclick=()=>{events.length=0;renderLogs()};document.getElementById("runCommand").onclick=()=>{const i=document.getElementById("commandInput");command(i.value);i.value=""};document.getElementById("commandInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("runCommand").click()});
 if("PerformanceObserver" in window&&Array.isArray(PerformanceObserver.supportedEntryTypes)&&PerformanceObserver.supportedEntryTypes.includes("longtask")){try{performanceObserver=new PerformanceObserver(list=>{for(const entry of list.getEntries()){log("TAREFA LONGA: "+entry.duration.toFixed(1)+" ms")}});performanceObserver.observe({type:"longtask",buffered:true})}catch(err){log("Medição de tarefas longas indisponível: "+err.message)}}else{log("Medição de tarefas longas não suportada neste navegador.")}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){keys.w=keys.a=keys.s=keys.d=keys.arrowup=keys.arrowdown=keys.arrowleft=keys.arrowright=false;last=performance.now();log("Aba em segundo plano: medição pausada")}else{last=performance.now();tick=last;frames=0;frameSamples.length=0;renderSamples.length=0;updateSamples.length=0;slowFrames=0;verySlowFrames=0;collisionWindow=0;blockedXWindow=0;blockedYWindow=0;log("Aba voltou ao primeiro plano: nova janela de medição")}});
 document.getElementById("newGameBtn").addEventListener("click",resetGameProgress);
