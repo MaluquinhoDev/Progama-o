@@ -19,6 +19,8 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 **Sistemas do jogo:**
 - Mundo 2D em blocos com movimentação, colisões, personagens, recursos e exploração.
 - Inventário, coleta de recursos por proximidade, objetivos, diálogos com escolhas e progressão vinculada às respostas corretas.
+- Oficina de Portugol com montagem de uma sequência de instruções, validação da ordem e dicas adaptativas após erros.
+- Restauração da estação altera o cenário; iluminação muda suavemente conforme o horário do mundo.
 - Mapa do mundo.
 - Painel F3 com FPS, intervalo entre quadros, percentis P95/P99, tempos de atualização e renderização, quadros lentos, tiles visíveis e chamadas de desenho.
 - Renderização otimizada: desenha apenas os tiles dentro da câmera, em vez do mapa inteiro.
