@@ -14,13 +14,18 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Estrutura geral de uma conversa: cumprimento, desenvolvimento e despedida.
 - Diferenças entre palavras/comandos de idiomas e linguagens.
 - Portugol como linguagem didática baseada em comandos em português.
-- Tradução de conceitos e comandos para outras linguagens, preservando a estrutura geral e aprendendo particularidades.\n- Aula 1.2: diferença prática entre algoritmo, código-fonte e programa; função do Portugol Studio como ambiente de aprendizagem.\n- Arquivo opcional com quatro desafios de classificação conceitual, registro persistente de descobertas e consulta sobre a versão instalada e o Portugol Webstudio.
+- Tradução de conceitos e comandos para outras linguagens, preservando a estrutura geral e aprendendo particularidades.
+- Aula 1.2: diferença prática entre algoritmo, código-fonte e programa; função do Portugol Studio como ambiente de aprendizagem.
+- Arquivo opcional com quatro desafios de classificação conceitual, registro persistente de descobertas e consulta sobre a versão instalada e o Portugol Webstudio.
 
 **Sistemas do jogo:**
 - Mundo 2D em blocos com movimentação, colisões, personagens, recursos e exploração.
 - Inventário, coleta de recursos por proximidade, objetivos, diálogos com escolhas e progressão vinculada às respostas corretas.
 - Salvamento automático local de posição, mapa alterado, inventário, missões e progresso da oficina; sem conta, servidor ou conexão externa.
-- Oficina narrativa da aula 1.4 com editor de código-fonte, reconstrução de instrução, correção de erro de sintaxe, execução simulada e comparação da saída com o objetivo.\n- Aula 1.6: oficina do Núcleo de Memória, com declaração, atribuição, reatribuição, operações aritméticas simples e tipos `inteiro`, `real`, `logico`, `caracter` e `cadeia`.\n- Interpretador didático restrito, sem `eval()`, com tabela de memória, rastreamento por instrução, saída, validação de tipos e erros explicados.\n- Quatro desafios progressivos: guardar um valor, substituir um valor, usar o valor anterior numa operação e combinar tipos.
+- Oficina narrativa da aula 1.4 com editor de código-fonte, reconstrução de instrução, correção de erro de sintaxe, execução simulada e comparação da saída com o objetivo.
+- Aula 1.6: oficina do Núcleo de Memória, com declaração, atribuição, reatribuição, operações aritméticas simples e tipos `inteiro`, `real`, `logico`, `caracter` e `cadeia`.
+- Interpretador didático restrito, sem `eval()`, com tabela de memória, rastreamento por instrução, saída, validação de tipos e erros explicados.
+- Quatro desafios progressivos: guardar um valor, substituir um valor, usar o valor anterior numa operação e combinar tipos.
 - Desafios progressivos: inserir `escreva()` dentro de `funcao inicio()`, corrigir uma chave ausente e completar um programa com múltiplas mensagens.
 - Pistas graduais, feedback imediato, console de saída e persistência do estágio da oficina.
 - Oficina de Portugol com montagem de uma sequência de instruções, validação da ordem e dicas adaptativas após erros.
