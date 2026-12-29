@@ -31,7 +31,7 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Oficina de Portugol com montagem de uma sequência de instruções, validação da ordem e dicas adaptativas após erros.
 - Restauração da estação altera o cenário; iluminação muda suavemente conforme o horário do mundo.
 - Mapa do mundo.
-- Painel F3 com FPS, intervalo entre quadros, percentis P95/P99, tempos de atualização e renderização, quadros lentos, tiles visíveis e chamadas de desenho.
+- Painel F3 com FPS, tempos médios, mínimos e máximos calculados sobre a mesma janela, percentis P95/P99 da mesma amostra, quadros lentos, tiles visíveis e chamadas de desenho.\n- Diagnóstico automático na inicialização: integridade do mapa, jogador, entidades, interface, Canvas, inventário, progressão, colisões e região de restauração.\n- Contadores de bloqueio distinguem tentativas de movimento barradas nos eixos horizontal e vertical; não são apresentados como colisões físicas independentes.\n- Restauração idempotente do canteiro: o registro separa flores novas, já existentes e total, evitando relatar zero flores quando o terreno já foi restaurado.\n- Relatório JSON schemaVersion 3 com janela e quantidade de amostras, métricas coerentes e definição explícita dos contadores de bloqueio.
 - Renderização otimizada: desenha apenas os tiles dentro da câmera, em vez do mapa inteiro.
 - Relatório JSON com dados do equipamento/navegador, telemetria de desempenho e tarefas longas quando suportadas.
 - Visualização de grade e hitboxes.
