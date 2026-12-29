@@ -22,7 +22,7 @@
  <section class="panel"><div class="panel-head">FERRAMENTAS <span>DEV KIT</span></div><div class="toolgrid">
   <button id="mapBtn">▦ MAPA</button><button id="debugBtn">⌘ DIAGNÓSTICO</button><button id="logBtn">≡ REGISTRO</button><button id="helpBtn">? CONTROLES</button>
  </div></section>
- <section class="panel mini"><div class="panel-head">ESTADO DO MUNDO <span id="worldState">ESTÁVEL</span></div><div class="statline"><span>Região carregada</span><b id="regionStat">1</b></div><div class="statline"><span>Objetos próximos</span><b id="nearStat">0</b></div><div class="statline"><span>Colisões / s</span><b id="collisionStat">0</b></div></section>
+ <section class="panel mini"><div class="panel-head">ESTADO DO MUNDO <span id="worldState">ESTÁVEL</span></div><div class="statline"><span>Dimensão do mapa</span><b id="regionStat">1</b></div><div class="statline"><span>Objetos próximos</span><b id="nearStat">0</b></div><div class="statline"><span>Colisões / s</span><b id="collisionStat">0</b></div></section>
 </aside>
 </main>
 <div id="dialog" class="modal hidden"><div class="modal-card"><div class="modal-kicker" id="dialogWho">ENCONTRO</div><h2 id="dialogTitle"></h2><p id="dialogText"></p><div id="dialogChoices" class="choices"></div><button class="close" id="dialogClose">FECHAR [ESC]</button></div></div>
@@ -30,7 +30,7 @@
  <div class="debug-card"><h3>RENDERIZAÇÃO</h3><p>FPS: <b id="fps">0</b></p><p>Frame: <b id="frameMs">0 ms</b></p><p>Canvas: <b>960 × 600</b></p><label><input type="checkbox" id="gridToggle"> Grade de tiles</label><label><input type="checkbox" id="hitToggle"> Hitboxes</label></div>
  <div class="debug-card"><h3>JOGADOR</h3><p>Posição: <b id="coords">0, 0</b></p><p>Tile: <b id="tileCoord">0, 0</b></p><p>Velocidade: <b id="velocity">0</b></p><p>Colisão: <b id="collisionMode">ATIVA</b></p></div>
  <div class="debug-card"><h3>INSPEÇÃO DO MUNDO</h3><p>Tile: <b id="tileName">—</b></p><p>Objeto: <b id="objectName">—</b></p><p>Entidades: <b id="entityCount">0</b></p><p>Memória estimada: <b id="memoryStat">—</b></p></div>
- <div class="debug-card"><h3>TESTES RÁPIDOS</h3><button id="testAssets">TESTAR RECURSOS</button><button id="testCollision">TESTAR COLISÃO</button><button id="teleport">VOLTAR AO MARCO</button><button id="clearLog">LIMPAR REGISTRO</button></div>
+ <div class="debug-card"><h3>TESTES RÁPIDOS</h3><button id="testAssets">TESTAR RECURSOS</button><button id="testCollision">TESTAR COLISÃO</button><button id="testIntegrity">TESTAR INTEGRIDADE</button><button id="teleport">VOLTAR AO MARCO</button><button id="clearLog">LIMPAR REGISTRO</button></div>
  </div><div class="console"><div class="console-head">CONSOLE DO MUNDO <span id="logCount">0 eventos</span></div><div id="consoleLines" class="console-lines"></div><div class="console-input"><span>&gt;</span><input id="commandInput" placeholder="ajuda, status, mapa, voltar" autocomplete="off"><button id="runCommand">EXECUTAR</button></div></div>
 </div>
 <div id="mapModal" class="modal hidden"><div class="modal-card map-card"><div class="dialog-head"><div><div class="modal-kicker">CARTOGRAFIA</div><h2>Mapa do vale</h2></div><button class="close" id="mapClose">FECHAR</button></div><canvas id="mapCanvas" width="560" height="360"></canvas><p>O mapa revela caminhos já explorados e estruturas importantes.</p></div></div>
