@@ -83,7 +83,7 @@ function openProgrammingWorkshop(){
  document.getElementById("studioStage").textContent=programChallengeDone?"OFICINA CONCLUÍDA":"ETAPA "+stage+"/3";
  document.getElementById("studioTitle").textContent=programChallengeDone?"A estação está operando":task.title;
  document.getElementById("studioBrief").textContent=programChallengeDone?"Você recuperou o transmissor, corrigiu o código e enviou a mensagem completa.":task.brief;
- document.getElementById("studioCode").value=programChallengeDone?workshopStarter(3).replace("        \\n",'        escreva("VALE SEGURO")\\n'):workshopStarter(stage);
+ document.getElementById("studioCode").value=programChallengeDone?workshopStarter(3).replace("        \n",'        escreva("VALE SEGUGURO")\n'):workshopStarter(stage);
  document.getElementById("studioOutput").textContent="Aguardando execução...";
  document.getElementById("studioFeedback").textContent="";
  document.getElementById("studioModal").classList.remove("hidden");
@@ -114,8 +114,12 @@ function validateWorkshopCode(source){
  if(!/programa\s*\{/.test(source)||!/funcao\s+inicio\s*\(\s*\)\s*\{/.test(source))return fail(f+1,"A estrutura exige programa { e, dentro dele, funcao inicio() {.");
  if(/\bleia\s*\(/.test(source))return fail(lines.findIndex(x=>/\bleia\s*\(/.test(x))+1,"leia() recebe dados. Nesta missão precisamos enviar mensagens com escreva().");
  const output=[];
+ const functionStart=source.indexOf("{",source.indexOf("funcao"));
+ const functionEnd=source.indexOf("}",functionStart);
  for(let i=0;i<lines.length;i++){
   if(/\bescreva\b/.test(lines[i])){
+   const lineStart=lines.slice(0,i).reduce((n,line)=>n+line.length+1,0);
+   if(lineStart<=functionStart||lineStart>=functionEnd)return fail(i+1,"A instrução escreva() precisa ficar dentro das chaves de funcao inicio().");
    const m=lines[i].match(/^\s*escreva\s*\(\s*"((?:\\.|[^"\\])*)"\s*\)\s*$/);
    if(!m)return fail(i+1,'Instrução incompleta. Use escreva("mensagem") com aspas duplas e parênteses fechados.');
    output.push(m[1].replace(/\\"/g,'"').replace(/\\n/g,"\n"));
