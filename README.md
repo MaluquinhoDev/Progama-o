@@ -71,3 +71,19 @@ Abra `index.html` no navegador. O jogo usa Canvas 2D e JavaScript nativo.
 ## Precisão didática
 
 O jogo transforma a analogia do material do Moodle em exploração e diálogo. A oficina implementa um simulador didático limitado à estrutura básica de Portugol e instruções `escreva()` com texto; não executa o Portugol Studio real nem afirma que todas as linguagens possuem sintaxe idêntica. A estrutura geral pode ser semelhante, mas cada linguagem possui regras e particularidades próprias.
+
+
+## Expansão RPG sandbox — Vale Vivo
+
+A versão sandbox acrescenta uma camada RPG integrada ao mundo original:
+- Combate em tempo real com ataque contextual (Espaço), criaturas com perseguição, ataque, patrulha e barra de vida.
+- Vida do jogador, dano, invulnerabilidade breve, retorno ao marco após desmaio e preservação dos itens.
+- Saque de criaturas, armas fabricáveis, poções, minério, lingotes e armadura.
+- Bancada e forja colocadas no mapa; receitas verificam estação e materiais.
+- Rotinas simplificadas de Ana e Beto, fauna ambiente e produção comunitária opcional.
+- Conquistas registradas por eventos de combate, fabricação e exploração.
+- Módulos internos ativáveis: Bestiário, Alquimia, Engenharia e Colônia. São pacotes de conteúdo definidos pelo jogo, não executores de código externo.
+- Salvamento de extensão versionado, compatível com os saves anteriores. O relatório de diagnóstico passa a incluir dados da camada RPG.
+- O jogo continua em Canvas 2D, sem bibliotecas externas ou servidor.
+
+Controles novos: Espaço ataca uma criatura próxima; E interage com NPCs e estações; os painéis laterais abrem fabricação, personagem, conquistas e módulos. A fabricação também pode ser aberta ao interagir com a bancada ou a forja.
