@@ -52,7 +52,7 @@ const achievements=[
   {id:"builder",name:"Pequena comunidade",desc:"Ative o módulo Colônia."}
 ];
 function hasModule(id){return state.active.includes(id)&&state.unlocked.includes(id)}
-function unlockModule(id){if(!state.unlocked.includes(id)){state.unlocked.push(id);api.log("Módulo descoberto: "+modules.find(m=>m.id===id).name);api.toast("NOVO MÓDULO: "+modules.find(m=>m.id===id).name);api.save(true)}}
+function unlockModule(id){if(!state.unlocked.includes(id)){state.unlocked.push(id);api.log("Módulo descoberto: "+modules.find(m=>m.id===id).name);api.toast("NOVO MÓDULO: "+modules.find(m=>m.id===id).name);if(id==="colony")award("builder");api.save(true)}}
 function award(id){if(state.achievements.includes(id))return;const a=achievements.find(x=>x.id===id);if(!a)return;state.achievements.push(id);api.log("Conquista desbloqueada: "+a.name);api.toast("CONQUISTA: "+a.name);api.save(true)}
 function addLoot(id,n){api.addItem(id,n)}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -94,7 +94,7 @@ function damagePlayer(amount){
 function updateEnemy(e,dt){
   e.attack=Math.max(0,e.attack-dt);e.flash=Math.max(0,(e.flash||0)-dt);
   const d=distance(e,api.player);
-  if(d<190){
+  if(d<(e.type==="slime"?130:190)){
     e.phase=1;
     if(d>25){
       const dx=(api.player.x-e.x)/Math.max(1,d),dy=(api.player.y-e.y)/Math.max(1,d);
@@ -169,7 +169,7 @@ function renderHUD(){
   const weapon=document.getElementById("rpgWeapon");if(weapon)weapon.textContent=api.inventory.get("iron_sword")>0?"Espada de ferro":api.inventory.get("wood_sword")>0?"Espada de madeira":"Mãos";
   const kills=document.getElementById("rpgKills");if(kills)kills.textContent=String(state.kills);
   const objective=document.getElementById("rpgObjective");if(objective){
-    objective.textContent=api.questProgress()<3?"Explore, colete materiais e prepare-se para proteger a estação.": "A comunidade está se recuperando. Explore, fabrique e descubra módulos.";
+    objective.textContent=api.questProgress()===0?"Encontre Ana. Colete madeira e pedra; criaturas já rondam a clareira.":api.questProgress()===1?"Encontre Beto. A bancada permite fabricar uma arma para enfrentar as criaturas.":api.questProgress()===2?"A estação precisa de proteção: fabrique uma espada, derrote uma gosma e descubra a Alquimia enquanto depura o programa.":api.questProgress()===3?"Restaure o Núcleo de Memória. A comunidade começa a se organizar e a forja pode evoluir seus equipamentos.":"O Vale recuperou a memória. Expanda a comunidade, fabrique equipamentos e explore as regiões distantes.";
   }
 }
 function nearStation(){
