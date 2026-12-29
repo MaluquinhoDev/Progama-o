@@ -345,6 +345,7 @@ function interact(){
    const p=propAt(x,y);if(p&&d<=58)candidates.push({type:"prop",prop:p,d});
   }
   candidates.sort((a,b)=>a.d-b.d);const target=candidates[0];
+  if(target&&runExtensionHooks("resource",target))return;
   if(!target){toast("Aproxime-se de uma flor, árvore ou pedra.");return}
   if(target.type==="flower"){addItem("leaf");world[target.y][target.x]="grass";log("Flor coletada em "+target.x+","+target.y);saveGame(true)}
   else{const p=target.prop;addItem(p.k==="rock"?"stone":"wood");props.splice(props.indexOf(p),1);log((p.k==="rock"?"Pedra":"Árvore")+" removida do mundo");saveGame(true)}
@@ -477,7 +478,7 @@ if("PerformanceObserver" in window&&Array.isArray(PerformanceObserver.supportedE
 document.addEventListener("visibilitychange",()=>{if(document.hidden){keys.w=keys.a=keys.s=keys.d=keys.arrowup=keys.arrowdown=keys.arrowleft=keys.arrowright=false;last=performance.now();log("Aba em segundo plano: medição pausada")}else{last=performance.now();tick=last;frames=0;frameSamples.length=0;renderSamples.length=0;updateSamples.length=0;slowFrames=0;verySlowFrames=0;collisionWindow=0;blockedXWindow=0;blockedYWindow=0;log("Aba voltou ao primeiro plano: nova janela de medição")}});
 document.getElementById("newGameBtn").addEventListener("click",resetGameProgress);
 
-const extensionHooks={update:[],render:[],hud:[],interact:[],action:[],solid:[],report:[]};
+const extensionHooks={update:[],render:[],hud:[],interact:[],action:[],solid:[],resource:[],report:[]};
 const extensionSystems=new Map();let pendingExtensions={};
 function runExtensionHooks(kind,...args){let handled=false;for(const fn of extensionHooks[kind]||[]){try{if(fn(...args)===true)handled=true}catch(err){log("Extensão "+kind+" falhou: "+err.message)}}return handled}
 function serializeExtensions(){const out={};extensionSystems.forEach((system,id)=>{try{out[id]=system.serialize?system.serialize():null}catch(err){log("Falha ao salvar extensão "+id+": "+err.message)}});return out}
@@ -487,7 +488,7 @@ window.GameAPI={
  registerItem(id,icon,label){itemData[id]=[icon,label]},
  addItem,save:saveGame,updateHUD,log,toast,blockedAtPosition,getDay:()=>day,questProgress:()=>quests,
  registerHook(kind,fn){if(extensionHooks[kind]&&typeof fn==="function")extensionHooks[kind].push(fn)},
- registerSystem(id,system){extensionSystems.set(id,system);if(pendingExtensions&&pendingExtensions[id]&&system.load){try{system.load(pendingExtensions[id])}catch(err){log("Falha ao carregar extensão "+id+": "+err.message)}}},
+ registerSystem(id,system){extensionSystems.set(id,system);if(system.load){try{system.load(pendingExtensions&&pendingExtensions[id]?pendingExtensions[id]:null)}catch(err){log("Falha ao carregar extensão "+id+": "+err.message)}}},
  getExtensionReport:()=>{const out={};runExtensionHooks("report").forEach((v,i)=>out[i]=v);return out}
 };
 
