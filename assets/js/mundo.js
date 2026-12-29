@@ -36,6 +36,7 @@ function openDialog(who,title,txt,choices){activeDialog=true;document.getElement
 function closeDialog(){activeDialog=false;document.getElementById("dialog").classList.add("hidden")}
 function restoreWorld(){worldRestored=true;let changed=0;for(let y=13;y<=18;y++)for(let x=28;x<=35;x++)if(world[y][x]==="grass"&&(x+y)%2===0){world[y][x]="flower";changed++}log("A estação foi restaurada; "+changed+" flores surgiram ao redor da oficina.");toast("O VALE VOLTOU A FLORESCER")}
 function executeSequence(chosen){
+  if(chosen.length!==3){openDialog("DEPURADOR","Programa incompleto","O programa precisa conter exatamente três instruções.",[{label:"Voltar ao editor",run:()=>startSequenceChallenge(chosen.slice(0,2))}]);return}
   programRuns++;
   const expected=["greeting","conversation","farewell"];
   const source=chosen.map(item=>item.label);
@@ -44,7 +45,7 @@ function executeSequence(chosen){
     const command=chosen[i];
     if(command.kind==="input"){
       sequenceMistakes++;
-      openDialog("DEPURADOR // LINHA "+(i+1),"Entrada não é saída","Na linha "+(i+1)+", leia() tenta receber um dado. O objetivo desta tarefa é exibir mensagens, portanto use escreva().\n\nCódigo analisado:\n"+source.map((line,index)=>(index+1)+". "+line).join("\n"),[{label:"Corrigir programa",run:()=>startSequenceChallenge(chosen)}]);
+      openDialog("DEPURADOR // LINHA "+(i+1),"Entrada não é saída","Na linha "+(i+1)+", leia() tenta receber um dado. O objetivo desta tarefa é exibir mensagens, portanto use escreva().\n\nCódigo analisado:\n"+source.map((line,index)=>(index+1)+". "+line).join("\n"),[{label:"Corrigir programa",run:()=>startSequenceChallenge(chosen.slice(0,i))}]);
       return;
     }
     if(command.kind!==expected[i]){
