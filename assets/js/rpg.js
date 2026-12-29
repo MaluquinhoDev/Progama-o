@@ -3,7 +3,7 @@
 const api=window.GameAPI;
 if(!api){console.error("GameAPI não foi inicializada");return}
 const state={
-  version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,crafts:0,kills:0,rocksMined:0,
+  version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,crafts:0,kills:0,rocksMined:0,hudTimer:0,
   enemies:[
     {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:0},
     {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:1},
@@ -121,6 +121,7 @@ function updateNPCs(){
 function update(dt){
   state.attackCooldown=Math.max(0,state.attackCooldown-dt);
   state.invulnerable=Math.max(0,state.invulnerable-dt);
+  state.hudTimer+=dt;
   state.enemies.forEach(e=>updateEnemy(e,dt));
   state.wildlife.forEach((w,i)=>{w.phase+=dt;w.x+=Math.sin(w.phase*.7+i)*4*dt;w.y+=Math.cos(w.phase*.6+i)*3*dt});
   updateNPCs();
@@ -134,7 +135,7 @@ function update(dt){
   if(state.crafts>=3)unlockModule("engineering");
   if(api.questProgress()>=3)unlockModule("colony");
   if(api.inventory.get("potion")>0)award("first_potion");
-  renderHUD();
+  if(state.hudTimer>=.25){state.hudTimer=0;renderHUD()}
 }
 function drawEnemy(ctx,e){
   const x=e.x,y=e.y;ctx.save();ctx.translate(x,y);
@@ -261,7 +262,7 @@ function load(data){
   }
   state.hp=Math.max(1,Math.min(state.maxHp,Number(data.hp)||state.maxHp));
   state.kills=Math.max(0,Number(data.kills)||0);state.crafts=Math.max(0,Number(data.crafts)||0);state.rocksMined=Math.max(0,Number(data.rocksMined)||0);
-  state.attackCooldown=0;state.invulnerable=0;
+  state.attackCooldown=0;state.invulnerable=0;state.hudTimer=0;
   if(Array.isArray(data.enemies))state.enemies=data.enemies.filter(e=>["slime","wolf"].includes(e.type)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)&&e.hp>0).map(e=>({...e}));
   if(Array.isArray(data.wildlife))state.wildlife=data.wildlife.filter(w=>Number.isFinite(w.x)&&Number.isFinite(w.y)).map(w=>({...w}));
   if(data.equipment&&typeof data.equipment==="object")state.equipment=data.equipment;
