@@ -39,6 +39,14 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Console de diagnóstico com comandos `ajuda`, `status`, `mapa`, `voltar` e `limpar`.
 - Sem bibliotecas externas ou servidor obrigatório.
 
+## Progressão da campanha
+
+A campanha principal tem quatro marcos que só avançam após ações corretas: reconhecer a estrutura de uma conversa com Ana; compreender a relação entre idioma, função e linguagem com Beto; construir, executar e depurar três etapas do programa; e concluir quatro desafios de variáveis no Núcleo de Memória. O diário acompanha as subetapas das oficinas. A campanha não é concluída ao terminar o primeiro programa: o quarto marco só é liberado após restaurar a memória.
+
+As oficinas de variáveis começam com estruturas incompletas, não com as respostas preenchidas. O jogador precisa declarar, atribuir, operar e exibir os valores. As pistas são graduais e revelam primeiro o princípio, depois uma orientação mais concreta.
+
+O salvamento foi atualizado para schemaVersion 2. Salvamentos anteriores (schemaVersion 1) continuam aceitos e são reconciliados com a progressão revisada; os dados de posição, mundo, inventário e oficinas são preservados. O relatório de diagnóstico agora usa schemaVersion 4 e registra os marcos narrativos.
+
 ## Executar
 
 Abra `index.html` no navegador. O jogo usa Canvas 2D e JavaScript nativo.
