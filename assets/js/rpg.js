@@ -5,8 +5,8 @@ if(!api){console.error("GameAPI não foi inicializada");return}
 const state={
   version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,crafts:0,kills:0,rocksMined:0,
   enemies:[
-    {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,hp:18,maxHp:18,damage:3,speed:35,attack:0,wander:0,phase:0},
-    {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,hp:18,maxHp:18,damage:3,speed:35,attack:0,wander:0,phase:1},
+    {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:0},
+    {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:1},
     {id:"wolf-01",type:"wolf",x:39*api.T+16,y:22*api.T+16,hp:34,maxHp:34,damage:6,speed:48,attack:0,wander:0,phase:2}
   ],
   wildlife:[
