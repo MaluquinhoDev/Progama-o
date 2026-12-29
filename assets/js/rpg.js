@@ -3,7 +3,7 @@
 const api=window.GameAPI;
 if(!api){console.error("GameAPI não foi inicializada");return}
 const state={
-  version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,crafts:0,kills:0,
+  version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,crafts:0,kills:0,rocksMined:0,
   enemies:[
     {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,hp:18,maxHp:18,damage:3,speed:35,attack:0,wander:0,phase:0},
     {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,hp:18,maxHp:18,damage:3,speed:35,attack:0,wander:0,phase:1},
@@ -254,9 +254,13 @@ function openCharacter(){
 }
 function serialize(){return JSON.parse(JSON.stringify(state))}
 function load(data){
-  if(!data||data.version!==1)return;
+  if(!data||data.version!==1){
+    const extra=[[33,24],[36,24],[39,24],[42,24],[34,27],[40,27]];
+    extra.forEach(([x,y])=>{if(!api.props.some(p=>p.x===x&&p.y===y))api.props.push({x,y,k:"rock"})});
+    return;
+  }
   state.hp=Math.max(1,Math.min(state.maxHp,Number(data.hp)||state.maxHp));
-  state.kills=Math.max(0,Number(data.kills)||0);state.crafts=Math.max(0,Number(data.crafts)||0);
+  state.kills=Math.max(0,Number(data.kills)||0);state.crafts=Math.max(0,Number(data.crafts)||0);state.rocksMined=Math.max(0,Number(data.rocksMined)||0);
   state.attackCooldown=0;state.invulnerable=0;
   if(Array.isArray(data.enemies))state.enemies=data.enemies.filter(e=>["slime","wolf"].includes(e.type)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)&&e.hp>0).map(e=>({...e}));
   if(Array.isArray(data.wildlife))state.wildlife=data.wildlife.filter(w=>Number.isFinite(w.x)&&Number.isFinite(w.y)).map(w=>({...w}));
@@ -274,6 +278,7 @@ api.registerHook("render",render);
 api.registerHook("hud",renderHUD);
 api.registerHook("interact",onInteract);
 api.registerHook("action",onAction);
+api.registerHook("resource",target=>{if(target.type==="flower"){addLoot("herb",1)}else if(target.type==="prop"&&target.prop&&target.prop.k==="rock"&&(api.inventory.get("wood_pickaxe")||0)>0){state.rocksMined++;addLoot("iron_ore",2);api.log("Picareta extraiu minério de ferro.");}return false;});
 api.registerHook("solid",(tx,ty)=>stations.some(s=>s.x===tx&&s.y===ty));
 api.registerHook("report",()=>({health:state.hp,maxHealth:state.maxHp,kills:state.kills,crafts:state.crafts,enemies:state.enemies.length,unlockedModules:state.unlocked,activeModules:state.active,achievements:state.achievements}));
 document.getElementById("craftClose").onclick=()=>document.getElementById("craftModal").classList.add("hidden");
