@@ -116,7 +116,7 @@ function intro() {
       <span class="red">ERROS</span> aguardam investigação.</div>
     <p>O Portugol Studio detecta boa parte dos erros. Mas ele não consegue adivinhar todas as intenções de quem programou.</p>
     <button class="action" id="start">INICIAR INVESTIGAÇÃO →</button>`);
-  document.getElementById("start").addEventListener("click", () => go("variable"));
+  document.getElementById("start").addEventListener("click", () => { complete("intro"); go("variable"); });
 }
 
 function variable() {
