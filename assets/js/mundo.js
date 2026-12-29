@@ -3,7 +3,7 @@
 const canvas=document.getElementById("world"),ctx=canvas.getContext("2d"),mapCanvas=document.getElementById("mapCanvas"),mctx=mapCanvas.getContext("2d");
 const W=48,H=32,T=32,world=Array.from({length:H},()=>Array(W).fill("grass"));
 const player={x:7*T+16,y:7*T+16,px:7*T+16,py:7*T+16,speed:141,dir:"down"};
-const keys={},inventory=new Map(),events=[],runtimeErrors=[],testHistory=[],frameSamples=[];let tick=performance.now(),last=performance.now(),frames=0,fps=0,frameTime=0,frameTimeAverage=0,frameTimeMin=Infinity,frameTimeMax=0,frameTimeWindowMin=0,frameTimeWindowMax=0,renderTime=0,updateTime=0,renderTimeAverage=0,updateTimeAverage=0,renderTimeMax=0,updateTimeMax=0,slowFrames=0,verySlowFrames=0,frameP95=0,frameP99=0,visibleTiles=0,drawCalls=0,collisions=0,collisionWindow=0,collisionsPerSecond=0,near=[],showGrid=false,showHit=false,debugOpen=false,activeDialog=null,toastTimer=0,day=8*60,quests=0,interacted=new Set(),lastTile="grama",lastObject="nenhum",lastNearCount=-1,performanceObserver=null,sequenceMistakes=0,programRuns=0,lastProgramOutput=[],worldRestored=false,lastSaveAt=0,concepts=new Set();
+const keys={},inventory=new Map(),events=[],runtimeErrors=[],testHistory=[],frameSamples=[];let tick=performance.now(),last=performance.now(),frames=0,fps=0,frameTime=0,frameTimeAverage=0,frameTimeMin=Infinity,frameTimeMax=0,frameTimeWindowMin=0,frameTimeWindowMax=0,renderTime=0,updateTime=0,renderTimeAverage=0,updateTimeAverage=0,renderTimeMax=0,updateTimeMax=0,slowFrames=0,verySlowFrames=0,frameP95=0,frameP99=0,visibleTiles=0,drawCalls=0,collisions=0,collisionWindow=0,collisionsPerSecond=0,near=[],showGrid=false,showHit=false,debugOpen=false,activeDialog=null,toastTimer=0,day=8*60,quests=0,interacted=new Set(),lastTile="grama",lastObject="nenhum",lastNearCount=-1,performanceObserver=null,sequenceMistakes=0,programRuns=0,programChallengeStage=1,programChallengeDone=false,lastProgramOutput=[],worldRestored=false,lastSaveAt=0,concepts=new Set();
 const SAVE_KEY="fronteira-linguagens-save-v1";
 const npc=[{id:"ana",x:12*T+16,y:8*T+16,name:"ANA · VIAJANTE",kind:"npc"},{id:"beto",x:31*T+16,y:15*T+16,name:"BETO · CONSTRUTOR",kind:"npc"},{id:"placa",x:20*T+16,y:25*T+16,name:"PLACA ANTIGA",kind:"sign"}];
 const props=[{x:10,y:7,k:"tree"},{x:11,y:7,k:"tree"},{x:8,y:11,k:"rock"},{x:9,y:11,k:"rock"},{x:16,y:9,k:"tree"},{x:17,y:9,k:"tree"},{x:29,y:13,k:"tree"},{x:30,y:13,k:"tree"},{x:34,y:20,k:"rock"},{x:35,y:20,k:"rock"},{x:23,y:24,k:"tree"},{x:24,y:24,k:"tree"}];
@@ -13,7 +13,7 @@ const itemData={leaf:["🍃","Folha"],stone:["🪨","Pedra"],wood:["🪵","Madei
 function log(s){events.push({time:new Date().toISOString(),message:String(s)});if(events.length>300)events.shift();renderLogs()}
 function recordTest(name,checks){const result={time:new Date().toISOString(),name,passed:checks.filter(x=>x.ok).length,total:checks.length,checks};testHistory.push(result);if(testHistory.length>100)testHistory.shift();return result}
 function percentile(values,p){if(!values.length)return 0;const a=values.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.ceil(p*a.length)-1)]}
-function buildDiagnosticReport(){return {reportType:"terra-viva-game-diagnostic",schemaVersion:2,generatedAt:new Date().toISOString(),game:{title:document.title,url:location.href,version:"performance-v2"},environment:{userAgent:navigator.userAgent,language:navigator.language,platform:navigator.platform,hardwareConcurrency:navigator.hardwareConcurrency||null,deviceMemoryGB:navigator.deviceMemory||null,online:navigator.onLine,screen:{width:screen.width,height:screen.height},viewport:{width:innerWidth,height:innerHeight},devicePixelRatio,memory:performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize,jsHeapSizeLimit:performance.memory.jsHeapSizeLimit}:null},runtime:{fps,frameTimeMs:frameTimeAverage,frameTimeAverageMs:frameTimeAverage,frameTimeLastMs:frameTime,frameTimeMinMs:frameTimeWindowMin,frameTimeMaxMs:frameTimeWindowMax,frameP95Ms:frameP95,frameP99Ms:frameP99,renderTimeAverageMs:renderTimeAverage,renderTimeMaxMs:renderTimeMax,updateTimeAverageMs:updateTimeAverage,updateTimeMaxMs:updateTimeMax,slowFramesOver25ms:slowFrames,verySlowFramesOver50ms:verySlowFrames,visibleTiles,worldTiles:W*H,drawCalls,canvas:{width:canvas.width,height:canvas.height,pixels:canvas.width*canvas.height},collisionsTotal:collisions,collisionsPerSecond,player:{x:player.x,y:player.y,speed:player.speed,direction:player.dir},map:{width:W,height:H,tileSize:T},questProgress:quests,sequenceMistakes,programRuns,lastProgramOutput,worldRestored,concepts:Array.from(concepts),conceptProgress:concepts.size,inventory:Object.fromEntries(inventory),entities:{npcs:npc.length,objects:props.length},dialogOpen:activeDialog,debugOpen},errors:runtimeErrors.slice(-100),tests:testHistory.slice(-100),events:events.slice(-300)}} 
+function buildDiagnosticReport(){return {reportType:"terra-viva-game-diagnostic",schemaVersion:2,generatedAt:new Date().toISOString(),game:{title:document.title,url:location.href,version:"performance-v2"},environment:{userAgent:navigator.userAgent,language:navigator.language,platform:navigator.platform,hardwareConcurrency:navigator.hardwareConcurrency||null,deviceMemoryGB:navigator.deviceMemory||null,online:navigator.onLine,screen:{width:screen.width,height:screen.height},viewport:{width:innerWidth,height:innerHeight},devicePixelRatio,memory:performance.memory?{usedJSHeapSize:performance.memory.usedJSHeapSize,totalJSHeapSize:performance.memory.totalJSHeapSize,jsHeapSizeLimit:performance.memory.jsHeapSizeLimit}:null},runtime:{fps,frameTimeMs:frameTimeAverage,frameTimeAverageMs:frameTimeAverage,frameTimeLastMs:frameTime,frameTimeMinMs:frameTimeWindowMin,frameTimeMaxMs:frameTimeWindowMax,frameP95Ms:frameP95,frameP99Ms:frameP99,renderTimeAverageMs:renderTimeAverage,renderTimeMaxMs:renderTimeMax,updateTimeAverageMs:updateTimeAverage,updateTimeMaxMs:updateTimeMax,slowFramesOver25ms:slowFrames,verySlowFramesOver50ms:verySlowFrames,visibleTiles,worldTiles:W*H,drawCalls,canvas:{width:canvas.width,height:canvas.height,pixels:canvas.width*canvas.height},collisionsTotal:collisions,collisionsPerSecond,player:{x:player.x,y:player.y,speed:player.speed,direction:player.dir},map:{width:W,height:H,tileSize:T},questProgress:quests,sequenceMistakes,programRuns,programChallengeStage,programChallengeDone,lastProgramOutput,worldRestored,concepts:Array.from(concepts),conceptProgress:concepts.size,inventory:Object.fromEntries(inventory),entities:{npcs:npc.length,objects:props.length},dialogOpen:activeDialog,debugOpen},errors:runtimeErrors.slice(-100),tests:testHistory.slice(-100),events:events.slice(-300)}} 
 function downloadDiagnosticReport(){const report=buildDiagnosticReport(),blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="relatorio-diagnostico-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);log("Relatório JSON exportado");toast("RELATÓRIO EXPORTADO")}
 async function copyDiagnosticReport(){try{await navigator.clipboard.writeText(JSON.stringify(buildDiagnosticReport(),null,2));log("Relatório JSON copiado");toast("RELATÓRIO COPIADO")}catch(err){log("Falha ao copiar relatório: "+err.message);toast("CÓPIA INDISPONÍVEL")}}
 function renderLogs(){const el=document.getElementById("consoleLines");if(el){el.innerHTML=events.slice(-30).map(x=>"<div>"+esc((x.time?new Date(x.time).toLocaleTimeString()+"  ":"")+x.message)+"</div>").join("");el.scrollTop=el.scrollHeight;document.getElementById("logCount").textContent=events.length+" eventos"}}
@@ -54,6 +54,8 @@ function loadGame(){
     day=Number.isFinite(data.day)?((data.day%1440)+1440)%1440:8*60;
     sequenceMistakes=Number.isInteger(data.sequenceMistakes)?Math.max(0,data.sequenceMistakes):0;
     programRuns=Number.isInteger(data.programRuns)?Math.max(0,data.programRuns):0;
+    programChallengeStage=Number.isInteger(data.programChallengeStage)?Math.max(1,Math.min(3,data.programChallengeStage)):1;
+    programChallengeDone=!!data.programChallengeDone;
     lastProgramOutput=Array.isArray(data.lastProgramOutput)?data.lastProgramOutput.filter(x=>typeof x==="string").slice(0,10):[];
     worldRestored=!!data.worldRestored;concepts.clear();if(Array.isArray(data.concepts))data.concepts.filter(key=>["algorithm","source","program","studio"].includes(key)).forEach(key=>concepts.add(key));const status=document.getElementById("saveState");if(status)status.textContent="PROGRESSO RECUPERADO";
     log("Progresso recuperado do armazenamento local ("+new Date(data.savedAt||Date.now()).toLocaleString()+")");return true;
@@ -66,46 +68,112 @@ function nearest(){let list=npc.map(e=>({...e,d:Math.hypot(e.x-player.x,e.y-play
 function openDialog(who,title,txt,choices){activeDialog=true;document.getElementById("dialogWho").textContent=who;document.getElementById("dialogTitle").textContent=title;document.getElementById("dialogText").textContent=txt;const box=document.getElementById("dialogChoices");box.replaceChildren();choices.forEach(c=>{const b=document.createElement("button");b.textContent=c.label;b.onclick=()=>{closeDialog();c.run()};box.appendChild(b)});document.getElementById("dialog").classList.remove("hidden")}
 function closeDialog(){activeDialog=false;document.getElementById("dialog").classList.add("hidden")}
 function restoreWorld(){worldRestored=true;let changed=0;for(let y=13;y<=18;y++)for(let x=28;x<=35;x++)if(world[y][x]==="grass"&&(x+y)%2===0){world[y][x]="flower";changed++}log("A estação foi restaurada; "+changed+" flores surgiram ao redor da oficina.");saveGame(true);toast("O VALE VOLTOU A FLORESCER")}
-function executeSequence(chosen){
-  if(chosen.length!==3){openDialog("DEPURADOR","Programa incompleto","O programa precisa conter exatamente três instruções.",[{label:"Voltar ao editor",run:()=>startSequenceChallenge(chosen.slice(0,2))}]);return}
-  programRuns++;
-  const expected=["greeting","conversation","farewell"];
-  const source=chosen.map(item=>item.label);
-  const output=[];
-  for(let i=0;i<chosen.length;i++){
-    const command=chosen[i];
-    if(command.kind==="input"){
-      sequenceMistakes++;saveGame(true);
-      openDialog("DEPURADOR // LINHA "+(i+1),"Entrada não é saída","Na linha "+(i+1)+", leia() tenta receber um dado. O objetivo desta tarefa é exibir mensagens, portanto use escreva().\n\nCódigo analisado:\n"+source.map((line,index)=>(index+1)+". "+line).join("\n"),[{label:"Corrigir programa",run:()=>startSequenceChallenge(chosen.slice(0,i))}]);
-      return;
-    }
-    if(command.kind!==expected[i]){
-      sequenceMistakes++;saveGame(true);
-      const hints=["A primeira linha deve iniciar a conversa com Olá.","A segunda linha deve continuar a conversa com Tudo bem?.","A última linha deve encerrar com Tchau."];
-      openDialog("DEPURADOR // LINHA "+(i+1),"Ordem incorreta","O programa parou na linha "+(i+1)+". "+hints[i]+"\n\nCódigo analisado:\n"+source.map((line,index)=>(index+1)+". "+line).join("\n"),[{label:"Corrigir programa",run:()=>startSequenceChallenge(chosen)}]);
-      return;
-    }
-    output.push(command.kind==="greeting"?"Olá!":command.kind==="conversation"?"Tudo bem?":"Tchau!");
-  }
-  lastProgramOutput=output;saveGame(true);
-  openDialog("EXECUÇÃO // SAÍDA","Programa executado","Código:\n"+source.map((line,index)=>(index+1)+". "+line).join("\n")+"\n\nSaída do programa:\n"+output.join("\n")+"\n\nO programa executou as três instruções na ordem esperada.",[{label:"Concluir e restaurar a estação",run:()=>{completeQuest(3);completeQuest(4);restoreWorld();addItem("badge");toast("MUNDO RESTAURADO")}}]);
+function workshopStarter(stage){
+ if(stage===1)return 'programa\n{\n    funcao inicio()\n    {\n        \n    }\n}';
+ if(stage===2)return 'programa\n{\n    funcao inicio()\n    {\n        escreva("FAROL ATIVO")\n    }';
+ return 'programa\n{\n    funcao inicio()\n    {\n        escreva("PORTAO ABERTO")\n        escreva("SIGA A LUZ")\n        \n    }\n}';
 }
-function startSequenceChallenge(previous=[]){
-  const chosen=previous.slice();
-  const commands=[
-    {label:'escreva("Olá!")',kind:"greeting"},
-    {label:'escreva("Tudo bem?")',kind:"conversation"},
-    {label:'escreva("Tchau!")',kind:"farewell"},
-    {label:'leia("Nome")',kind:"input"}
-  ];
-  function askStep(){
-    const step=chosen.length+1;
-    const preview=chosen.length? "\n\nSeu código até agora:\n"+chosen.map((item,index)=>(index+1)+". "+item.label).join("\n"):"\n\nO editor está vazio.";
-    openDialog("BETO // OFICINA","Editor de programa · linha "+step+"/3","Monte uma sequência de três comandos de saída. O computador executará as instruções na ordem escrita.\n\nObjetivo: cumprimentar, conversar e despedir-se."+preview,commands.map(command=>({label:command.label,run:()=>{chosen.push(command);if(chosen.length<3){askStep();return}openDialog("BETO // OFICINA","Código pronto para teste","Programa montado:\n"+chosen.map((item,index)=>(index+1)+". "+item.label).join("\n")+"\n\nAgora execute o programa. O resultado aparecerá como a saída do computador.",[{label:"EXECUTAR PROGRAMA",run:()=>executeSequence(chosen)},{label:"REVISAR CÓDIGO",run:()=>startSequenceChallenge(chosen.slice(0,2))},{label:"RECOMEÇAR",run:()=>startSequenceChallenge([])}])}})));
-  }
-  askStep();
+function openProgrammingWorkshop(){
+ const stage=programChallengeDone?3:programChallengeStage;
+ const task=[
+  {title:"1 · Reacender o transmissor",brief:'A estação está sem energia. Insira escreva("SINAL RESTABELECIDO") dentro da função inicio(). Preserve as chaves.'},
+  {title:"2 · Encontrar a falha no farol",brief:"O farol recebeu um código quase pronto, mas o programa não inicia. Existe uma chave de fechamento ausente. Corrija a estrutura sem remover a mensagem."},
+  {title:"3 · Enviar a mensagem completa",brief:'Adicione escreva("VALE SEGURO") depois das duas mensagens existentes. Preserve a ordem.'}
+ ][stage-1];
+ document.getElementById("studioStage").textContent=programChallengeDone?"OFICINA CONCLUÍDA":"ETAPA "+stage+"/3";
+ document.getElementById("studioTitle").textContent=programChallengeDone?"A estação está operando":task.title;
+ document.getElementById("studioBrief").textContent=programChallengeDone?"Você recuperou o transmissor, corrigiu o código e enviou a mensagem completa.":task.brief;
+ document.getElementById("studioCode").value=programChallengeDone?workshopStarter(3).replace("        \\n",'        escreva("VALE SEGURO")\\n'):workshopStarter(stage);
+ document.getElementById("studioOutput").textContent="Aguardando execução...";
+ document.getElementById("studioFeedback").textContent="";
+ document.getElementById("studioModal").classList.remove("hidden");
+ log("Oficina de programação aberta · etapa "+stage+"/3");
 }
-
+function workshopHint(){
+ const stage=programChallengeDone?3:programChallengeStage;
+ const hints=[
+  'Pista: a instrução deve ficar entre as chaves de funcao inicio(). Use escreva("SINAL RESTABELECIDO") com aspas duplas e parênteses.',
+  "Pista: há dois blocos abertos: programa e funcao inicio(). Cada um precisa de sua própria chave }.",
+  'Pista: adicione uma terceira chamada escreva("VALE SEGURO") antes da chave que fecha a função.'
+ ];
+ document.getElementById("studioFeedback").textContent=hints[stage-1];
+}
+function validateWorkshopCode(source){
+ const lines=source.split(/\r?\n/);
+ const fail=(line,message)=>({ok:false,line,message});
+ const clean=source.replace(/"(?:\\.|[^"\\])*"/g,'""');
+ const p=lines.findIndex(x=>x.trim()==="programa");
+ const f=lines.findIndex(x=>/^\s*funcao\s+inicio\s*\(\s*\)\s*$/.test(x));
+ if(p<0)return fail(1,"Não encontrei programa. Essa palavra inicia a estrutura principal.");
+ if(f<0)return fail(1,"A função principal precisa estar escrita como funcao inicio(). Confira os parênteses.");
+ if(f<=p)return fail(f+1,"funcao inicio() precisa estar dentro do bloco programa.");
+ const opens=(clean.match(/\{/g)||[]).length,closes=(clean.match(/\}/g)||[]).length;
+ if(opens!==closes)return fail(lines.length,opens>closes?"Falta uma chave } para fechar um bloco. Compare os dois blocos abertos.":"Há uma chave } sobrando.");
+ const po=(clean.match(/\(/g)||[]).length,pc=(clean.match(/\)/g)||[]).length;
+ if(po!==pc)return fail(f+1,"Um parêntese foi aberto e não foi fechado. Confira escreva(...).");
+ if(!/programa\s*\{/.test(source)||!/funcao\s+inicio\s*\(\s*\)\s*\{/.test(source))return fail(f+1,"A estrutura exige programa { e, dentro dele, funcao inicio() {.");
+ if(/\bleia\s*\(/.test(source))return fail(lines.findIndex(x=>/\bleia\s*\(/.test(x))+1,"leia() recebe dados. Nesta missão precisamos enviar mensagens com escreva().");
+ const output=[];
+ for(let i=0;i<lines.length;i++){
+  if(/\bescreva\b/.test(lines[i])){
+   const m=lines[i].match(/^\s*escreva\s*\(\s*"((?:\\.|[^"\\])*)"\s*\)\s*$/);
+   if(!m)return fail(i+1,'Instrução incompleta. Use escreva("mensagem") com aspas duplas e parênteses fechados.');
+   output.push(m[1].replace(/\\"/g,'"').replace(/\\n/g,"\n"));
+  }
+ }
+ if(!output.length)return fail(f+1,"A estrutura existe, mas não há instrução escreva() para executar.");
+ return {ok:true,output};
+}
+function runWorkshop(){
+ const source=document.getElementById("studioCode").value;
+ programRuns++;
+ const result=validateWorkshopCode(source);
+ if(!result.ok){
+  sequenceMistakes++;saveGame(true);
+  document.getElementById("studioOutput").textContent="ERRO DE SINTAXE · linha "+result.line;
+  document.getElementById("studioFeedback").textContent=result.message;
+  log("Depuração · linha "+result.line+": "+result.message);
+  return;
+ }
+ const stage=programChallengeDone?3:programChallengeStage;
+ const expected=[["SINAL RESTABELECIDO"],["FAROL ATIVO"],["PORTAO ABERTO","SIGA A LUZ","VALE SEGURO"]][stage-1];
+ document.getElementById("studioOutput").textContent=result.output.join("\n");
+ if(JSON.stringify(result.output)!==JSON.stringify(expected)){
+  sequenceMistakes++;saveGame(true);
+  document.getElementById("studioFeedback").textContent=stage===1?"O código executou, mas a estação espera exatamente SINAL RESTABELECIDO.":stage===2?"O código executou, mas o farol espera FAROL ATIVO.":"A ordem esperada é PORTAO ABERTO, SIGA A LUZ e VALE SEGURO.";
+  log("Saída diferente do objetivo · etapa "+stage);
+  return;
+ }
+ lastProgramOutput=result.output.slice();
+ if(stage<3){
+  programChallengeStage=stage+1;saveGame(true);
+  document.getElementById("studioStage").textContent="ETAPA "+programChallengeStage+"/3";
+  document.getElementById("studioTitle").textContent=programChallengeStage===2?"2 · Encontrar a falha no farol":"3 · Enviar a mensagem completa";
+  document.getElementById("studioBrief").textContent=programChallengeStage===2?"O farol recebeu um código quase pronto, mas o programa não inicia. Existe uma chave de fechamento ausente. Corrija a estrutura sem remover a mensagem.":'Adicione escreva("VALE SEGURO") depois das duas mensagens existentes. Preserve a ordem.';
+  document.getElementById("studioCode").value=workshopStarter(programChallengeStage);
+  document.getElementById("studioOutput").textContent="Saída confirmada. Próximo trecho carregado.";
+  document.getElementById("studioFeedback").textContent="EXECUÇÃO CORRETA. A mensagem chegou ao destino. Uma nova tarefa foi liberada.";
+  log("Etapa "+stage+" concluída na oficina");
+  return;
+ }
+ if(!programChallengeDone){
+  programChallengeDone=true;saveGame(true);
+  document.getElementById("studioStage").textContent="OFICINA CONCLUÍDA";
+  document.getElementById("studioTitle").textContent="A estação voltou a falar";
+  document.getElementById("studioBrief").textContent="As três transmissões foram executadas. Você escreveu código, executou o programa e corrigiu um erro de sintaxe.";
+  document.getElementById("studioFeedback").textContent="MISSÃO CONCLUÍDA. O código produziu a saída esperada.";
+  completeQuest(3);completeQuest(4);restoreWorld();addItem("badge");
+  log("Oficina concluída: programa escrito, executado e depurado");
+ }else{
+  document.getElementById("studioFeedback").textContent="Execução correta. A estação continua operando.";
+ }
+}
+function resetWorkshop(){
+ const stage=programChallengeDone?3:programChallengeStage;
+ document.getElementById("studioCode").value=workshopStarter(stage);
+ document.getElementById("studioOutput").textContent="Aguardando execução...";
+ document.getElementById("studioFeedback").textContent="Código reiniciado para esta etapa.";
+}
 function openConceptArchive(){
   const entries=[
     {label:(concepts.has("algorithm")?"✓ ":"◇ ")+"1 · O algoritmo",run:()=>openConceptLesson("algorithm")},
@@ -209,7 +277,7 @@ function interact() {
               interacted.add("beto");
               addItem("book");
             }
-            startSequenceChallenge();
+            openProgrammingWorkshop();
           }
         },
         {
@@ -240,12 +308,12 @@ window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup",
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
 window.addEventListener("error",e=>{const item={time:new Date().toISOString(),type:"javascript",message:e.message||"erro desconhecido",filename:e.filename||"",line:e.lineno||0,column:e.colno||0,stack:e.error&&e.error.stack?String(e.error.stack):""};runtimeErrors.push(item);if(runtimeErrors.length>100)runtimeErrors.shift();log("ERRO JS: "+item.message+" ("+item.filename+":"+item.line+":"+item.column+")");});
 window.addEventListener("unhandledrejection",e=>{const reason=e.reason,item={time:new Date().toISOString(),type:"unhandledrejection",message:reason&&reason.message?reason.message:String(reason),stack:reason&&reason.stack?String(reason.stack):""};runtimeErrors.push(item);if(runtimeErrors.length>100)runtimeErrors.shift();log("PROMESSA REJEITADA: "+item.message);});
-document.getElementById("dialogClose").onclick=closeDialog;document.getElementById("codexBtn").onclick=openConceptArchive;document.getElementById("debugBtn").onclick=diagnostic;document.getElementById("debugClose").onclick=()=>{document.getElementById("debug").classList.add("hidden");debugOpen=false};document.getElementById("mapBtn").onclick=()=>{document.getElementById("mapModal").classList.remove("hidden");drawMap()};document.getElementById("mapClose").onclick=()=>document.getElementById("mapModal").classList.add("hidden");document.getElementById("logBtn").onclick=()=>{diagnostic();document.querySelector(".console").scrollIntoView({block:"nearest"})};document.getElementById("helpBtn").onclick=()=>document.getElementById("helpModal").classList.remove("hidden");document.getElementById("helpClose").onclick=()=>document.getElementById("helpModal").classList.add("hidden");
+document.getElementById("dialogClose").onclick=closeDialog;document.getElementById("studioClose").onclick=()=>document.getElementById("studioModal").classList.add("hidden");document.getElementById("studioRun").onclick=runWorkshop;document.getElementById("studioHint").onclick=workshopHint;document.getElementById("studioReset").onclick=resetWorkshop;document.getElementById("codexBtn").onclick=openConceptArchive;document.getElementById("debugBtn").onclick=diagnostic;document.getElementById("debugClose").onclick=()=>{document.getElementById("debug").classList.add("hidden");debugOpen=false};document.getElementById("mapBtn").onclick=()=>{document.getElementById("mapModal").classList.remove("hidden");drawMap()};document.getElementById("mapClose").onclick=()=>document.getElementById("mapModal").classList.add("hidden");document.getElementById("logBtn").onclick=()=>{diagnostic();document.querySelector(".console").scrollIntoView({block:"nearest"})};document.getElementById("helpBtn").onclick=()=>document.getElementById("helpModal").classList.remove("hidden");document.getElementById("helpClose").onclick=()=>document.getElementById("helpModal").classList.add("hidden");
 document.getElementById("gridToggle").onchange=e=>{showGrid=e.target.checked;log("Grade de tiles "+(showGrid?"ativada":"desativada"))};document.getElementById("hitToggle").onchange=e=>{showHit=e.target.checked;log("Visualização de hitboxes "+(showHit?"ativada":"desativada"))};
 document.getElementById("testAssets").onclick=()=>{const results=[];try{const testCtx=canvas.getContext("2d"),mapCtx=mapCanvas.getContext("2d");if(!testCtx||!mapCtx)throw new Error("Contexto 2D indisponível");const pixel=testCtx.getImageData(0,0,1,1);testCtx.save();testCtx.fillStyle="#ff00ff";testCtx.fillRect(0,0,1,1);const drawn=testCtx.getImageData(0,0,1,1).data;testCtx.putImageData(pixel,0,0);testCtx.restore();if(drawn[0]!==255||drawn[2]!==255)throw new Error("Canvas não confirmou o desenho de teste");results.push("Canvas principal: PASSOU","Canvas do mapa: "+(mapCtx?"PASSOU":"FALHOU"));log("TESTE GRÁFICO PASSOU — "+results.join("; "));recordTest("Recursos gráficos",[{name:"Canvas principal",ok:true},{name:"Canvas do mapa",ok:!!mapCtx}]);toast("TESTE GRÁFICO PASSOU")}catch(err){recordTest("Recursos gráficos",[{name:"Canvas",ok:false,error:err.message}]);log("TESTE GRÁFICO FALHOU: "+err.message);toast("FALHA GRÁFICA")}};
 document.getElementById("testCollision").onclick=()=>{const checks=[["água",solidAt(16,16),true],["árvore",solidAt(10*T+16,7*T+16),true],["pedra",solidAt(8*T+16,11*T+16),true],["grama livre",solidAt(7*T+16,7*T+16),false],["hitbox do jogador na água",blockedAtPosition(16,16),true],["limite do mapa",solidAt(-1,-1),true]];let passed=0;checks.forEach(([name,actual,expected])=>{const ok=actual===expected;if(ok)passed++;log("COLISÃO "+(ok?"PASSOU":"FALHOU")+" — "+name+" (esperado "+expected+", obtido "+actual+")")});const details=[["água",solidAt(16,16),true],["árvore",solidAt(10*T+16,7*T+16),true],["pedra",solidAt(8*T+16,11*T+16),true],["grama livre",solidAt(7*T+16,7*T+16),false],["hitbox do jogador na água",blockedAtPosition(16,16),true],["limite do mapa",solidAt(-1,-1),true]].map(([name,actual,expected])=>({name,ok:actual===expected,expected,actual}));recordTest("Colisões",details);log("RESUMO DE COLISÃO: "+passed+"/"+checks.length+" testes aprovados");toast(passed===checks.length?"COLISÕES OK":"FALHA EM COLISÕES")};
 document.getElementById("teleport").onclick=()=>{player.x=7*T+16;player.y=7*T+16;log("Teleporte de diagnóstico para marco inicial");toast("MARCO INICIAL")};
-document.getElementById("testIntegrity").onclick=()=>{const checks=[["dimensões do mapa",world.length===H&&world.every(row=>row.length===W)],["tiles válidos",world.every(row=>row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile)))],["jogador dentro do mapa",player.x>=0&&player.y>=0&&player.x<W*T&&player.y<H*T],["NPCs com posição válida",npc.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y))],["objetos dentro do mapa",props.every(p=>p.x>=0&&p.y>=0&&p.x<W&&p.y<H)],["missões dentro do intervalo",Number.isInteger(quests)&&quests>=0&&quests<=4],["itens do inventário válidos",Array.from(inventory.keys()).every(k=>!!itemData[k])],["elementos essenciais da interface",["world","mapCanvas","debug","consoleLines","questCount","inventory"].every(id=>!!document.getElementById(id))]];let passed=0;checks.forEach(([name,ok])=>{if(ok)passed++;log("INTEGRIDADE "+(ok?"PASSOU":"FALHOU")+" — "+name)});recordTest("Integridade",checks.map(([name,ok])=>({name,ok})));log("RESUMO DE INTEGRIDADE: "+passed+"/"+checks.length+" testes aprovados");toast(passed===checks.length?"INTEGRIDADE OK":"INTEGRIDADE COM FALHAS")};document.getElementById("testSave").onclick=()=>{const checks=[];try{saveGame(true);const raw=localStorage.getItem(SAVE_KEY),data=raw?JSON.parse(raw):null;checks.push({name:"Gravação no armazenamento local",ok:!!raw},{name:"Versão do salvamento",ok:!!data&&data.schemaVersion===1},{name:"Mapa completo",ok:!!data&&Array.isArray(data.world)&&data.world.length===H&&data.world.every(row=>row.length===W)},{name:"Posição do jogador",ok:!!data&&Number.isFinite(data.player?.x)&&Number.isFinite(data.player?.y)},{name:"Caderno de conceitos",ok:!!data&&Array.isArray(data.concepts)&&data.concepts.every(key=>["algorithm","source","program","studio"].includes(key))}); }catch(err){checks.push({name:"Armazenamento local",ok:false,error:err.message})}recordTest("Salvamento local",checks);const passed=checks.filter(x=>x.ok).length;log("TESTE DE SALVAMENTO: "+passed+"/"+checks.length+" aprovados");toast(passed===checks.length?"SALVAMENTO OK":"FALHA NO SALVAMENTO")};document.getElementById("exportReport").onclick=downloadDiagnosticReport;document.getElementById("copyReport").onclick=copyDiagnosticReport;document.getElementById("clearLog").onclick=()=>{events.length=0;renderLogs()};document.getElementById("runCommand").onclick=()=>{const i=document.getElementById("commandInput");command(i.value);i.value=""};document.getElementById("commandInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("runCommand").click()});
+document.getElementById("testIntegrity").onclick=()=>{const checks=[["dimensões do mapa",world.length===H&&world.every(row=>row.length===W)],["tiles válidos",world.every(row=>row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile)))],["jogador dentro do mapa",player.x>=0&&player.y>=0&&player.x<W*T&&player.y<H*T],["NPCs com posição válida",npc.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y))],["objetos dentro do mapa",props.every(p=>p.x>=0&&p.y>=0&&p.x<W&&p.y<H)],["missões dentro do intervalo",Number.isInteger(quests)&&quests>=0&&quests<=4],["itens do inventário válidos",Array.from(inventory.keys()).every(k=>!!itemData[k])],["elementos essenciais da interface",["world","mapCanvas","debug","consoleLines","questCount","inventory","studioModal","studioCode","studioRun"].every(id=>!!document.getElementById(id))]];let passed=0;checks.forEach(([name,ok])=>{if(ok)passed++;log("INTEGRIDADE "+(ok?"PASSOU":"FALHOU")+" — "+name)});recordTest("Integridade",checks.map(([name,ok])=>({name,ok})));log("RESUMO DE INTEGRIDADE: "+passed+"/"+checks.length+" testes aprovados");toast(passed===checks.length?"INTEGRIDADE OK":"INTEGRIDADE COM FALHAS")};document.getElementById("testSave").onclick=()=>{const checks=[];try{saveGame(true);const raw=localStorage.getItem(SAVE_KEY),data=raw?JSON.parse(raw):null;checks.push({name:"Gravação no armazenamento local",ok:!!raw},{name:"Versão do salvamento",ok:!!data&&data.schemaVersion===1},{name:"Mapa completo",ok:!!data&&Array.isArray(data.world)&&data.world.length===H&&data.world.every(row=>row.length===W)},{name:"Posição do jogador",ok:!!data&&Number.isFinite(data.player?.x)&&Number.isFinite(data.player?.y)},{name:"Caderno de conceitos",ok:!!data&&Array.isArray(data.concepts)&&data.concepts.every(key=>["algorithm","source","program","studio"].includes(key))}); }catch(err){checks.push({name:"Armazenamento local",ok:false,error:err.message})}recordTest("Salvamento local",checks);const passed=checks.filter(x=>x.ok).length;log("TESTE DE SALVAMENTO: "+passed+"/"+checks.length+" aprovados");toast(passed===checks.length?"SALVAMENTO OK":"FALHA NO SALVAMENTO")};document.getElementById("exportReport").onclick=downloadDiagnosticReport;document.getElementById("copyReport").onclick=copyDiagnosticReport;document.getElementById("clearLog").onclick=()=>{events.length=0;renderLogs()};document.getElementById("runCommand").onclick=()=>{const i=document.getElementById("commandInput");command(i.value);i.value=""};document.getElementById("commandInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("runCommand").click()});
 if("PerformanceObserver" in window&&Array.isArray(PerformanceObserver.supportedEntryTypes)&&PerformanceObserver.supportedEntryTypes.includes("longtask")){try{performanceObserver=new PerformanceObserver(list=>{for(const entry of list.getEntries()){log("TAREFA LONGA: "+entry.duration.toFixed(1)+" ms")}});performanceObserver.observe({type:"longtask",buffered:true})}catch(err){log("Medição de tarefas longas indisponível: "+err.message)}}else{log("Medição de tarefas longas não suportada neste navegador.")}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){keys.w=keys.a=keys.s=keys.d=keys.arrowup=keys.arrowdown=keys.arrowleft=keys.arrowright=false;last=performance.now();log("Aba em segundo plano: medição pausada")}else{last=performance.now();tick=last;frames=0;frameSamples.length=0;log("Aba voltou ao primeiro plano: nova janela de medição")}});
 loadGame();updateHUD();window.addEventListener("pagehide",()=>saveGame(true));log("Mundo carregado: "+W+"×"+H+" tiles");log("Renderizador otimizado: somente área visível");log("Sistemas de colisão ativos");requestAnimationFrame(frame);
