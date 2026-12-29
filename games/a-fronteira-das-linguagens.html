@@ -13,18 +13,26 @@
 <section class="viewport-wrap">
  <div class="hud"><div><b id="location">VALE DO PRIMEIRO COMANDO</b><small id="objective">OBJETIVO: encontre a pessoa na clareira</small></div><div class="hearts" id="hearts">♥ ♥ ♥</div></div>
  <canvas id="world" width="960" height="600" aria-label="Mundo de jogo em blocos. Use WASD ou setas para andar."></canvas>
- <div class="controls-hint">WASD / ↑↓←→ MOVER <span>·</span> E INTERAGIR <span>·</span> ESPAÇO AÇÃO <span>·</span> F3 DIAGNÓSTICO</div>
+ <div class="controls-hint">WASD / ↑↓←→ MOVER <span>·</span> E INTERAGIR <span>·</span> ESPAÇO ATACAR / AÇÃO <span>·</span> F3 DIAGNÓSTICO</div>
  <div id="toast" class="toast" role="status"></div>
 </section>
 <aside class="side">
  <section class="panel quest"><div class="panel-head">DIÁRIO DE CAMPO <span id="questCount">0/4</span></div><h2 id="questTitle">Uma língua para o mundo</h2><p id="questText">Explore o vale e encontre a primeira pessoa.</p><div class="quest-track"><i id="questBar"></i></div></section>\n <section class="panel codex"><div class="panel-head">ARQUIVO DO VALE <span id="conceptCount">0/4</span></div><div class="concept-list" id="conceptList"><span class="concept-chip">◇ Algoritmo</span><span class="concept-chip">◇ Código-fonte</span><span class="concept-chip">◇ Programa</span><span class="concept-chip">◇ Portugol Studio</span></div><button class="codex-open" id="codexBtn">CONSULTAR ARQUIVO</button></section>
  <section class="panel"><div class="panel-head">MOCHILA <span>INVENTÁRIO</span></div><div class="inventory" id="inventory"></div></section>
+
+ <section class="panel rpg-panel"><div class="panel-head">AVENTURA RPG <span id="rpgHealth">30/30</span></div><div class="statline"><span>Arma</span><b id="rpgWeapon">Mãos</b></div><div class="statline"><span>Derrotas</span><b id="rpgKills">0</b></div><p id="rpgObjective" class="rpg-objective">Explore, colete materiais e prepare-se.</p><div class="rpg-actions"><button id="craftBtn">⚒ FABRICAR</button><button id="characterBtn">♙ PERSONAGEM</button><button id="achievementsBtn">🏆 CONQUISTAS</button><button id="modsBtn">▣ MÓDULOS</button><button id="potionBtn">🧪 USAR POÇÃO</button></div></section>
  <section class="panel"><div class="panel-head">FERRAMENTAS <span>DEV KIT</span></div><div class="toolgrid">
   <button id="mapBtn">▦ MAPA</button><button id="debugBtn">⌘ DIAGNÓSTICO</button><button id="logBtn">≡ REGISTRO</button><button id="helpBtn">? CONTROLES</button>
  </div></section>
  <section class="panel mini"><div class="panel-head">ESTADO DO MUNDO <span id="worldState">ESTÁVEL</span></div><div class="statline"><span>Dimensão do mapa</span><b id="regionStat">1</b></div><div class="statline"><span>Objetos próximos</span><b id="nearStat">0</b></div><div class="statline"><span>Bloqueios / s</span><b id="collisionStat">0</b></div></section>
 </aside>
 </main>
+
+<div id="craftModal" class="modal hidden"><div class="modal-card rpg-modal"><div class="studio-head"><div><div class="modal-kicker">OFICINA DO VALE</div><h2 id="craftTitle">Bancada // receitas</h2></div><button class="close" id="craftClose">FECHAR</button></div><p>Receitas dependem da estação e dos materiais carregados na mochila. O combate e a exploração fornecem recursos raros.</p><div id="craftList" class="craft-list"></div></div></div>
+<div id="modsModal" class="modal hidden"><div class="modal-card rpg-modal"><div class="studio-head"><div><div class="modal-kicker">OFICINA DE MODIFICAÇÕES</div><h2>Módulos do mundo</h2></div><button class="close" id="modsClose">FECHAR</button></div><p>Conteúdos modulares internos. Ativar ou desativar um módulo altera as receitas e sistemas disponíveis; não executa código externo.</p><div id="modsList" class="mods-list"></div></div></div>
+<div id="achievementsModal" class="modal hidden"><div class="modal-card rpg-modal"><div class="studio-head"><div><div class="modal-kicker">REGISTRO DE DESCOBERTAS</div><h2>Conquistas <small id="achievementCount">0/7</small></h2></div><button class="close" id="achievementsClose">FECHAR</button></div><div id="achievementsList" class="achievement-list"></div></div></div>
+<div id="characterModal" class="modal hidden"><div class="modal-card rpg-modal"><div class="studio-head"><div><div class="modal-kicker">FICHA DO AVENTUREIRO</div><h2>Personagem</h2></div><button class="close" id="characterClose">FECHAR</button></div><pre id="characterText" class="character-text"></pre></div></div>
+
 <div id="dialog" class="modal hidden"><div class="modal-card"><div class="modal-kicker" id="dialogWho">ENCONTRO</div><h2 id="dialogTitle"></h2><p id="dialogText"></p><div id="dialogChoices" class="choices"></div><button class="close" id="dialogClose">FECHAR [ESC]</button></div></div>
 <div id="debug" class="debug hidden"><div class="debug-top"><b>F3 // FERRAMENTAS DE DIAGNÓSTICO</b><button id="debugClose">FECHAR</button></div><div class="debug-grid">
  <div class="debug-card"><h3>DESEMPENHO</h3><p>FPS: <b id="fps">0</b></p><p>Intervalo: <b id="frameMs">0 ms</b></p><p>Render: <b id="renderMs">0 ms</b></p><p>Atualização: <b id="updateMs">0 ms</b></p><p><b id="framePercentiles">P95 — · P99 —</b></p><p>Quadros lentos: <b id="slowFrames">0</b></p><p>Tiles visíveis: <b id="visibleTiles">0</b></p><p>Chamadas de desenho: <b id="drawCalls">0</b></p><p>Canvas: <b>960 × 600</b></p><label><input type="checkbox" id="gridToggle"> Grade de tiles</label><label><input type="checkbox" id="hitToggle"> Hitboxes</label></div>
@@ -61,5 +69,6 @@
 <p>Essa linguagem é fantástica! Pois utilizamos comandos baseados na língua portuguesa para nos comunicarmos com o computador. E não se preocupe, se você precisar programar em outras linguagens, bastará traduzir os principais comandos para a linguagem de programação desejada. Afinal, assim como no português, a estrutura será bem semelhante, somente temos que aprender novas palavras.</p>
 <p class="source-note">Fonte: curso IFRS — Lógica de Programação: começando a desenvolver seus primeiros programas, Turma 2026B, seção 1.1. O jogo adapta o texto em desafios interativos.</p>
 </details>
-<script src="../assets/js/mundo.js?v=20261229-18"></script>
+<script src="../assets/js/mundo.js?v=20261229-19"></script>
+<script src="../assets/js/rpg.js?v=20261229-19"></script>
 </body></html>
