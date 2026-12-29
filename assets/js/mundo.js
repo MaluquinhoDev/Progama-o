@@ -83,7 +83,7 @@ function openProgrammingWorkshop(){
  document.getElementById("studioStage").textContent=programChallengeDone?"OFICINA CONCLUÍDA":"ETAPA "+stage+"/3";
  document.getElementById("studioTitle").textContent=programChallengeDone?"A estação está operando":task.title;
  document.getElementById("studioBrief").textContent=programChallengeDone?"Você recuperou o transmissor, corrigiu o código e enviou a mensagem completa.":task.brief;
- document.getElementById("studioCode").value=programChallengeDone?workshopStarter(3).replace("        \n",'        escreva("VALE SEGUGURO")\n'):workshopStarter(stage);
+ document.getElementById("studioCode").value=programChallengeDone?workshopStarter(3).replace("        \n",'        escreva("VALE SEGURO")\n'):workshopStarter(stage);
  document.getElementById("studioOutput").textContent="Aguardando execução...";
  document.getElementById("studioFeedback").textContent="";
  document.getElementById("studioModal").classList.remove("hidden");
