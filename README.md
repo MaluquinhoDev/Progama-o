@@ -4,7 +4,7 @@ Jogos didáticos interativos para acompanhar o curso de Lógica de Programação
 
 ## Jogo disponível
 
-### A Fronteira das Linguagens — Moodle 1.1 e 1.2
+### A Fronteira das Linguagens — Moodle 1.1, 1.2 e 1.4
 
 Um pequeno mundo explorável em blocos, inspirado na sensação de exploração de jogos sandbox. O jogador caminha pelo vale, encontra personagens, conversa, consulta placas e constrói uma sequência de instruções em Portugol.
 
@@ -20,7 +20,9 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Mundo 2D em blocos com movimentação, colisões, personagens, recursos e exploração.
 - Inventário, coleta de recursos por proximidade, objetivos, diálogos com escolhas e progressão vinculada às respostas corretas.
 - Salvamento automático local de posição, mapa alterado, inventário, missões e progresso da oficina; sem conta, servidor ou conexão externa.
-- Oficina com editor sequencial, execução simulada dos comandos, saída do programa e depuração com indicação da linha problemática.
+- Oficina narrativa da aula 1.4 com editor de código-fonte, reconstrução de instrução, correção de erro de sintaxe, execução simulada e comparação da saída com o objetivo.
+- Desafios progressivos: inserir `escreva()` dentro de `funcao inicio()`, corrigir uma chave ausente e completar um programa com múltiplas mensagens.
+- Pistas graduais, feedback imediato, console de saída e persistência do estágio da oficina.
 - Oficina de Portugol com montagem de uma sequência de instruções, validação da ordem e dicas adaptativas após erros.
 - Restauração da estação altera o cenário; iluminação muda suavemente conforme o horário do mundo.
 - Mapa do mundo.
@@ -55,4 +57,4 @@ Abra `index.html` no navegador. O jogo usa Canvas 2D e JavaScript nativo.
 
 ## Precisão didática
 
-O jogo transforma a analogia do material do Moodle em exploração e diálogo. A sequência de Portugol é uma representação didática de saída de texto; o jogo não executa o Portugol Studio nem afirma que todas as linguagens possuem sintaxe idêntica. A estrutura geral pode ser semelhante, mas cada linguagem possui regras e particularidades próprias.
+O jogo transforma a analogia do material do Moodle em exploração e diálogo. A oficina implementa um simulador didático limitado à estrutura básica de Portugol e instruções `escreva()` com texto; não executa o Portugol Studio real nem afirma que todas as linguagens possuem sintaxe idêntica. A estrutura geral pode ser semelhante, mas cada linguagem possui regras e particularidades próprias.
