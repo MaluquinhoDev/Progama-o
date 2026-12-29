@@ -1,0 +1,290 @@
+(() => {
+"use strict";
+const api=window.GameAPI;
+if(!api){console.error("GameAPI não foi inicializada");return}
+const state={
+  version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,crafts:0,kills:0,
+  enemies:[
+    {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,hp:18,maxHp:18,damage:3,speed:35,attack:0,wander:0,phase:0},
+    {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,hp:18,maxHp:18,damage:3,speed:35,attack:0,wander:0,phase:1},
+    {id:"wolf-01",type:"wolf",x:39*api.T+16,y:22*api.T+16,hp:34,maxHp:34,damage:6,speed:48,attack:0,wander:0,phase:2}
+  ],
+  wildlife:[
+    {id:"rabbit-01",x:25*api.T+16,y:7*api.T+16,phase:0},
+    {id:"rabbit-02",x:27*api.T+16,y:22*api.T+16,phase:2}
+  ],
+  equipment:{weapon:null,armor:null},unlocked:["bestiary"],active:["bestiary"],
+  achievements:[],worldFlags:[],colonyTimer:0,lastNpcSchedule:-1
+};
+const items={
+  wood_sword:["🗡️","Espada de madeira"],wood_pickaxe:["⛏️","Picareta de madeira"],
+  slime_gel:["🟢","Gel de gosma"],wolf_fang:["🦷","Presa de lobo"],hide:["🟫","Couro"],
+  herb:["🌿","Erva medicinal"],potion:["🧪","Poção de cura"],iron_ore:["⛏️","Minério de ferro"],
+  iron_ingot:["🧱","Lingote de ferro"],iron_sword:["⚔️","Espada de ferro"],
+  iron_armor:["🛡️","Armadura de ferro"],food:["🍲","Refeição"]
+};
+Object.entries(items).forEach(([id,data])=>api.registerItem(id,data[0],data[1]));
+const stations=[
+  {id:"workbench",name:"Bancada",x:14,y:8,kind:"workbench"},
+  {id:"forge",name:"Forja",x:17,y:8,kind:"forge"}
+];
+const recipes=[
+  {id:"wood_sword",name:"Espada de madeira",station:"workbench",needs:{wood:3,stone:2},gives:{wood_sword:1},desc:"Uma arma simples para se defender."},
+  {id:"wood_pickaxe",name:"Picareta de madeira",station:"workbench",needs:{wood:2,stone:3},gives:{wood_pickaxe:1},desc:"Ferramenta para extrair minério."},
+  {id:"potion",name:"Poção de cura",station:"workbench",module:"alchemy",needs:{herb:2,slime_gel:1},gives:{potion:1},desc:"Recupera 12 pontos de vida."},
+  {id:"iron_ingot",name:"Fundir lingote de ferro",station:"forge",module:"engineering",needs:{iron_ore:2,wood:1},gives:{iron_ingot:1},desc:"Processa minério usando madeira como combustível."},
+  {id:"iron_sword",name:"Espada de ferro",station:"forge",module:"engineering",needs:{iron_ingot:3,wood:1},gives:{iron_sword:1},desc:"Uma arma mais forte e durável."},
+  {id:"iron_armor",name:"Armadura de ferro",station:"forge",module:"engineering",needs:{iron_ingot:5,hide:2},gives:{iron_armor:1},desc:"Reduz o dano recebido."}
+];
+const modules=[
+  {id:"bestiary",name:"Bestiário",desc:"Registra criaturas, hábitos, fraquezas e materiais.",unlock:"Disponível desde o início."},
+  {id:"alchemy",name:"Alquimia",desc:"Libera poções e receitas de cura.",unlock:"Derrote uma Gosma do Vale e obtenha gel."},
+  {id:"engineering",name:"Engenharia",desc:"Libera fundição e equipamentos de ferro.",unlock:"Fabrique três itens diferentes."},
+  {id:"colony",name:"Colônia",desc:"O assentamento produz refeições periodicamente.",unlock:"Restaure o transmissor principal."}
+];
+const achievements=[
+  {id:"first_kill",name:"Primeiro confronto",desc:"Derrote sua primeira criatura."},
+  {id:"first_craft",name:"Mãos habilidosas",desc:"Fabrique seu primeiro objeto."},
+  {id:"first_potion",name:"Um gole de esperança",desc:"Prepare sua primeira poção."},
+  {id:"iron_age",name:"A idade do ferro",desc:"Fabrique uma espada de ferro."},
+  {id:"explorer",name:"Além da clareira",descubra:"Explore a região distante do Vale.",desc:"Chegue à região oriental do mapa."},
+  {id:"guardian",name:"Protetor do Vale",desc:"Derrote o Lobo Sombrio."},
+  {id:"builder",name:"Pequena comunidade",desc:"Ative o módulo Colônia."}
+];
+function hasModule(id){return state.active.includes(id)&&state.unlocked.includes(id)}
+function unlockModule(id){if(!state.unlocked.includes(id)){state.unlocked.push(id);api.log("Módulo descoberto: "+modules.find(m=>m.id===id).name);api.toast("NOVO MÓDULO: "+modules.find(m=>m.id===id).name);api.save(true)}}
+function award(id){if(state.achievements.includes(id))return;const a=achievements.find(x=>x.id===id);if(!a)return;state.achievements.push(id);api.log("Conquista desbloqueada: "+a.name);api.toast("CONQUISTA: "+a.name);api.save(true)}
+function addLoot(id,n){api.addItem(id,n)}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function nearestEnemy(range){return state.enemies.filter(e=>e.hp>0&&distance(e,api.player)<=range).sort((a,b)=>distance(a,api.player)-distance(b,api.player))[0]}
+function attack(){
+  if(state.attackCooldown>0)return;
+  state.attackCooldown=.42;
+  const target=nearestEnemy(58);
+  if(!target){api.toast("Nenhuma criatura ao alcance.");return}
+  const weapon=api.inventory.get("iron_sword")>0? "iron_sword":api.inventory.get("wood_sword")>0?"wood_sword":null;
+  const damage=weapon==="iron_sword"?16:weapon==="wood_sword"?10:4;
+  target.hp=Math.max(0,target.hp-damage);
+  target.flash=.12;
+  api.log("Ataque: "+target.type+" recebeu "+damage+" de dano ("+target.hp+"/"+target.maxHp+").");
+  if(target.hp<=0)defeat(target);
+}
+function defeat(enemy){
+  state.kills++;
+  if(enemy.type==="slime"){addLoot("slime_gel",1);addLoot("herb",1);unlockModule("alchemy")}
+  else if(enemy.type==="wolf"){addLoot("wolf_fang",1);addLoot("hide",2);award("guardian")}
+  if(state.kills===1)award("first_kill");
+  api.log("Criatura derrotada: "+enemy.type);
+  state.enemies=state.enemies.filter(e=>e!==enemy);
+  api.save(true);
+}
+function damagePlayer(amount){
+  if(state.invulnerable>0)return;
+  const armor=api.inventory.get("iron_armor")>0?Math.ceil(amount*.55):0;
+  const actual=Math.max(1,amount-armor);
+  state.hp=Math.max(0,state.hp-actual);state.invulnerable=1;
+  api.log("O jogador recebeu "+actual+" de dano.");
+  if(state.hp<=0){
+    state.hp=state.maxHp;api.player.x=7*api.T+16;api.player.y=7*api.T+16;
+    api.toast("VOCÊ DESMAIOU. Foi levado de volta ao marco; seus itens foram preservados.");
+    api.log("Retorno ao marco inicial após desmaio.");
+  }else api.toast("VIDA -"+actual);
+  renderHUD();api.save(true);
+}
+function updateEnemy(e,dt){
+  e.attack=Math.max(0,e.attack-dt);e.flash=Math.max(0,(e.flash||0)-dt);
+  const d=distance(e,api.player);
+  if(d<190){
+    e.phase=1;
+    if(d>25){
+      const dx=(api.player.x-e.x)/Math.max(1,d),dy=(api.player.y-e.y)/Math.max(1,d);
+      const nx=e.x+dx*e.speed*dt,ny=e.y+dy*e.speed*dt;
+      if(!api.blockedAtPosition(nx,e.y))e.x=nx;
+      if(!api.blockedAtPosition(e.x,ny))e.y=ny;
+    }else if(e.attack<=0){e.attack=1.2;damagePlayer(e.damage)}
+  }else{
+    e.phase=0;e.wander-=dt;
+    if(e.wander<=0){e.wander=1.5+((e.phase+state.kills)%3);e.dir=(e.dir===undefined?1:-e.dir)}
+    const nx=e.x+(e.dir||1)*e.speed*.18*dt;
+    if(!api.blockedAtPosition(nx,e.y))e.x=nx;else e.dir=-(e.dir||1);
+  }
+}
+function updateNPCs(){
+  const minute=api.getDay(),hour=Math.floor(minute/60);
+  const slot=hour<6||hour>=20?0:hour<12?1:hour<18?2:3;
+  if(slot===state.lastNpcSchedule)return;
+  state.lastNpcSchedule=slot;
+  const ana=api.npc.find(n=>n.id==="ana"),beto=api.npc.find(n=>n.id==="beto");
+  if(ana){const p=slot===0?{x:12,y:8}:slot===2?{x:15,y:17}:{x:13,y:10};ana.x=p.x*api.T+16;ana.y=p.y*api.T+16}
+  if(beto){const p=slot===0?{x:29,y:15}:slot===1?{x:17,y:8}:{x:30,y:14};beto.x=p.x*api.T+16;beto.y=p.y*api.T+16}
+}
+function update(dt){
+  state.attackCooldown=Math.max(0,state.attackCooldown-dt);
+  state.invulnerable=Math.max(0,state.invulnerable-dt);
+  state.enemies.forEach(e=>updateEnemy(e,dt));
+  state.wildlife.forEach((w,i)=>{w.phase+=dt;w.x+=Math.sin(w.phase*.7+i)*4*dt;w.y+=Math.cos(w.phase*.6+i)*3*dt});
+  updateNPCs();
+  if(hasModule("colony")){
+    state.colonyTimer+=dt;
+    if(state.colonyTimer>=90){state.colonyTimer=0;addLoot("food",1);api.log("A comunidade produziu uma refeição.");}
+  }
+  const tx=Math.floor(api.player.x/api.T);
+  if(tx>35)award("explorer");
+  if(state.crafts>=1)award("first_craft");
+  if(state.crafts>=3)unlockModule("engineering");
+  if(api.questProgress()>=3)unlockModule("colony");
+  if(api.inventory.get("potion")>0)award("first_potion");
+  renderHUD();
+}
+function drawEnemy(ctx,e){
+  const x=e.x,y=e.y;ctx.save();ctx.translate(x,y);
+  ctx.fillStyle="#0006";ctx.fillRect(-10,9,20,4);
+  if(e.type==="slime"){
+    ctx.fillStyle=e.flash>0?"#fff":"#65b96a";ctx.fillRect(-11,-7,22,16);ctx.fillStyle="#b8ed9b";ctx.fillRect(-7,-10,14,5);ctx.fillStyle="#183d2c";ctx.fillRect(-5,-2,3,3);ctx.fillRect(3,-2,3,3);
+  }else{
+    ctx.fillStyle=e.flash>0?"#fff":"#65545c";ctx.fillRect(-10,-8,20,17);ctx.fillStyle="#493a43";ctx.fillRect(-7,-15,14,9);ctx.fillStyle="#d9c0a2";ctx.fillRect(-10,-14,4,7);ctx.fillRect(6,-14,4,7);ctx.fillStyle="#f07b69";ctx.fillRect(-5,-3,3,3);ctx.fillRect(3,-3,3,3);
+  }
+  ctx.fillStyle="#281d22";ctx.fillRect(-12,-19,24,4);ctx.fillStyle="#e36d65";ctx.fillRect(-12,-19,24*(e.hp/e.maxHp),4);
+  ctx.restore();
+}
+function drawStation(ctx,s){
+  const x=s.x*api.T,y=s.y*api.T;ctx.save();
+  if(s.kind==="workbench"){
+    ctx.fillStyle="#493322";ctx.fillRect(x+3,y+11,26,13);ctx.fillStyle="#9b7044";ctx.fillRect(x+2,y+7,28,7);ctx.fillStyle="#d6b17b";ctx.fillRect(x+6,y+8,9,4);ctx.fillStyle="#5b412b";ctx.fillRect(x+7,y+23,4,8);ctx.fillRect(x+22,y+23,4,8);
+  }else{
+    ctx.fillStyle="#48545a";ctx.fillRect(x+4,y+12,24,18);ctx.fillStyle="#b65e3f";ctx.fillRect(x+8,y+17,16,9);ctx.fillStyle="#ffbd69";ctx.fillRect(x+11,y+19,10,5);ctx.fillStyle="#a8aaa0";ctx.fillRect(x+9,y+5,14,8);
+  }
+  ctx.fillStyle="#f2edda";ctx.font="9px monospace";ctx.textAlign="center";ctx.fillText(s.name,x+16,y+3);ctx.restore();
+}
+function render(ctx,camera){
+  ctx.save();ctx.translate(-camera.camX,-camera.camY);
+  stations.forEach(s=>drawStation(ctx,s));
+  state.wildlife.forEach(w=>{ctx.fillStyle="#d5c5a0";ctx.fillRect(w.x-4,w.y-3,8,7);ctx.fillStyle="#594a3c";ctx.fillRect(w.x-2,w.y-1,2,2)});
+  state.enemies.forEach(e=>drawEnemy(ctx,e));
+  ctx.restore();
+}
+function renderHUD(){
+  const hearts=document.getElementById("hearts");if(hearts){const full=Math.ceil(state.hp/10),total=3;hearts.textContent="♥ ".repeat(full)+"♡ ".repeat(Math.max(0,total-full));hearts.title="Vida: "+state.hp+"/"+state.maxHp}
+  const hp=document.getElementById("rpgHealth");if(hp)hp.textContent=state.hp+"/"+state.maxHp;
+  const weapon=document.getElementById("rpgWeapon");if(weapon)weapon.textContent=api.inventory.get("iron_sword")>0?"Espada de ferro":api.inventory.get("wood_sword")>0?"Espada de madeira":"Mãos";
+  const kills=document.getElementById("rpgKills");if(kills)kills.textContent=String(state.kills);
+  const objective=document.getElementById("rpgObjective");if(objective){
+    objective.textContent=api.questProgress()<3?"Explore, colete materiais e prepare-se para proteger a estação.": "A comunidade está se recuperando. Explore, fabrique e descubra módulos.";
+  }
+}
+function nearStation(){
+  return stations.map(s=>({station:s,d:Math.hypot((s.x+.5)*api.T-api.player.x,(s.y+.5)*api.T-api.player.y)})).filter(x=>x.d<76).sort((a,b)=>a.d-b.d)[0];
+}
+function onInteract(){
+  const found=nearStation();if(!found)return false;
+  openCrafting(found.station.kind);return true;
+}
+function onAction(){
+  if(nearestEnemy(58)){attack();return true}
+  return false;
+}
+function canCraft(r){
+  if(r.module&&!hasModule(r.module))return false;
+  return Object.entries(r.needs).every(([id,n])=>(api.inventory.get(id)||0)>=n);
+}
+function openCrafting(kind){
+  const station=stations.find(s=>s.kind===kind);if(!station)return;
+  const modal=document.getElementById("craftModal"),list=document.getElementById("craftList");
+  document.getElementById("craftTitle").textContent=station.name+" // RECEITAS";
+  list.replaceChildren();
+  const available=recipes.filter(r=>r.station===kind&&(!r.module||hasModule(r.module)));
+  available.forEach(r=>{
+    const card=document.createElement("article");card.className="craft-recipe";
+    const title=document.createElement("b");title.textContent=r.name;
+    const desc=document.createElement("p");desc.textContent=r.desc;
+    const needs=document.createElement("small");needs.textContent="Materiais: "+Object.entries(r.needs).map(([id,n])=>n+"× "+(api.itemData[id]?.[1]||id)).join(" · ");
+    const btn=document.createElement("button");btn.textContent=canCraft(r)?"FABRICAR":"MATERIAIS INSUFICIENTES";btn.disabled=!canCraft(r);
+    btn.onclick=()=>craft(r.id,kind);
+    card.append(title,desc,needs,btn);list.append(card);
+  });
+  if(!available.length){const p=document.createElement("p");p.textContent="Nenhuma receita disponível nesta estação.";list.append(p)}
+  modal.classList.remove("hidden");
+}
+function craft(id,kind){
+  const r=recipes.find(x=>x.id===id);if(!r||r.station!==kind||!canCraft(r))return;
+  Object.entries(r.needs).forEach(([item,n])=>{const left=(api.inventory.get(item)||0)-n;if(left>0)api.inventory.set(item,left);else api.inventory.delete(item)});
+  Object.entries(r.gives).forEach(([item,n])=>api.addItem(item,n));
+  state.crafts++;api.log("Receita fabricada: "+r.name);api.toast("FABRICADO: "+r.name);
+  if(id==="potion")award("first_potion");
+  if(id==="iron_sword")award("iron_age");
+  api.save(true);api.updateHUD();openCrafting(kind);
+}
+function usePotion(){
+  const count=api.inventory.get("potion")||0;
+  if(!count){api.toast("Você não tem poções.");return}
+  if(state.hp>=state.maxHp){api.toast("Sua vida já está completa.");return}
+  if(count===1)api.inventory.delete("potion");else api.inventory.set("potion",count-1);
+  state.hp=Math.min(state.maxHp,state.hp+12);api.toast("POÇÃO USADA · +12 VIDA");api.log("Poção consumida; vida "+state.hp+"/"+state.maxHp);api.save(true);api.updateHUD();
+}
+function renderModules(){
+  const box=document.getElementById("modsList");box.replaceChildren();
+  modules.forEach(m=>{
+    const card=document.createElement("article");card.className="mod-card";
+    const title=document.createElement("b");title.textContent=m.name;
+    const desc=document.createElement("p");desc.textContent=m.desc;
+    const status=document.createElement("small");
+    const unlocked=state.unlocked.includes(m.id),active=state.active.includes(m.id);
+    status.textContent=unlocked?(active?"ATIVO":"DESATIVADO"):"BLOQUEADO · "+m.unlock;
+    const btn=document.createElement("button");btn.textContent=unlocked?(active?"DESATIVAR":"ATIVAR"):"AINDA NÃO DESCOBERTO";btn.disabled=!unlocked;
+    btn.onclick=()=>{if(active)state.active=state.active.filter(x=>x!==m.id);else state.active.push(m.id);api.save(true);renderModules();api.updateHUD()};
+    card.append(title,desc,status,btn);box.append(card);
+  });
+}
+function openMods(){renderModules();document.getElementById("modsModal").classList.remove("hidden")}
+function renderAchievements(){
+  const box=document.getElementById("achievementsList");box.replaceChildren();
+  achievements.forEach(a=>{
+    const unlocked=state.achievements.includes(a.id),card=document.createElement("article");card.className="achievement "+(unlocked?"unlocked":"");
+    const title=document.createElement("b");title.textContent=(unlocked?"🏆 ":"◇ ")+a.name;
+    const desc=document.createElement("p");desc.textContent=a.desc;
+    const status=document.createElement("small");status.textContent=unlocked?"CONQUISTADA":"AINDA NÃO CONQUISTADA";
+    card.append(title,desc,status);box.append(card);
+  });
+  document.getElementById("achievementCount").textContent=state.achievements.length+"/"+achievements.length;
+}
+function openAchievements(){renderAchievements();document.getElementById("achievementsModal").classList.remove("hidden")}
+function openCharacter(){
+  document.getElementById("characterText").textContent="Vida: "+state.hp+"/"+state.maxHp+"\nArma: "+(api.inventory.get("iron_sword")>0?"Espada de ferro":api.inventory.get("wood_sword")>0?"Espada de madeira":"Mãos")+"\nCriaturas derrotadas: "+state.kills+"\nObjetos fabricados: "+state.crafts+"\nEquipamento: "+(api.inventory.get("iron_armor")>0?"Armadura de ferro":"Sem armadura");
+  document.getElementById("characterModal").classList.remove("hidden");
+}
+function serialize(){return JSON.parse(JSON.stringify(state))}
+function load(data){
+  if(!data||data.version!==1)return;
+  state.hp=Math.max(1,Math.min(state.maxHp,Number(data.hp)||state.maxHp));
+  state.kills=Math.max(0,Number(data.kills)||0);state.crafts=Math.max(0,Number(data.crafts)||0);
+  state.attackCooldown=0;state.invulnerable=0;
+  if(Array.isArray(data.enemies))state.enemies=data.enemies.filter(e=>["slime","wolf"].includes(e.type)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)&&e.hp>0).map(e=>({...e}));
+  if(Array.isArray(data.wildlife))state.wildlife=data.wildlife.filter(w=>Number.isFinite(w.x)&&Number.isFinite(w.y)).map(w=>({...w}));
+  if(data.equipment&&typeof data.equipment==="object")state.equipment=data.equipment;
+  state.unlocked=Array.isArray(data.unlocked)?data.unlocked.filter(id=>modules.some(m=>m.id===id)):["bestiary"];
+  if(!state.unlocked.includes("bestiary"))state.unlocked.push("bestiary");
+  state.active=Array.isArray(data.active)?data.active.filter(id=>state.unlocked.includes(id)):["bestiary"];
+  state.achievements=Array.isArray(data.achievements)?data.achievements.filter(id=>achievements.some(a=>a.id===id)):[];
+  state.colonyTimer=Math.max(0,Number(data.colonyTimer)||0);
+  state.lastNpcSchedule=-1;
+}
+api.registerSystem("rpg", {serialize,load});
+api.registerHook("update",update);
+api.registerHook("render",render);
+api.registerHook("hud",renderHUD);
+api.registerHook("interact",onInteract);
+api.registerHook("action",onAction);
+api.registerHook("solid",(tx,ty)=>stations.some(s=>s.x===tx&&s.y===ty));
+api.registerHook("report",()=>({health:state.hp,maxHealth:state.maxHp,kills:state.kills,crafts:state.crafts,enemies:state.enemies.length,unlockedModules:state.unlocked,activeModules:state.active,achievements:state.achievements}));
+document.getElementById("craftClose").onclick=()=>document.getElementById("craftModal").classList.add("hidden");
+document.getElementById("modsClose").onclick=()=>document.getElementById("modsModal").classList.add("hidden");
+document.getElementById("achievementsClose").onclick=()=>document.getElementById("achievementsModal").classList.add("hidden");
+document.getElementById("characterClose").onclick=()=>document.getElementById("characterModal").classList.add("hidden");
+document.getElementById("craftBtn").onclick=()=>{const s=nearStation();openCrafting(s?s.station.kind:"workbench")};
+document.getElementById("modsBtn").onclick=openMods;
+document.getElementById("achievementsBtn").onclick=openAchievements;
+document.getElementById("characterBtn").onclick=openCharacter;
+document.getElementById("potionBtn").onclick=usePotion;
+renderHUD();
+api.log("RPG sandbox carregado · combate, crafting, conquistas, módulos e rotinas de NPC.");
+})();
