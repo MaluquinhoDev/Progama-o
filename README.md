@@ -18,9 +18,11 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 
 **Sistemas do jogo:**
 - Mundo 2D em blocos com movimentação, colisões, personagens, recursos e exploração.
-- Inventário, objetivos, diálogos com escolhas e progressão.
+- Inventário, coleta de recursos por proximidade, objetivos, diálogos com escolhas e progressão vinculada às respostas corretas.
 - Mapa do mundo.
-- Painel F3 com FPS, tempo de frame, coordenadas, tile atual, entidades e colisões.
+- Painel F3 com FPS, intervalo entre quadros, percentis P95/P99, tempos de atualização e renderização, quadros lentos, tiles visíveis e chamadas de desenho.
+- Renderização otimizada: desenha apenas os tiles dentro da câmera, em vez do mapa inteiro.
+- Relatório JSON com dados do equipamento/navegador, telemetria de desempenho e tarefas longas quando suportadas.
 - Visualização de grade e hitboxes.
 - Testes rápidos de renderização e colisão.
 - Console de diagnóstico com comandos `ajuda`, `status`, `mapa`, `voltar` e `limpar`.
