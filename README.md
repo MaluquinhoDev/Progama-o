@@ -1,40 +1,47 @@
-# Programação — Jogos de aprendizagem
+# Programação — Laboratório de aprendizagem
 
-Projeto de jogos didáticos interativos para acompanhar o curso de Lógica de Programação.
+Jogos didáticos interativos para acompanhar o curso de Lógica de Programação.
 
-## Conteúdo atual
+## Jogo disponível
 
-- **Mensagens de Erro (Moodle 1.12.1):** investigação de erros de identificação de variáveis, escrita de comandos, atribuição e incompatibilidade de tipos.
-- Interface responsiva, sem bibliotecas externas.
-- Código organizado em HTML, CSS e JavaScript.
-- Material original do Moodle preservado dentro da própria página.
+### A Fronteira das Linguagens — Moodle 1.1
 
-## Executar localmente
+Um pequeno mundo explorável em blocos, inspirado na sensação de exploração de jogos sandbox. O jogador caminha pelo vale, encontra personagens, conversa, consulta placas e constrói uma sequência de instruções em Portugol.
 
-Abra `index.html` no navegador. Não é necessário instalar dependências, servidor ou ferramentas de build.
+**Conteúdos trabalhados:**
+- Linguagens de programação como formas de comunicação com o computador.
+- Semelhanças de estrutura entre idiomas e linguagens de programação.
+- Estrutura geral de uma conversa: cumprimento, desenvolvimento e despedida.
+- Diferenças entre palavras/comandos de idiomas e linguagens.
+- Portugol como linguagem didática baseada em comandos em português.
+- Tradução de conceitos e comandos para outras linguagens, preservando a estrutura geral e aprendendo particularidades.
 
-## GitHub Pages
+**Sistemas do jogo:**
+- Mundo 2D em blocos com movimentação, colisões, personagens, recursos e exploração.
+- Inventário, objetivos, diálogos com escolhas e progressão.
+- Mapa do mundo.
+- Painel F3 com FPS, tempo de frame, coordenadas, tile atual, entidades e colisões.
+- Visualização de grade e hitboxes.
+- Testes rápidos de renderização e colisão.
+- Console de diagnóstico com comandos `ajuda`, `status`, `mapa`, `voltar` e `limpar`.
+- Sem bibliotecas externas ou servidor obrigatório.
 
-O workflow `.github/workflows/pages.yml` publica o conteúdo da branch `main` automaticamente:
-- em cada push na branch `main`;
-- manualmente pela aba **Actions**, usando **Run workflow**.
+## Executar
 
-Depois da primeira execução bem-sucedida, habilite/verifique em **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+Abra `index.html` no navegador. O jogo usa Canvas 2D e JavaScript nativo.
 
 ## Estrutura
 
 ```
 .
-├── .github/
-│   └── workflows/
-│       └── pages.yml
 ├── assets/
 │   ├── css/
-│   │   └── style.css
+│   │   ├── style.css
+│   │   └── mundo.css
 │   └── js/
-│       └── app.js
+│       └── mundo.js
 ├── games/
-│   └── mensagens-de-erro.html
+│   └── a-fronteira-das-linguagens.html
 ├── .nojekyll
 ├── index.html
 └── README.md
@@ -42,4 +49,4 @@ Depois da primeira execução bem-sucedida, habilite/verifique em **Settings →
 
 ## Precisão didática
 
-As mensagens exibidas no jogo são exemplos pedagógicos inspirados no conteúdo do curso, não transcrições garantidas das mensagens literais de todas as versões do Portugol Studio. A página não executa o Portugol Studio: ela simula situações para ensinar a interpretar os diagnósticos.
+O jogo transforma a analogia do material do Moodle em exploração e diálogo. A sequência de Portugol é uma representação didática de saída de texto; o jogo não executa o Portugol Studio nem afirma que todas as linguagens possuem sintaxe idêntica. A estrutura geral pode ser semelhante, mas cada linguagem possui regras e particularidades próprias.
