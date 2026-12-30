@@ -4,7 +4,7 @@ Jogos didáticos interativos para acompanhar o curso de Lógica de Programação
 
 ## Jogo disponível
 
-### A Fronteira das Linguagens — Moodle 1.1, 1.2, 1.4 e 1.6
+### A Fronteira das Linguagens — Moodle 1.1, 1.2, 1.4, 1.6 e 1.7
 
 Um pequeno mundo explorável em blocos, inspirado na sensação de exploração de jogos sandbox. O jogador caminha pelo vale, encontra personagens, conversa, consulta placas e constrói uma sequência de instruções em Portugol.
 
@@ -24,6 +24,7 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Salvamento automático local de posição, mapa alterado, inventário, missões e progresso da oficina; sem conta, servidor ou conexão externa.
 - Oficina narrativa da aula 1.4 com editor de código-fonte, reconstrução de instrução, correção de erro de sintaxe, execução simulada e comparação da saída com o objetivo.
 - Aula 1.6: oficina do Núcleo de Memória, com declaração, atribuição, reatribuição, operações aritméticas simples e tipos `inteiro`, `real`, `logico`, `caracter` e `cadeia`.
+- Aula 1.7: oficina de saída de dados com texto literal, exibição do conteúdo de variável e observação da mudança de valor; simulador restrito a `cadeia`, atribuição textual e `escreva()`.
 - Interpretador didático restrito, sem `eval()`, com tabela de memória, rastreamento por instrução, saída, validação de tipos e erros explicados.
 - Quatro desafios progressivos: guardar um valor, substituir um valor, usar o valor anterior numa operação e combinar tipos.
 - Desafios progressivos: inserir `escreva()` dentro de `funcao inicio()`, corrigir uma chave ausente e completar um programa com múltiplas mensagens.
@@ -56,6 +57,7 @@ As oficinas agora alteram o território de forma persistente, em vez de apenas e
 - O painel **Estado do Vale** registra transmissor, farol, região oriental, irrigação e memória. As mudanças de terreno, personagens e estruturas são salvas localmente e reconstruídas ao carregar o jogo.
 - A nova região também participa do RPG: contém recursos coletáveis, uma personagem com diálogo próprio e fauna que retorna após a restauração da memória.
 - As missões permanecem ligadas aos conceitos: saída de programa aciona sistemas, estrutura sintática permite o funcionamento do farol, sequência controla o portão, variáveis controlam a irrigação e tipos de dados restauram o registro da comunidade.
+- **Saída de dados (Moodle 1.7):** a primeira mensagem acende o painel público; a saída de uma variável apresenta Azul; a reatribuição da mesma variável para Verde atualiza o painel. A oficina diferencia texto literal (entre aspas) de identificador de variável (sem aspas), concatena argumentos por vírgula e interpreta `\n` como quebra de linha.
 
 ## Executar
 
@@ -80,7 +82,7 @@ Abra `index.html` no navegador. O jogo usa Canvas 2D e JavaScript nativo.
 
 ## Precisão didática
 
-O jogo transforma a analogia do material do Moodle em exploração e diálogo. A oficina implementa um simulador didático limitado à estrutura básica de Portugol e instruções `escreva()` com texto; não executa o Portugol Studio real nem afirma que todas as linguagens possuem sintaxe idêntica. A estrutura geral pode ser semelhante, mas cada linguagem possui regras e particularidades próprias.
+O jogo transforma a analogia do material do Moodle em exploração e diálogo. As oficinas implementam simuladores didáticos limitados à estrutura básica de Portugol: a oficina inicial aceita `escreva()` com texto; a oficina de variáveis aceita declarações e operações simples; a oficina de saída aceita textos, variáveis `cadeia` e `escreva()` com argumentos separados por vírgula; não executa o Portugol Studio real nem afirma que todas as linguagens possuem sintaxe idêntica. A estrutura geral pode ser semelhante, mas cada linguagem possui regras e particularidades próprias.
 
 
 ## Expansão RPG sandbox — Vale Vivo
