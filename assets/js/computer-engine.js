@@ -34,6 +34,7 @@ function step(program,state){
  else if(phase==="READ"){
   if(instruction.op==="LOAD")state.operands={value:instruction.value};
   else if(instruction.op==="OUT"){if(!(instruction.sourceVar in state.registers))throw new Error("A variável "+instruction.sourceVar+" ainda não tem valor.");state.operands={value:state.registers[instruction.sourceVar]};}
+  else if(instruction.op==="NOT"){const left=state.registers[instruction.left];if(left===undefined)throw new Error("O operando "+instruction.left+" ainda não foi carregado nos registradores.");state.operands={left};}
   else{const left=state.registers[instruction.left];const right=typeof instruction.right==="number"?instruction.right:state.registers[instruction.right];if(left===undefined||right===undefined)throw new Error("Um operando ainda não foi carregado nos registradores.");state.operands={left,right};}
   detail="Operandos lidos: "+JSON.stringify(state.operands)+".";
  }else if(phase==="EXECUTE"){
@@ -54,7 +55,7 @@ function step(program,state){
  state.stageIndex++;if(state.stageIndex>=phases(instruction.op).length){state.pc++;state.stageIndex=0;if(state.pc>=program.instructions.length)state.done=true;}
  return state;
 }
-function runAll(program,state=reset(program),limit=200){let count=0;while(!state.done&&!state.error&&count<limit){step(program,state);count++;}if(count>=limit&&!state.done)state.error="Limite de microetapas excedido.";return state;}
+function runAll(program,state=reset(program),limit=200){let count=0;while(!state.done&&!state.error&&count<limit){try{step(program,state);}catch(error){state.error=error.message;break;}count++;}if(count>=limit&&!state.done)state.error="Limite de microetapas excedido.";return state;}
 const api={compile,reset,step,runAll};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 if(typeof window!=="undefined")window.ComputerEngine=api;
