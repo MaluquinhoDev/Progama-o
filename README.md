@@ -115,3 +115,10 @@ Controles novos: Espaço ataca uma criatura próxima; E interage com NPCs e esta
 - **Caderno de descobertas:** guarda dúvidas e respostas incorretas para que o erro seja tratado como informação de aprendizagem, não como punição.
 - O progresso é salvo junto às extensões do jogo. A agenda usa tempo real do dispositivo, não o relógio acelerado do mundo.
 - O banco atual cobre fundamentos, estrutura, variáveis, tipos e saída de dados já ensinados nas oficinas. Não substitui o curso nem é um sistema de avaliação validado; é uma ferramenta de prática formativa.
+
+
+## Engenharia Viva do Vale
+
+Após a restauração do Núcleo de Memória, Beto revela uma instalação antiga de circuitos. A primeira fatia jogável da expansão é o Laboratório de Sinais, com quatro desafios progressivos: conexão direta, porta AND, inversor NOT e porta OR. O progresso é salvo na extensão `engineering`, os resultados aparecem no diagnóstico F3 e a conclusão altera visualmente o mundo. A oficina é acessada conversando com Beto depois de concluir a restauração do Núcleo de Memória.
+
+Arquivo principal: `assets/js/engineering.js`. A Oficina Mecânica, o Computador Antigo, sensores e autômatos permanecem como etapas futuras da proposta, não como sistemas já implementados.
