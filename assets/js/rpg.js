@@ -4,7 +4,7 @@ const api=window.GameAPI;
 if(!api){console.error("GameAPI não foi inicializada");return}
 const state={
   version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,dodgeCooldown:0,dodgeTimer:0,attackFlash:0,crafts:0,craftedRecipes:[],kills:0,rocksMined:0,hudTimer:0,
-  npcMet:[],dayCycle:0,lastMinute:-1,npcRelationships:{ana:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false}},
+  npcMet:[],npcScenes:[],dayCycle:0,lastMinute:-1,npcRelationships:{ana:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false}},
   enemies:[
     {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,spawnX:18*api.T+16,spawnY:9*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:0,combatState:"idle",stateTimer:0,attackCooldown:0,attackDirX:0,attackDirY:1,didHit:false},
     {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,spawnX:21*api.T+16,spawnY:13*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:1,combatState:"idle",stateTimer:0,attackCooldown:0,attackDirX:0,attackDirY:1,didHit:false},
@@ -13,6 +13,209 @@ const state={
   wildlife:[
     {id:"rabbit-01",x:25*api.T+16,y:7*api.T+16,phase:0},
     {id:"rabbit-02",x:27*api.T+16,y:22*api.T+16,phase:2}
+  ],
+  equipment:{weapon:null,armor:null},unlocked:["bestiary"],active:["bestiary"],
+  achievements:[],worldFlags:[],colonyTimer:0,lastNpcSchedule:-1
+};
+const items={
+  wood_sword:["🗡️","Espada de madeira"],wood_pickaxe:["⛏️","Picareta de madeira"],
+  slime_gel:["🟢","Gel de gosma"],wolf_fang:["🦷","Presa de lobo"],hide:["🟫","Couro"],
+  herb:["🌿","Erva medicinal"],potion:["🧪","Poção de cura"],iron_ore:["⛏️","Minério de ferro"],
+  iron_ingot:["🧱","Lingote de ferro"],iron_sword:["⚔️","Espada de ferro"],
+  iron_armor:["🛡️","Armadura de ferro"],food:["🍲","Refeição"]
+};
+Object.entries(items).forEach(([id,data])=>api.registerItem(id,data[0],data[1]));
+const stations=[
+  {id:"workbench",name:"Bancada",x:14,y:8,kind:"workbench"},
+  {id:"forge",name:"Forja",x:17,y:8,kind:"forge"}
+];
+const recipes=[
+  {id:"wood_sword",name:"Espada de madeira",station:"workbench",needs:{wood:3,stone:2},gives:{wood_sword:1},desc:"Uma arma simples para se defender."},
+  {id:"wood_pickaxe",name:"Picareta de madeira",station:"workbench",needs:{wood:2,stone:3},gives:{wood_pickaxe:1},desc:"Ferramenta para extrair minério."},
+  {id:"potion",name:"Poção de cura",station:"workbench",module:"alchemy",needs:{herb:2,slime_gel:1},gives:{potion:1},desc:"Recupera 12 pontos de vida."},
+  {id:"iron_ingot",name:"Fundir lingote de ferro",station:"forge",module:"engineering",needs:{iron_ore:2,wood:1},gives:{iron_ingot:1},desc:"Processa minério usando madeira como combustível."},
+  {id:"iron_sword",name:"Espada de ferro",station:"forge",module:"engineering",needs:{iron_ingot:3,wood:1},gives:{iron_sword:1},desc:"Uma arma mais forte e durável."},
+  {id:"iron_armor",name:"Armadura de ferro",station:"forge",module:"engineering",needs:{iron_ingot:5,hide:2},gives:{iron_armor:1},desc:"Reduz o dano recebido."}
+];
+const modules=[
+  {id:"bestiary",name:"Bestiário",desc:"Registra criaturas, hábitos, fraquezas e materiais.",unlock:"Disponível desde o início."},
+  {id:"alchemy",name:"Alquimia",desc:"Libera poções e receitas de cura.",unlock:"Derrote uma Gosma do Vale e obtenha gel."},
+  {id:"engineering",name:"Engenharia",desc:"Libera fundição e equipamentos de ferro.",unlock:"Fabrique três itens diferentes."},
+  {id:"colony",name:"Colônia",desc:"O assentamento produz refeições periodicamente.",unlock:"Restaure o transmissor principal."}
+];
+const achievements=[
+  {id:"first_kill",name:"Primeiro confronto",desc:"Derrote sua primeira criatura."},
+  {id:"first_craft",name:"Mãos habilidosas",desc:"Fabrique seu primeiro objeto."},
+  {id:"first_potion",name:"Um gole de esperança",desc:"Prepare sua primeira poção."},
+  {id:"iron_age",name:"A idade do ferro",desc:"Fabrique uma espada de ferro."},
+  {id:"explorer",name:"Além da clareira",descubra:"Explore a região distante do Vale.",desc:"Chegue à região oriental do mapa."},
+  {id:"guardian",name:"Protetor do Vale",desc:"Derrote o Lobo Sombrio."},
+  {id:"builder",name:"Pequena comunidade",desc:"Ative o módulo Colônia."},
+  {id:"signal_guardian",name:"O sinal não ficará sozinho",desc:"Fabrique uma espada de madeira e derrote uma Gosma do Vale; a estação ganha proteção."},
+  {id:"living_valley",name:"O Vale voltou a lembrar",desc:"Restaure as variáveis e devolva memória, irrigação e vida à região oriental."}
+];
+function hasModule(id){return state.active.includes(id)&&state.unlocked.includes(id)}
+function unlockModule(id){if(!state.unlocked.includes(id)){state.unlocked.push(id);api.log("Módulo descoberto: "+modules.find(m=>m.id===id).name);api.toast("NOVO MÓDULO: "+modules.find(m=>m.id===id).name);if(id==="colony")award("builder");api.save(true)}}
+function award(id){if(state.achievements.includes(id))return;const a=achievements.find(x=>x.id===id);if(!a)return;state.achievements.push(id);api.log("Conquista desbloqueada: "+a.name);api.toast("CONQUISTA: "+a.name);api.save(true)}
+function addLoot(id,n){api.addItem(id,n)}
+function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function nearestEnemy(range){return state.enemies.filter(e=>e.hp>0&&distance(e,api.player)<=range).sort((a,b)=>distance(a,api.player)-distance(b,api.player))[0]}
+function enemyInFront(range){const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[api.player.dir]||[0,1];return state.enemies.filter(e=>e.hp>0&&distance(e,api.player)<=range).map(e=>{const dx=e.x-api.player.x,dy=e.y-api.player.y,d=Math.max(1,Math.hypot(dx,dy));return {e,d,dot:(dx*v[0]+dy*v[1])/d}}).filter(x=>x.dot>=.25&&api.lineOfSight(api.player.x,api.player.y,x.e.x,x.e.y)).sort((a,b)=>a.d-b.d)[0]?.e}
+function attack(){
+  if(state.attackCooldown>0)return;
+  state.attackCooldown=.42;state.attackFlash=.16;
+  const target=enemyInFront(58);
+  if(!target){api.toast("Vire-se para a criatura e aproxime-se sem obstáculos.");return}
+  const weapon=state.equipment.weapon;
+  const damage=weapon==="iron_sword"?16:weapon==="wood_sword"?10:4;
+  target.hp=Math.max(0,target.hp-damage);target.flash=.2;
+  api.log("Golpe confirmado: "+target.type+" recebeu "+damage+" de dano ("+target.hp+"/"+target.maxHp+").");
+  api.toast("ACERTOU · -"+damage+" VIDA");
+  if(target.hp<=0)defeat(target);
+}
+function dodge(){
+  if(state.dodgeCooldown>0){api.toast("ESQUIVA EM RECARGA");return}
+  const dir={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[api.player.dir]||[0,1];
+  const distance=46,dx=dir[0]*distance,dy=dir[1]*distance;
+  let moved=false;
+  if(!api.blockedAtPosition(api.player.x+dx,api.player.y)){api.player.x+=dx;moved=true}
+  if(!api.blockedAtPosition(api.player.x,api.player.y+dy)){api.player.y+=dy;moved=true}
+  if(!moved){api.toast("SEM ESPAÇO PARA ESQUIVAR");return}
+  state.dodgeCooldown=1.15;state.dodgeTimer=.18;state.invulnerable=Math.max(state.invulnerable,.38);
+  api.log("Esquiva executada · janela defensiva de 0,38 s.");
+  api.toast("ESQUIVA");
+  api.save(true);
+}
+function moveEnemy(e,dx,dy){
+  const nx=e.x+dx,ny=e.y+dy;let moved=false;
+  if(!api.blockedAtPosition(nx,e.y)){e.x=nx;moved=true}
+  if(!api.blockedAtPosition(e.x,ny)){e.y=ny;moved=true}
+  return moved;
+}
+function updateEnemy(e,dt){
+  if(e.hp<=0){
+    e.respawnTimer=Math.max(0,(e.respawnTimer||0)-dt);
+    if(e.respawnTimer===0){e.hp=e.maxHp;e.x=e.spawnX??e.x;e.y=e.spawnY??e.y;e.attack=0;e.flash=0;e.combatState="idle";e.stateTimer=0;e.attackCooldown=0;api.log("Uma criatura retornou à região onde vivia: "+e.type)}
+    return;
+  }
+  e.flash=Math.max(0,(e.flash||0)-dt);
+  e.attackCooldown=Math.max(0,(e.attackCooldown||0)-dt);
+  const d=distance(e,api.player),range=e.type==="slime"?138:198;
+  const visible=d<range&&api.lineOfSight(e.x,e.y,api.player.x,api.player.y);
+  if(!visible){
+    e.combatState="idle";e.stateTimer=0;e.didHit=false;e.wander=(e.wander||0)-dt;
+    if(e.wander<=0){e.wander=1.3+((state.kills+e.phase)%2);e.dir=e.dir===undefined?1:-e.dir}
+    const moved=moveEnemy(e,(e.dir||1)*e.speed*.18*dt,0);
+    if(!moved)e.dir=-(e.dir||1);
+    return;
+  }
+  const slime=e.type==="slime",preferred=slime?48:70;
+  if(!e.combatState)e.combatState="idle";
+  if(e.combatState==="idle"||e.combatState==="chase"){
+    if(d>preferred){
+      e.combatState="chase";
+      const dx=(api.player.x-e.x)/Math.max(1,d),dy=(api.player.y-e.y)/Math.max(1,d);
+      if(!moveEnemy(e,dx*e.speed*dt,dy*e.speed*dt))moveEnemy(e,-dy*e.speed*dt,dx*e.speed*dt);
+    }else if(e.attackCooldown<=0){
+      e.combatState="windup";e.stateTimer=slime?.62:.82;e.didHit=false;
+      e.attackDirX=(api.player.x-e.x)/Math.max(1,d);e.attackDirY=(api.player.y-e.y)/Math.max(1,d);
+    }
+  }else if(e.combatState==="windup"){
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0){e.combatState="dash";e.stateTimer=slime?.22:.3}
+  }else if(e.combatState==="dash"){
+    const speed=slime?142:188;
+    moveEnemy(e,e.attackDirX*speed*dt,e.attackDirY*speed*dt);
+    if(!e.didHit&&distance(e,api.player)<=27&&api.lineOfSight(e.x,e.y,api.player.x,api.player.y)){
+      e.didHit=true;damagePlayer(e.damage);
+    }
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0){e.combatState="recover";e.stateTimer=slime?.72:1.05;e.attackCooldown=slime?1.05:1.35}
+  }else if(e.combatState==="recover"){
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0)e.combatState="chase";
+  }
+}
+function npcSlot(){
+  const hour=Math.floor(api.getDay()/60);
+  return hour<6||hour>=20?0:hour<12?1:hour<18?2:3;
+}
+function findNpcPath(person,targetX,targetY){
+  const width=api.W||48,height=api.H||32,T=api.T;
+  const sx=Math.max(0,Math.min(width-1,Math.floor(person.x/T))),sy=Math.max(0,Math.min(height-1,Math.floor(person.y/T)));
+  const tx=Math.max(0,Math.min(width-1,Math.floor(targetX/T))),ty=Math.max(0,Math.min(height-1,Math.floor(targetY/T)));
+  const start=sy*width+sx,goal=ty*width+tx,total=width*height;
+  if(start===goal)return [];
+  const parent=new Int32Array(total);parent.fill(-1);parent[start]=start;
+  const queue=new Int32Array(total);let head=0,tail=0;queue[tail++]=start;
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  while(head<tail&&parent[goal]===-1){
+    const current=queue[head++],x=current%width,y=Math.floor(current/width);
+    for(const [dx,dy] of dirs){
+      const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=width||ny>=height)continue;
+      const next=ny*width+nx;if(parent[next]!==-1)continue;
+      if(next!==goal&&api.blockedAtPosition(nx*T+16,ny*T+16))continue;
+      if(next===goal&&api.blockedAtPosition(nx*T+16,ny*T+16))continue;
+      parent[next]=current;queue[tail++]=next;
+    }
+  }
+  if(parent[goal]===-1)return [];
+  const path=[];let cursor=goal;
+  while(cursor!==start){path.push({x:(cursor%width)*T+16,y:Math.floor(cursor/width)*T+16});cursor=parent[cursor]}
+  path.reverse();return path;
+}
+function updateNPCs(dt){
+  const slot=npcSlot();
+  const schedules={
+    ana:[{x:12,y:8},{x:13,y:10},{x:15,y:17},{x:13,y:10}],
+    beto:[{x:29,y:15},{x:15,y:11},{x:30,y:14},{x:30,y:14}],
+    lia:[{x:45,y:12},{x:44,y:11},{x:45,y:13},{x:44,y:12}]
+  };
+  if(slot!==state.lastNpcSchedule){
+    state.lastNpcSchedule=slot;
+    Object.entries(schedules).forEach(([id,points])=>{
+      const person=api.npc.find(n=>n.id===id);
+      if(person&&(id!=="lia"||api.hasStoryFlag("eastGateOpen"))){
+        const p=points[slot];person.targetX=p.x*api.T+16;person.targetY=p.y*api.T+16;
+        person.routePath=findNpcPath(person,person.targetX,person.targetY);person.routeIndex=0;
+      }
+    });
+  }
+  Object.keys(schedules).forEach(id=>{
+    const person=api.npc.find(n=>n.id===id);
+    if(!person||!Number.isFinite(person.targetX)||!Number.isFinite(person.targetY))return;
+    if(distance(person,api.player)<30)return;
+    if(!Array.isArray(person.routePath))person.routePath=findNpcPath(person,person.targetX,person.targetY);
+    while(person.routeIndex<(person.routePath||[]).length&&distance(person,person.routePath[person.routeIndex])<4)person.routeIndex++;
+    const waypoint=person.routePath[person.routeIndex];
+    if(!waypoint){
+      if(distance(person,{x:person.targetX,y:person.targetY})<3){person.x=person.targetX;person.y=person.targetY}
+      else person.routePath=findNpcPath(person,person.targetX,person.targetY),person.routeIndex=0;
+      return;
+    }
+    const dx=waypoint.x-person.x,dy=waypoint.y-person.y,d=Math.max(1,Math.hypot(dx,dy)),step=Math.min(d,34*dt);
+    if(!moveEnemy(person,dx/d*step,dy/d*step)){
+      person.routePath=findNpcPath(person,person.targetX,person.targetY);person.routeIndex=0;
+    }
+  });
+}
+function updateNpcScenes(){
+  if(!api.hasStoryFlag("relayPowered"))return;
+  const ana=api.npc.find(n=>n.id==="ana"),beto=api.npc.find(n=>n.id==="beto");
+  if(!ana||!beto||distance(ana,beto)>82||distance(api.player,ana)>190)return;
+  const scene=api.hasStoryFlag("memoryCoreRestored")?"memory":api.hasStoryFlag("lighthouseLit")?"lighthouse":"relay";
+  if(state.npcScenes.includes(scene))return;
+  state.npcScenes.push(scene);
+  const lines={
+    relay:"ANA: O transmissor voltou. Como sabemos que a mensagem chegou inteira?\nBETO: Primeiro observamos a saída; depois confiamos no resultado.",
+    lighthouse:"ANA: A luz alcançou a outra margem.\nBETO: E agora precisamos garantir que o caminho continue seguro.",
+    memory:"ANA: O Vale voltou a guardar o que aconteceu.\nBETO: Então não precisamos começar do zero toda vez."
+  };
+  api.log("Cena entre Ana e Beto · "+scene+"\n"+lines[scene]);
+  api.toast("ANA E BETO · "+(scene==="relay"?"A ESTAÇÃO RESPONDE":scene==="lighthouse"?"A LUZ ALCANÇOU A MARGEM":"O VALE LEMBRA"));
+  api.save(true);
+}
+phase:2}
   ],
   equipment:{weapon:null,armor:null},unlocked:["bestiary"],active:["bestiary"],
   achievements:[],worldFlags:[],colonyTimer:0,lastNpcSchedule:-1
@@ -176,7 +379,8 @@ function talkToNpc(id){
   if(id==="beto"&&!api.hasStoryFlag("betoAnalogy"))return false;
   if(id==="lia"&&!api.hasStoryFlag("eastGateOpen"))return false;
   const names={ana:"ANA // VIAJANTE",beto:"BETO // CONSTRUTOR",lia:"LIA // CARTÓGRAFA"};
-  const context=id==="ana"?(api.hasStoryFlag("memoryCoreRestored")?"O núcleo voltou a guardar informações. Agora a conversa também pode continuar depois que uma tarefa termina.":api.hasStoryFlag("relayPowered")?"Ouvi o transmissor novamente. O Vale está começando a responder.":"A clareira está mais segura; ainda observo as trilhas e quem passa por aqui."):id==="beto"?(api.hasStoryFlag("signalLabComplete")?"Os circuitos voltaram a funcionar. Cada sinal tem uma função, assim como cada instrução do programa.":api.hasStoryFlag("lighthouseLit")?"O farol aceso me ajuda a verificar os sinais da margem.": "A bancada está pronta. Estou tentando entender o que mais podemos construir."):(api.hasStoryFlag("memoryCoreRestored")?"Estou registrando as mudanças do Vale. O mapa agora guarda também a história das pessoas.":"O portão abriu uma margem que eu não conseguia mapear.");
+  const nearbyThreat=state.enemies.find(enemy=>enemy.hp>0&&distance(enemy,api.npc.find(person=>person.id===id)||api.player)<125);
+  const context=id==="ana"?(nearbyThreat?"Tem uma criatura rondando por perto. Não quero que ninguém se machuque.":api.hasStoryFlag("memoryCoreRestored")?"O Núcleo de Memória voltou a funcionar; agora o Vale consegue guardar o que aconteceu.":api.hasStoryFlag("eastGateOpen")?"O portão oriental abriu e Lia já está mapeando a margem.":api.hasStoryFlag("lighthouseLit")?"O farol iluminou a passagem sobre a água.":api.hasStoryFlag("relayPowered")?"O transmissor voltou a enviar sinais.": "A clareira ainda precisa de cuidado."):id==="beto"?(nearbyThreat?"Fique atento: ouvi movimento de criatura perto da oficina.":api.hasStoryFlag("signalLabComplete")?"O Laboratório de Sinais restaurou as máquinas e os alarmes.":api.hasStoryFlag("memoryCoreRestored")?"O Núcleo agora guarda valores; isso evita perder informações entre operações.":api.hasStoryFlag("eastGateOpen")?"O portão abriu a margem oriental e trouxe trabalho novo para o mapa.":api.hasStoryFlag("lighthouseLit")?"O farol aceso confirmou que o sinal atravessa a água.":api.hasStoryFlag("relayPowered")?"O transmissor voltou a funcionar. Agora precisamos testar cada saída.":"A bancada está pronta. Ainda há muito para construir."):(nearbyThreat?"Estou mantendo distância dessa criatura e registrando onde ela aparece.":api.hasStoryFlag("memoryCoreRestored")?"O Núcleo de Memória foi restaurado; o mapa agora registra a história do Vale.":api.hasStoryFlag("memoryCell7")?"A irrigação alcançou sete canteiros. A margem está mudando.":api.hasStoryFlag("memoryCell5")?"Cinco canteiros já recebem água. O jardim está se recuperando.":api.hasStoryFlag("memoryCell2")?"As primeiras células de irrigação voltaram a funcionar.":"O portão abriu uma margem que eu ainda não conhecia.");
   const slot=npcSlot(),canGrow=rel.lastCycle!==state.dayCycle||rel.lastSlot!==slot;
   const choices=[{label:canGrow?"Conversar um pouco":"Continuar a conversa",run:()=>{
     if(canGrow){rel.trust=Math.min(3,rel.trust+1);rel.talks++;rel.lastSlot=slot;rel.lastCycle=state.dayCycle;api.log(names[id]+" · vínculo "+rel.trust+"/3");}
@@ -262,11 +466,35 @@ function updateEnemy(e,dt){
     if(e.stateTimer<=0)e.combatState="chase";
   }
 }
+function findNpcPath(person,targetX,targetY){
+  const width=api.W||48,height=api.H||32,T=api.T;
+  const sx=Math.max(0,Math.min(width-1,Math.floor(person.x/T))),sy=Math.max(0,Math.min(height-1,Math.floor(person.y/T)));
+  const tx=Math.max(0,Math.min(width-1,Math.floor(targetX/T))),ty=Math.max(0,Math.min(height-1,Math.floor(targetY/T)));
+  const start=sy*width+sx,goal=ty*width+tx,total=width*height;
+  if(start===goal)return [];
+  const parent=new Int32Array(total);parent.fill(-1);parent[start]=start;
+  const queue=new Int32Array(total);let head=0,tail=0;queue[tail++]=start;
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  while(head<tail&&parent[goal]===-1){
+    const current=queue[head++],x=current%width,y=Math.floor(current/width);
+    for(const [dx,dy] of dirs){
+      const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=width||ny>=height)continue;
+      const next=ny*width+nx;if(parent[next]!==-1)continue;
+      if(next!==goal&&api.blockedAtPosition(nx*T+16,ny*T+16))continue;
+      if(next===goal&&api.blockedAtPosition(nx*T+16,ny*T+16))continue;
+      parent[next]=current;queue[tail++]=next;
+    }
+  }
+  if(parent[goal]===-1)return [];
+  const path=[];let cursor=goal;
+  while(cursor!==start){path.push({x:(cursor%width)*T+16,y:Math.floor(cursor/width)*T+16});cursor=parent[cursor]}
+  path.reverse();return path;
+}
 function updateNPCs(dt){
   const slot=npcSlot();
   const schedules={
     ana:[{x:12,y:8},{x:13,y:10},{x:15,y:17},{x:13,y:10}],
-    beto:[{x:29,y:15},{x:19,y:8},{x:30,y:14},{x:30,y:14}],
+    beto:[{x:29,y:15},{x:15,y:11},{x:30,y:14},{x:30,y:14}],
     lia:[{x:45,y:12},{x:44,y:11},{x:45,y:13},{x:44,y:12}]
   };
   if(slot!==state.lastNpcSchedule){
@@ -275,6 +503,7 @@ function updateNPCs(dt){
       const person=api.npc.find(n=>n.id===id);
       if(person&&(id!=="lia"||api.hasStoryFlag("eastGateOpen"))){
         const p=points[slot];person.targetX=p.x*api.T+16;person.targetY=p.y*api.T+16;
+        person.routePath=findNpcPath(person,person.targetX,person.targetY);person.routeIndex=0;
       }
     });
   }
@@ -282,15 +511,35 @@ function updateNPCs(dt){
     const person=api.npc.find(n=>n.id===id);
     if(!person||!Number.isFinite(person.targetX)||!Number.isFinite(person.targetY))return;
     if(distance(person,api.player)<30)return;
-    const dx=person.targetX-person.x,dy=person.targetY-person.y;
-    if(Math.hypot(dx,dy)<2){person.x=person.targetX;person.y=person.targetY;return}
-    const step=34*dt,moveX=Math.sign(dx)*Math.min(Math.abs(dx),step);
-    if(!api.blockedAtPosition(person.x+moveX,person.y))person.x+=moveX;
-    const remaining=Math.max(0,step-Math.abs(moveX));
-    const moveY=Math.sign(dy)*Math.min(Math.abs(dy),remaining);
-    if(!api.blockedAtPosition(person.x,person.y+moveY))person.y+=moveY;
-    if(Math.hypot(person.targetX-person.x,person.targetY-person.y)<2){person.x=person.targetX;person.y=person.targetY}
+    if(!Array.isArray(person.routePath))person.routePath=findNpcPath(person,person.targetX,person.targetY);
+    while(person.routeIndex<(person.routePath||[]).length&&distance(person,person.routePath[person.routeIndex])<4)person.routeIndex++;
+    const waypoint=person.routePath[person.routeIndex];
+    if(!waypoint){
+      if(distance(person,{x:person.targetX,y:person.targetY})<3){person.x=person.targetX;person.y=person.targetY}
+      else person.routePath=findNpcPath(person,person.targetX,person.targetY),person.routeIndex=0;
+      return;
+    }
+    const dx=waypoint.x-person.x,dy=waypoint.y-person.y,d=Math.max(1,Math.hypot(dx,dy)),step=Math.min(d,34*dt);
+    if(!moveEnemy(person,dx/d*step,dy/d*step)){
+      person.routePath=findNpcPath(person,person.targetX,person.targetY);person.routeIndex=0;
+    }
   });
+}
+function updateNpcScenes(){
+  if(!api.hasStoryFlag("relayPowered"))return;
+  const ana=api.npc.find(n=>n.id==="ana"),beto=api.npc.find(n=>n.id==="beto");
+  if(!ana||!beto||distance(ana,beto)>82||distance(api.player,ana)>190)return;
+  const scene=api.hasStoryFlag("memoryCoreRestored")?"memory":api.hasStoryFlag("lighthouseLit")?"lighthouse":"relay";
+  if(state.npcScenes.includes(scene))return;
+  state.npcScenes.push(scene);
+  const lines={
+    relay:"ANA: O transmissor voltou. Como sabemos que a mensagem chegou inteira?\nBETO: Primeiro observamos a saída; depois confiamos no resultado.",
+    lighthouse:"ANA: A luz alcançou a outra margem.\nBETO: E agora precisamos garantir que o caminho continue seguro.",
+    memory:"ANA: O Vale voltou a guardar o que aconteceu.\nBETO: Então não precisamos começar do zero toda vez."
+  };
+  api.log("Cena entre Ana e Beto · "+scene+"\n"+lines[scene]);
+  api.toast("ANA E BETO · "+(scene==="relay"?"A ESTAÇÃO RESPONDE":scene==="lighthouse"?"A LUZ ALCANÇOU A MARGEM":"O VALE LEMBRA"));
+  api.save(true);
 }
 function update(dt){
   if(api.isPaused())return;
@@ -307,6 +556,7 @@ function update(dt){
   state.enemies.forEach(e=>updateEnemy(e,dt));
   state.wildlife.forEach((w,i)=>{w.phase+=dt;w.x+=Math.sin(w.phase*.7+i)*4*dt;w.y+=Math.cos(w.phase*.6+i)*3*dt});
   updateNPCs(dt);
+  updateNpcScenes();
   if(hasModule("colony")){
     state.colonyTimer+=dt;
     if(state.colonyTimer>=90){state.colonyTimer=0;addLoot("food",1);api.log("A comunidade produziu uma refeição.");}
@@ -472,6 +722,7 @@ function load(data){
   state.achievements=Array.isArray(data.achievements)?data.achievements.filter(id=>achievements.some(a=>a.id===id)):[];
   state.colonyTimer=Math.max(0,Number(data.colonyTimer)||0);
   state.npcMet=Array.isArray(data.npcMet)?data.npcMet.filter(id=>["ana","beto","lia"].includes(id)):[];
+  state.npcScenes=Array.isArray(data.npcScenes)?data.npcScenes.filter(id=>["relay","lighthouse","memory"].includes(id)):[];
   state.npcRelationships={ana:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false}};
   if(data.npcRelationships&&typeof data.npcRelationships==="object"){
     Object.keys(state.npcRelationships).forEach(id=>{
