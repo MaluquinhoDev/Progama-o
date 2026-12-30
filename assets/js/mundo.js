@@ -604,7 +604,7 @@ function installDevKit(){
 
  panel.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>devKitSetStage(b.dataset.stage)));
  panel.querySelectorAll("[data-teleport]").forEach(b=>b.addEventListener("click",()=>devKitTeleport(b.dataset.teleport)));
- panel.querySelector("#devScenarioSave").onclick=()=>{const name=panel.querySelector("#devScenarioName").value.trim().replace(/[\\/\\\\]/g,"-").slice(0,32)||"meu-cenario";devKitSaveScenario(name);refreshScenarioList(name);};
+ panel.querySelector("#devScenarioSave").onclick=()=>{const name=panel.querySelector("#devScenarioName").value.trim().split("/").join("-").split(String.fromCharCode(92)).join("-").slice(0,32)||"meu-cenario";devKitSaveScenario(name);refreshScenarioList(name);};
  panel.querySelector("#devScenarioRefresh").onclick=()=>refreshScenarioList(panel.querySelector("#devScenarioSelect").value);
  panel.querySelector("#devScenarioLoad").onclick=()=>{const name=panel.querySelector("#devScenarioSelect").value;if(!name){panel.querySelector("#devScenarioStatus").textContent="Selecione um cenário na lista antes de carregar.";return;}devKitLoadScenario(name);};
  refreshScenarioList();
