@@ -81,6 +81,7 @@ function render(){
  $("mwProcess").disabled=!result.canProcess||!state.overloadSeen||!millReady;
 }
 function process(){
+ window.ValeSensors?.refresh?.();const safety=window.ValeSensors?.read?.();if(safety?.outputs.pressStop){$("mwFeedback").textContent="SENSOR DE NÍVEL BAIXO · a proteção automática bloqueou a prensa.";return;}
  const result=report(),mill=state.nodes.find(n=>n.type==="mill");
  if(!mill||!result.machines[mill.id]?.connected){$("mwFeedback").textContent="Instale e conecte o moinho para observar a demanda combinada.";return;}
  if(!state.overloadSeen){$("mwFeedback").textContent="Ative a prensa e o moinho conectados para observar a sobrecarga de 11 unidades.";return;}
