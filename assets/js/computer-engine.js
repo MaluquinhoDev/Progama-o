@@ -20,12 +20,12 @@ function compile(source){
  return {ok:true,instructions,variables};
 }
 function reset(program){
- return {pc:0,stageIndex:0,stage:"PRONTO",activeModule:null,ir:null,control:null,operands:null,alu:null,registers:{},memory:{program:program.instructions.map(i=>i.source)},output:[],trace:[],done:false,error:null};
+ return {pc:0,stageIndex:0,stage:"PRONTO",activeModule:null,ir:null,control:null,operands:null,alu:null,registers:{},memory:{program:program.instructions.map(i=>i.source)},output:[],trace:[],done:false,error:null,lastStepDurationMs:0,executionDurationMs:0};
 }
 function phases(op){return op==="OUT"?["FETCH","DECODE","READ","OUTPUT"]:["FETCH","DECODE","READ","EXECUTE","STORE"];}
 const moduleFor={FETCH:"MEMÓRIA",DECODE:"CONTROLE",READ:"REGISTRADORES",EXECUTE:"ULA",STORE:"MEMÓRIA / REGISTRADORES",OUTPUT:"SAÍDA"};
 function step(program,state){
- if(state.done||state.error)return state;
+ const started=Date.now();if(state.done||state.error)return state;
  const instruction=program.instructions[state.pc];if(!instruction){state.done=true;return state;}
  const phase=phases(instruction.op)[state.stageIndex];if(!phase){state.error="Estado de ciclo inválido.";return state;}
  let detail="";
@@ -52,10 +52,10 @@ function step(program,state){
   state.registers[instruction.dest]=state.alu.result;state.memory[instruction.dest]=state.alu.result;detail="Valor "+String(state.alu.result)+" armazenado em "+instruction.dest+".";
  }else if(phase==="OUTPUT"){state.output.push(String(state.operands.value));detail="Saída apresentada: "+String(state.operands.value)+".";}
  state.stage=phase;state.activeModule=phase==="READ"&&instruction.op==="LOAD"?"ENTRADA":moduleFor[phase];state.trace.push({pc:state.pc,stage:phase,module:state.activeModule,instruction:instruction.source,detail,registers:{...state.registers},output:state.output.slice()});
- state.stageIndex++;if(state.stageIndex>=phases(instruction.op).length){state.pc++;state.stageIndex=0;if(state.pc>=program.instructions.length)state.done=true;}
+ state.stageIndex++;if(state.stageIndex>=phases(instruction.op).length){state.pc++;state.stageIndex=0;if(state.pc>=program.instructions.length)state.done=true;}state.lastStepDurationMs=Math.max(0,Date.now()-started);
  return state;
 }
-function runAll(program,state=reset(program),limit=200){let count=0;while(!state.done&&!state.error&&count<limit){try{step(program,state);}catch(error){state.error=error.message;break;}count++;}if(count>=limit&&!state.done)state.error="Limite de microetapas excedido.";return state;}
+function runAll(program,state=reset(program),limit=200){const started=Date.now();let count=0;while(!state.done&&!state.error&&count<limit){try{step(program,state);}catch(error){state.error=error.message;break;}count++;}if(count>=limit&&!state.done)state.error="Limite de microetapas excedido.";state.executionDurationMs=Math.max(0,Date.now()-started);return state;}
 const api={compile,reset,step,runAll};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
 if(typeof window!=="undefined")window.ComputerEngine=api;
