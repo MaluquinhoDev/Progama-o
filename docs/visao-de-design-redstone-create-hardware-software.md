@@ -554,3 +554,16 @@ A irrigação deixou de depender de valores manuais da bancada:
 - O modelo de solo foi separado em módulo puro e ganhou testes determinísticos de tempo, virada do dia, irrigação e mudança de tiles.
 
 **Limites:** a comporta informa disponibilidade binária, não volume ou vazão. A rega é executada sob demanda; não há hidráulica contínua, estágios de crescimento ou colheita. O alarme ainda não está conectado a eventos reais de invasão.
+
+
+### 10.15 Oitava entrega — alarme conectado a ameaças reais
+
+O sensor de presença deixou de medir a posição do jogador junto ao console. O sistema RPG agora expõe uma consulta limitada de inimigos vivos por posição e raio; a Central consulta criaturas hostis próximas ao beacon do alarme.
+
+- A presença é verdadeira quando existe ao menos um inimigo vivo em até 160 px do beacon.
+- O alarme continua usando a regra lógica presença OR emergência.
+- O console mostra quantas criaturas hostis foram detectadas.
+- A consulta expõe apenas identificador, tipo, posição, vida e estado de combate; não expõe o estado interno completo do RPG.
+- O teste automatizado verifica detecção por proximidade e rejeição de inimigos distantes.
+
+**Limites:** o alarme usa distância simples até o beacon, não linha de visão nem zonas poligonais. A emergência continua sendo um interruptor de teste; eventos narrativos de invasão ainda não existem.
