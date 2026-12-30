@@ -10,3 +10,5 @@ test("ULA executa AND, OR e NOT",()=>{const code='programa\n{\nfuncao inicio()\n
 test("rejeita variável não declarada, tipos incompatíveis e divisão por zero",()=>{const missing=engine.compile(sample.replace("a = 5","x = 5"));assert.equal(missing.ok,false);const type=engine.compile(sample.replace("inteiro a","logico a"));assert.equal(type.ok,false);const div=engine.compile(sample.replace("resultado = a + b","resultado = a / b").replace("b = 2","b = 0"));const s=engine.runAll(div);assert.match(s.error,/zero/);});
 
 test("ULA executa OR e NOT com valores lógicos",()=>{const code=["programa","{","funcao inicio()","{","logico a","logico b","logico c","logico d","a = verdadeiro","b = falso","c = a ou b","d = nao b","escreva(c)","escreva(d)","}","}"].join("\n");const p=engine.compile(code),s=engine.runAll(p);assert.deepEqual(s.output,["true","true"]);});
+
+test("registra duração da execução do ciclo",()=>{const p=engine.compile(sample),s=engine.runAll(p);assert.equal(typeof s.executionDurationMs,"number");assert.ok(s.executionDurationMs>=0);assert.equal(typeof s.lastStepDurationMs,"number");});
