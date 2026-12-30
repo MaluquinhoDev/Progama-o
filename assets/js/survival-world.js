@@ -181,12 +181,11 @@ function defeatBoss(){
  api.world[25][31]="path";api.world[26][31]="path";api.world[27][31]="path";
  if(!state.nodes.some(n=>n.id==="echo-fragment"))state.nodes.push({id:"echo-fragment",x:33,y:26,k:"echo_fragment",available:true,respawn:0});
  syncNodes();
- api.addItem("ancient_core",1);
- api.log("VIGIA AFOGADO DESATIVADO. A comporta abriu uma passagem para a Câmara do Eco.");
+ api.log("VIGIA AFOGADO DESATIVADO. A comporta abriu uma passagem para a Câmara do Eco; um fragmento ficou no chão.");
  api.toast("CHEFE DERROTADO · PASSAGEM REVELADA");
  api.showDialog("VIGIA DESATIVADO","O guardião não era uma fera",
-  "Quando o ruído cessa, o Vigia deixa de atacar. Sob a carapaça há uma placa de manutenção: “PROTOCOLO DE CONTENÇÃO — proteger o reservatório até a qualidade da água voltar ao nível seguro”.\n\nO sistema confundiu a contaminação com vida. O fragmento recuperado parece ser uma chave de memória. Ao sul, as raízes se afastam e revelam a entrada da Câmara do Eco.",
-  [{label:"Guardar o fragmento",run:()=>api.toast("O fragmento de núcleo foi guardado.")}]);
+  "Quando o ruído cessa, o Vigia deixa de atacar. Sob a carapaça há uma placa de manutenção: “PROTOCOLO DE CONTENÇÃO — proteger o reservatório até a qualidade da água voltar ao nível seguro”.\n\nO sistema confundiu a contaminação com vida. O fragmento que caiu no chão parece ser uma chave de memória. Ao sul, as raízes se afastam e revelam a entrada da Câmara do Eco.",
+  [{label:"Examinar a passagem",run:()=>api.toast("O fragmento está no chão, próximo à entrada da Câmara do Eco.")}]);
  api.save(true);renderHUD();
 }
 function updateBoss(dt){
