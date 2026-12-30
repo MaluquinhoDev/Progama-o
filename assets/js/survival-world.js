@@ -284,6 +284,7 @@ api.registerHook("action",bossDamage);
 api.registerHook("update",update);
 api.registerHook("render",render);
 api.registerHook("hud",renderHUD);
+api.registerHook("report",()=>({hunger:state.hunger,journalRead:state.journalRead,camp:state.camp,boss:{active:state.boss.active,defeated:state.boss.defeated,hp:state.boss.hp,maxHp:state.boss.maxHp,phase:state.boss.phase},availableResources:state.nodes.filter(n=>n.available).length}));
 document.getElementById("survivalCampBtn")?.addEventListener("click",()=>state.camp?restAtCamp():buildCamp());
 document.getElementById("survivalEatBtn")?.addEventListener("click",eat);
 document.getElementById("survivalCookBtn")?.addEventListener("click",cookStew);
