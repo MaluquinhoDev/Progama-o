@@ -522,7 +522,7 @@ function runStartupDiagnostics(){
   {name:"Tiles válidos",ok:world.every(row=>row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile)))},
   {name:"Posição do jogador",ok:Number.isFinite(player.x)&&Number.isFinite(player.y)&&player.x>=0&&player.y>=0&&player.x<W*T&&player.y<H*T&&!blockedAtPosition(player.x,player.y)},
   {name:"Posições de NPCs",ok:npc.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=0&&e.y>=0&&e.x<W*T&&e.y<H*T)},
-  {name:"Objetos do mapa",ok:props.every(p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<W&&p.y<H&&["tree","rock"].includes(p.k))},
+  {name:"Objetos do mapa",ok:props.every(p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<W&&p.y<H&&["tree","rock","berry_bush","reed_patch","fungus_cluster","copper_vein","field_journal","sealed_altar","echo_fragment"].includes(p.k))},
   {name:"Elementos da interface",ok:domIds.every(id=>!!document.getElementById(id))},
   {name:"Contextos Canvas",ok:!!ctx&&!!mctx},
   {name:"Inventário",ok:Array.from(inventory.entries()).every(([key,value])=>!!itemData[key]&&Number.isInteger(value)&&value>0)},
