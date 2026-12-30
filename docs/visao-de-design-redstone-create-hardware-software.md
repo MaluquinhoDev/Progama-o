@@ -579,3 +579,20 @@ A análise comparou o laboratório com três referências de jogos de programaç
 **Pendências:** aumentar texto e alvos de toque, reduzir a densidade do modal, diferenciar melhor retrato/paisagem, tornar mais claro o estado de conexão e o pino sem sinal, validar mouse/teclado/toque em aparelhos reais. Não expandir a grade antes de medir desempenho em hardware modesto.
 
 Referências: Apple, [Designing for games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games) e [WWDC24 — Design advanced games for Apple platforms](https://developer.apple.com/videos/play/wwdc2024/10085/); Microsoft, [Xbox Accessibility Guideline 107](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107/); Tomorrow Corporation, [Human Resource Machine](https://tomorrowcorporation.com/humanresourcemachine); [Thinky Games — Human Resource Machine](https://thinkygames.com/games/human-resource-machine/).
+
+
+### 10.17 Correção de ergonomia móvel do Laboratório de Sinais
+
+Após a auditoria, foram aplicadas correções diretamente na interface:
+
+- Células da grade passam a usar 58 px como altura mínima geral e entre 52–66 px em telas móveis, com texto responsivo de 10–12 px.
+- Entradas e componentes, ferramentas, ações e botões de remoção usam alvos mínimos de 48 px (com ajustes de 44 px em paisagem muito baixa).
+- Legenda, lista de conexões, tabela-verdade e depuração receberam tipografia maior.
+- No celular, a paleta usa duas colunas, ferramentas usam três colunas e as ações usam duas colunas; telas muito estreitas empilham as ações.
+- O modal usa altura dinâmica, respeita safe areas, mantém rolagem interna e limita a largura em telas grandes.
+- O feedback permanece visível na parte inferior durante a rolagem; controles receberam estado de foco visível.
+- Tocar novamente na origem selecionada cancela a conexão. A origem é destacada visualmente e exposta com estado ARIA.
+
+**Escopo preservado:** grade 5×3, nove componentes posicionáveis, 40 conexões e os mesmos quatro desafios. Nenhuma expansão de grafo ou física foi adicionada.
+
+**Validação:** alteração inspecionada estaticamente e enviada ao GitHub Actions. Não houve teste manual em dispositivo Android real; retrato, paisagem, zoom do sistema e diferentes navegadores ainda exigem validação física. A interface não deve ser declarada plenamente validada em mobile até essa etapa.
