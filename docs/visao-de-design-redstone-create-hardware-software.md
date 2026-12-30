@@ -465,3 +465,24 @@ A conclusão dos quatro circuitos agora abre uma oficina separada de tradução.
 **Validação automatizada:** workflow [52686935551](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52686935551) — build e deploy concluídos; 35 testes aprovados, zero falhas.
 
 **Limites restantes:** teste manual em navegador/Android, avaliação com jogadores e pesquisa de compreensão/transferência continuam pendentes. O avaliador ainda não está integrado ao interpretador geral; a separação é intencional para não fingir suporte a construções que ele não implementa.
+
+
+### 10.10 Quarta entrega — primeira Oficina Mecânica
+
+A Oficina Mecânica agora abre depois da conclusão da transferência para Portugol. O primeiro modelo é discreto e limitado, sem simulação física contínua.
+
+- Roda d'água fornece capacidade 10.
+- Jogador posiciona eixo, engrenagem, correia, prensa e moinho em uma grade 5×3 e cria conexões dirigidas.
+- O caminho válido exige roda → eixo → engrenagem → correia → máquina.
+- A engrenagem apresenta relação de velocidade ×2 como abstração didática.
+- Prensa consome 6 unidades; moinho consome 5.
+- Com as duas máquinas conectadas e ativas, a demanda é 11 e a fonte entra em sobrecarga.
+- A missão exige observar a sobrecarga e desligar o moinho antes de operar a prensa.
+- A prensa exige transmissão estável e 2 minérios de ferro + 1 madeira; produz uma placa de ferro.
+- Componentes, conexões, estado das máquinas, sobrecarga observada e quantidade processada são persistidos na extensão `mechanical-workshop`, schema 1.
+- O relatório F3 registra componentes, conexões, máquinas ativas, capacidade, demanda e produção.
+- A flag `mechanicalWorkshopComplete` atualiza o Estado do Vale.
+
+**Validação automatizada:** workflow [52687975207](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52687975207) — build e deploy concluídos; 41 testes aprovados, zero falhas.
+
+**Limites restantes:** a placa de ferro ainda não é consumida por uma missão posterior; o transporte de itens não tem fila/estoque animado ao longo da correia; falta um ponto de interação físico no local; teste manual em Android/desktop permanece pendente. A capacidade e a velocidade são abstrações didáticas, não uma simulação do Create.
