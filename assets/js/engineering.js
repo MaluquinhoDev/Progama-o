@@ -73,7 +73,7 @@ function combinations(n){const rows=[];for(let mask=0;mask<(1<<n);mask++)rows.pu
 function el(tag,cls,txt){const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node}
 function nodeType(c,cs,id){if(id==="output")return "output";const inputIndex=Number(id.slice(5));if(id.startsWith("input")&&Number.isInteger(inputIndex)&&inputIndex>=0&&inputIndex<c.inputs.length)return "input";return cs.graph.nodes.find(n=>n.id===id)?.type||null;}
 function nodeLabel(c,cs,id){if(id==="output")return "SAÍDA";if(id.startsWith("input")){const i=Number(id.slice(5));return c.inputs[i]||id;}const node=cs.graph.nodes.find(n=>n.id===id);return node?(componentTypes.find(t=>t.id===node.type)?.label||node.type.toUpperCase())+" "+node.id:"?";}
-function addConnection(c,cs,from,to){const fromType=nodeType(c,cs,from),toType=nodeType(c,cs,to);if(!fromType||!toType||fromType==="output"||toType==="input"||from===to)return "Direção inválida: conecte uma fonte a um componente ou à saída.";if(cs.graph.edges.some(e=>e.from===from&&e.to===to))return "Essa conexão já existe.";const count=portCount[toType];const used=new Set(cs.graph.edges.filter(e=>e.to===to).map(e=>e.toPort));let port=0;while(port<count&&used.has(port))port++;if(port>=count)return "Todos os pinos de entrada desse componente já estão ocupados.";cs.graph.edges.push({from,to,toPort:port});return null;}
+function invalidateDebug(){lastEvaluation=null;debugTrace=[];debugIndex=-1;if($("engineeringDebug"))$("engineeringDebug").textContent="Rede alterada · execute novamente para depurar.";}\nfunction addConnection(c,cs,from,to){const fromType=nodeType(c,cs,from),toType=nodeType(c,cs,to);if(!fromType||!toType||fromType==="output"||toType==="input"||from===to)return "Direção inválida: conecte uma fonte a um componente ou à saída.";if(cs.graph.edges.some(e=>e.from===from&&e.to===to))return "Essa conexão já existe.";const count=portCount[toType];const used=new Set(cs.graph.edges.filter(e=>e.to===to).map(e=>e.toPort));let port=0;while(port<count&&used.has(port))port++;if(port>=count)return "Todos os pinos de entrada desse componente já estão ocupados.";cs.graph.edges.push({from,to,toPort:port});invalidateDebug();return null;}
 function renderBoard(c,cs){
  const board=$("engineeringBoard");board.replaceChildren();
  board.style.setProperty("--board-cols","5");
@@ -108,7 +108,7 @@ function renderConnections(c,cs){
   const row=el("div","engineering-connection");
   row.append(el("span","",nodeLabel(c,cs,edge.from)+" → "+nodeLabel(c,cs,edge.to)+" · pino "+(edge.toPort+1)));
   const remove=el("button","engineering-remove","REMOVER");remove.type="button";remove.disabled=isComplete(c);
-  remove.addEventListener("click",()=>{cs.graph.edges.splice(index,1);save();renderConnections(c,cs);renderBoard(c,cs);$("engineeringFeedback").textContent="Conexão removida.";});
+  remove.addEventListener("click",()=>{cs.graph.edges.splice(index,1);invalidateDebug();save();renderConnections(c,cs);renderBoard(c,cs);$("engineeringFeedback").textContent="Conexão removida.";});
   row.append(remove);list.append(row);
  });
 }
