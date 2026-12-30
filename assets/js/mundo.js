@@ -458,6 +458,8 @@ function interact(){
   else{const p=target.prop;addItem(p.k==="rock"?"stone":"wood");props.splice(props.indexOf(p),1);log((p.k==="rock"?"Pedra":"Árvore")+" removida do mundo");saveGame(true)}
   return;
  }
+ if(e.kind==="npc"&&runExtensionHooks("npcTalk",e.id))return;
+ if(e.kind==="npc")runExtensionHooks("npcMet",e.id);
  if(e.id==="lia"){
   if(storyFlags.has("memoryCoreRestored"))openDialog("LIA // CARTÓGRAFA","O Vale voltou a lembrar","Eu registrei o nome deste lugar: Farol. A irrigação funciona, o portão permanece aberto e os moradores já conseguem guardar informações diferentes. O arquivo também precisa ser cuidado: lembrar, testar e revisar impede que o conhecimento se perca.",[{label:"Aprender a mostrar informações",run:()=>window.OutputWorkshop&&window.OutputWorkshop.open()},{label:"Revisar o que aprendi",run:()=>window.LearningNotebook&&window.LearningNotebook.open()},{label:"Examinar o mapa sob o reservatório",run:()=>openDialog("LIA // CARTA HIDRÁULICA","Uma instalação apagada do mapa","Quando o Núcleo de Memória voltou, um trecho antigo apareceu entre os registros cartográficos. Há uma construção junto ao reservatório, ligada por linhas a duas comportas e a pequenas lâmpadas. Não parece uma máquina comum: cada linha termina em um símbolo diferente.\n\nBeto conhece os mecanismos antigos. Acho que ele vai reconhecer o desenho.",[{label:"Vou conversar com Beto",run:()=>toast("Beto reconheceu o símbolo da antiga casa das comportas.")},{label:"Voltar ao mapa",run:()=>{}}])},{label:"Conversar sobre o novo assentamento",run:()=>{if(!interacted.has("lia")){interacted.add("lia");addItem("paper")}toast("Lia começou o mapa permanente do Vale.")}}]);
   else openDialog("LIA // CARTÓGRAFA","Uma margem que voltou a existir","Eu mapeava esta região antes da água subir. O farol abriu o caminho, mas ainda falta ensinar o núcleo a guardar os dados do lugar. Sem memória, ninguém consegue manter a irrigação funcionando.",[{label:"Vou restaurar o núcleo.",run:openVariableWorkshop}]);
@@ -657,7 +659,7 @@ function runExtensionHooks(kind,...args){let handled=false;for(const fn of exten
 function serializeExtensions(){const out={};extensionSystems.forEach((system,id)=>{try{out[id]=system.serialize?system.serialize():null}catch(err){log("Falha ao salvar extensão "+id+": "+err.message)}});return out}
 function collectExtensionReports(){const out={};extensionHooks.report.forEach((fn,i)=>{try{out["report_"+i]=fn()}catch(err){out["report_"+i]={error:err.message}}});return out}
 window.GameAPI={
- W,H,T,world,player,inventory,npc,props,itemData,hasStoryFlag:flag=>storyFlags.has(flag),
+ W,H,T,world,player,inventory,npc,props,itemData,hasStoryFlag:flag=>storyFlags.has(flag),showDialog:openDialog,
  registerItem(id,icon,label){itemData[id]=[icon,label]},
  addStoryFlag(flag){if(typeof flag==="string"&&/^[a-zA-Z0-9_-]{1,64}$/.test(flag)){storyFlags.add(flag);saveGame(true);updateHUD()}},
  addItem,save:saveGame,updateHUD,log,toast,blockedAtPosition,getDay:()=>day,questProgress:()=>quests,
