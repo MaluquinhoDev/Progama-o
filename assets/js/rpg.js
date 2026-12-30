@@ -4,7 +4,7 @@ const api=window.GameAPI;
 if(!api){console.error("GameAPI não foi inicializada");return}
 const state={
   version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,dodgeCooldown:0,dodgeTimer:0,attackFlash:0,crafts:0,craftedRecipes:[],kills:0,rocksMined:0,hudTimer:0,
-  npcMet:[],npcRelationships:{ana:{trust:0,talks:0,lastSlot:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,rewarded:false}},
+  npcMet:[],dayCycle:0,lastMinute:-1,npcRelationships:{ana:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false}},
   enemies:[
     {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,spawnX:18*api.T+16,spawnY:9*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:0,combatState:"idle",stateTimer:0,attackCooldown:0,attackDirX:0,attackDirY:1,didHit:false},
     {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,spawnX:21*api.T+16,spawnY:13*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:1,combatState:"idle",stateTimer:0,attackCooldown:0,attackDirX:0,attackDirY:1,didHit:false},
@@ -177,9 +177,9 @@ function talkToNpc(id){
   if(id==="lia"&&!api.hasStoryFlag("eastGateOpen"))return false;
   const names={ana:"ANA // VIAJANTE",beto:"BETO // CONSTRUTOR",lia:"LIA // CARTÓGRAFA"};
   const context=id==="ana"?(api.hasStoryFlag("memoryCoreRestored")?"O núcleo voltou a guardar informações. Agora a conversa também pode continuar depois que uma tarefa termina.":api.hasStoryFlag("relayPowered")?"Ouvi o transmissor novamente. O Vale está começando a responder.":"A clareira está mais segura; ainda observo as trilhas e quem passa por aqui."):id==="beto"?(api.hasStoryFlag("signalLabComplete")?"Os circuitos voltaram a funcionar. Cada sinal tem uma função, assim como cada instrução do programa.":api.hasStoryFlag("lighthouseLit")?"O farol aceso me ajuda a verificar os sinais da margem.": "A bancada está pronta. Estou tentando entender o que mais podemos construir."):(api.hasStoryFlag("memoryCoreRestored")?"Estou registrando as mudanças do Vale. O mapa agora guarda também a história das pessoas.":"O portão abriu uma margem que eu não conseguia mapear.");
-  const slot=npcSlot(),canGrow=rel.lastSlot!==slot;
+  const slot=npcSlot(),canGrow=rel.lastCycle!==state.dayCycle||rel.lastSlot!==slot;
   const choices=[{label:canGrow?"Conversar um pouco":"Continuar a conversa",run:()=>{
-    if(canGrow){rel.trust=Math.min(3,rel.trust+1);rel.talks++;rel.lastSlot=slot;api.log(names[id]+" · vínculo "+rel.trust+"/3");}
+    if(canGrow){rel.trust=Math.min(3,rel.trust+1);rel.talks++;rel.lastSlot=slot;rel.lastCycle=state.dayCycle;api.log(names[id]+" · vínculo "+rel.trust+"/3");}
     if(rel.trust>=2&&!rel.rewarded){
       rel.rewarded=true;
       const reward=id==="ana"?["herb",1]:id==="beto"?["wood",2]:["paper",1];
@@ -249,6 +249,9 @@ function updateNPCs(){
 function update(dt){
   if(api.isPaused())return;
   if(api.hasStoryFlag("memoryCoreRestored")){if(!state.wildlife.some(w=>w.id==="rabbit-east"))state.wildlife.push({id:"rabbit-east",x:45*api.T+16,y:13*api.T+16,phase:1});award("living_valley")}
+  const currentMinute=api.getDay();
+  if(state.lastMinute>=0&&currentMinute<state.lastMinute-120)state.dayCycle++;
+  state.lastMinute=currentMinute;
   state.attackCooldown=Math.max(0,state.attackCooldown-dt);
   state.invulnerable=Math.max(0,state.invulnerable-dt);
   state.dodgeCooldown=Math.max(0,state.dodgeCooldown-dt);
@@ -423,13 +426,14 @@ function load(data){
   state.achievements=Array.isArray(data.achievements)?data.achievements.filter(id=>achievements.some(a=>a.id===id)):[];
   state.colonyTimer=Math.max(0,Number(data.colonyTimer)||0);
   state.npcMet=Array.isArray(data.npcMet)?data.npcMet.filter(id=>["ana","beto","lia"].includes(id)):[];
-  state.npcRelationships={ana:{trust:0,talks:0,lastSlot:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,rewarded:false}};
+  state.npcRelationships={ana:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,lastCycle:-1,rewarded:false}};
   if(data.npcRelationships&&typeof data.npcRelationships==="object"){
     Object.keys(state.npcRelationships).forEach(id=>{
       const rel=data.npcRelationships[id];if(!rel||typeof rel!=="object")return;
-      state.npcRelationships[id]={trust:Math.max(0,Math.min(3,Number(rel.trust)||0)),talks:Math.max(0,Number(rel.talks)||0),lastSlot:Number.isInteger(rel.lastSlot)?rel.lastSlot:-1,rewarded:!!rel.rewarded};
+      state.npcRelationships[id]={trust:Math.max(0,Math.min(3,Number(rel.trust)||0)),talks:Math.max(0,Number(rel.talks)||0),lastSlot:Number.isInteger(rel.lastSlot)?rel.lastSlot:-1,lastCycle:Number.isInteger(rel.lastCycle)?rel.lastCycle:-1,rewarded:!!rel.rewarded};
     });
   }
+  state.dayCycle=Math.max(0,Number(data.dayCycle)||0);state.lastMinute=Number.isFinite(data.lastMinute)?data.lastMinute:-1;
   state.lastNpcSchedule=-1;
 }
 api.acceptSignalQuest=()=>{if(!state.worldFlags.includes("signalQuestAccepted")){state.worldFlags.push("signalQuestAccepted");api.log("Missão paralela aceita: proteger a clareira.");api.save(true);checkSignalQuest()}};
