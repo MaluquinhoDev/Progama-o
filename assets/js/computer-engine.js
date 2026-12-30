@@ -51,7 +51,7 @@ function step(program,state){
  }else if(phase==="STORE"){
   state.registers[instruction.dest]=state.alu.result;state.memory[instruction.dest]=state.alu.result;detail="Valor "+String(state.alu.result)+" armazenado em "+instruction.dest+".";
  }else if(phase==="OUTPUT"){state.output.push(String(state.operands.value));detail="Saída apresentada: "+String(state.operands.value)+".";}
- state.stage=phase;state.activeModule=moduleFor[phase];state.trace.push({pc:state.pc,stage:phase,module:state.activeModule,instruction:instruction.source,detail,registers:{...state.registers},output:state.output.slice()});
+ state.stage=phase;state.activeModule=phase==="READ"&&instruction.op==="LOAD"?"ENTRADA":moduleFor[phase];state.trace.push({pc:state.pc,stage:phase,module:state.activeModule,instruction:instruction.source,detail,registers:{...state.registers},output:state.output.slice()});
  state.stageIndex++;if(state.stageIndex>=phases(instruction.op).length){state.pc++;state.stageIndex=0;if(state.pc>=program.instructions.length)state.done=true;}
  return state;
 }
