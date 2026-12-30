@@ -16,8 +16,10 @@ function refresh(){
  cacheKey="";return read();
 }
 function read(){
- const minutes=game.getDay(),dark=minutes<360||minutes>=1140,player=game.player||{x:0,y:0},targetX=40*game.T+16,targetY=21*game.T+16;
- const readings={bright:!dark,dark,reservoirAdequate:state.reservoirLevel>=50,soilDry:state.soilMoisture<30,presence:Math.hypot(player.x-targetX,player.y-targetY)<88,emergency:state.emergency,machineRunning:state.machineRunning};
+ const minutes=game.getDay(),dark=minutes<360||minutes>=1140,player=game.player||{x:0,y:0},targetX=39*game.T+16,targetY=21*game.T+16;
+ const moisture=window.SoilModel.advanceMoisture(state.soilMoisture,state.lastMoistureMinute,minutes,state.moistureRemainder);state.soilMoisture=moisture.moisture;state.lastMoistureMinute=moisture.lastMinute;state.moistureRemainder=moisture.remainder;
+ const reservoirAdequate=game.hasStoryFlag("sluiceRepaired");state.reservoirLevel=reservoirAdequate?80:20;
+ const readings={bright:!dark,dark,reservoirAdequate,soilDry:state.soilMoisture<30,presence:Math.hypot(player.x-targetX,player.y-targetY)<88,emergency:state.emergency,machineRunning:state.machineRunning};
  const key=[minutes,Math.floor(player.x/16),Math.floor(player.y/16),state.reservoirLevel,state.soilMoisture,state.emergency,state.machineRunning,...Object.values(state.automation)].join("|");
  if(key!==cacheKey){const result=engine.evaluate(readings,state.automation);snapshot={readings,outputs:result.outputs,diagnostics:result.diagnostics,durationMs:result.durationMs,evaluations:result.evaluations};cacheKey=key;}
  return snapshot;
@@ -49,8 +51,6 @@ function testRules(){
 function updateAvailability(){const b=document.getElementById("sensorWorkshopBtn");if(b)b.disabled=!game.hasStoryFlag("oldComputerRestored");}
 function open(){if(!game.hasStoryFlag("oldComputerRestored")){game.toast("Restaure primeiro o Computador Antigo.");return;}refresh();render();modal.classList.remove("hidden");game.log("Console de sensores aberto.");}
 $("swClose").addEventListener("click",()=>modal.classList.add("hidden"));
-$("swReservoir").addEventListener("change",event=>{state.reservoirLevel=Number(event.target.value);save();render();});
-$("swSoil").addEventListener("change",event=>{state.soilMoisture=Number(event.target.value);save();render();});
 $("swEmergency").addEventListener("change",event=>{state.emergency=event.target.checked;save();render();});
 $("swTest").addEventListener("click",testRules);
 game.registerSystem("sensor-workshop",{serialize(){return JSON.parse(JSON.stringify(state));},load(raw){if(!raw||![1,2].includes(raw.schema))return;state.reservoirLevel=game.hasStoryFlag("sluiceRepaired")?80:20;state.soilMoisture=Math.max(0,Math.min(100,Number(raw.soilMoisture)||0));state.lastMoistureMinute=Number.isInteger(raw.lastMoistureMinute)?Math.max(0,Math.min(1439,raw.lastMoistureMinute)):game.getDay();state.moistureRemainder=Number.isInteger(raw.moistureRemainder)?Math.max(0,Math.min(119,raw.moistureRemainder)):0;state.irrigationCycles=Number.isInteger(raw.irrigationCycles)?Math.max(0,raw.irrigationCycles):0;state.plotsWatered=Number.isInteger(raw.plotsWatered)?Math.max(0,Math.min(7,raw.plotsWatered)):0;state.emergency=!!raw.emergency;state.machineRunning=!!raw.machineRunning;state.automation={lights:raw.automation?.lights!==false,irrigation:!!raw.automation?.irrigation,alarm:!!raw.automation?.alarm,pressGuard:!!raw.automation?.pressGuard};state.tests=Number.isInteger(raw.tests)?Math.max(0,raw.tests):0;cacheKey="";}});
