@@ -16,7 +16,7 @@ const pads=[
  {id:"decoy-echo",x:32,y:27,label:"ECO",glyph:"◎",step:2},
  {id:"decoy-root",x:35,y:30,label:"RAIZ",glyph:"Y",step:3}
 ];
-const state={version:1,clues:{water:false,core:false,protocol:false},bridgeSolved:false,bridgeStep:0,jump:null};
+const state={version:1,clues:{water:false,core:false,protocol:false},bridgeSolved:false,bridgeStep:0,bridgeInstalled:false,jump:null};
 const center=(p)=>({x:(p.x+.5)*api.T,y:(p.y+.5)*api.T});
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const allClues=()=>Object.values(state.clues).every(Boolean);
@@ -31,6 +31,7 @@ function applyBridge(){
  pads.forEach(p=>api.world[p.y][p.x]="path");
  api.world[29][36]="path";
  if(state.bridgeSolved)for(let x=27;x<=35;x++)api.world[29][x]="path";
+ state.bridgeInstalled=true;
 }
 function readClue(target){
  const clue=clues.find(c=>c.id===target.prop.clue);
@@ -94,11 +95,11 @@ function jumpTo(id){
  }
  const to=center(chosen);api.player.x=to.x;api.player.y=to.y;
  state.bridgeStep++;
- state.jump={from,to,time:.32};
+ state.jump={from,to,time:.32,duration:.32};
  api.log("Travessia lógica: "+chosen.label+" · etapa "+state.bridgeStep+"/3.");
  if(state.bridgeStep>=3){
   const exit=center({x:36,y:29});api.player.x=exit.x;api.player.y=exit.y;
-  state.bridgeSolved=true;state.jump={from:to,to:exit,time:.4};applyBridge();
+  state.bridgeSolved=true;state.jump={from:to,to:exit,time:.4,duration:.4};applyBridge();
   api.log("Câmara do Eco acessível: a sequência RAIZ → MARÉ → ECO estabilizou a ponte.");
   api.toast("PONTE DE RESSONÂNCIA ATIVADA");
   api.showDialog("CÂMARA DO ECO","A água aprendeu o caminho","As plataformas se alinham. Não era uma ponte quebrada: era um mecanismo que exigia a sequência registrada nas inscrições. Do outro lado, as raízes formam um corredor até uma sala subterrânea. O fragmento do Vigia começa a pulsar no mesmo ritmo das paredes.",[
@@ -129,6 +130,7 @@ function takeTablet(target){
  return readClue(target);
 }
 function update(dt){
+ if(api.hasStoryFlag("rootWardenDefeated")&&!state.bridgeInstalled){applyBridge();api.log("A comporta abriu: a travessia de plataformas surgiu ao sul.");api.save(true)}
  if(state.jump){state.jump.time=Math.max(0,state.jump.time-dt);if(state.jump.time===0)state.jump=null}
 }
 function render(ctx,camera){
@@ -155,7 +157,7 @@ function render(ctx,camera){
   ctx.fillStyle="#f0e6bd";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText(state.clues[c.id]?"✓":"?",x,y+20);ctx.textAlign="left";
  });
  if(state.jump){
-  const p=1-state.jump.time/.4;const x=state.jump.from.x+(state.jump.to.x-state.jump.from.x)*p,y=state.jump.from.y+(state.jump.to.y-state.jump.from.y)*p-Math.sin(p*Math.PI)*22;
+  const p=1-state.jump.time/Math.max(.01,state.jump.duration||.4);const x=state.jump.from.x+(state.jump.to.x-state.jump.from.x)*p,y=state.jump.from.y+(state.jump.to.y-state.jump.from.y)*p-Math.sin(p*Math.PI)*22;
   ctx.strokeStyle="#d7f2ce";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(state.jump.from.x,state.jump.from.y);ctx.quadraticCurveTo((state.jump.from.x+state.jump.to.x)/2,(state.jump.from.y+state.jump.to.y)/2-34,state.jump.to.x,state.jump.to.y);ctx.stroke();
   ctx.fillStyle="#fff0bd";ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
  }
@@ -165,7 +167,7 @@ function serialize(){return JSON.parse(JSON.stringify(state))}
 function load(data){
  if(data&&data.version===1){
   state.clues={water:!!data.clues?.water,core:!!data.clues?.core,protocol:!!data.clues?.protocol};
-  state.bridgeSolved=!!data.bridgeSolved;state.bridgeStep=Math.max(0,Math.min(2,Number(data.bridgeStep)||0));
+  state.bridgeSolved=!!data.bridgeSolved;state.bridgeStep=Math.max(0,Math.min(2,Number(data.bridgeStep)||0));state.bridgeInstalled=!!data.bridgeInstalled;
  }
  applyBridge();
 }
