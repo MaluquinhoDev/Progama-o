@@ -18,7 +18,7 @@ const state={
   achievements:[],worldFlags:[],colonyTimer:0,lastNpcSchedule:-1
 };
 const items={
-  wood_sword:["🗡️","Espada de madeira"],wood_pickaxe:["⛏️","Picareta de madeira"],
+  wood_sword:["🗡️","Espada de madeira"],copper_sword:["🗡️","Lâmina de cobre"],wood_pickaxe:["⛏️","Picareta de madeira"],
   slime_gel:["🟢","Gel de gosma"],wolf_fang:["🦷","Presa de lobo"],hide:["🟫","Couro"],
   herb:["🌿","Erva medicinal"],potion:["🧪","Poção de cura"],iron_ore:["⛏️","Minério de ferro"],
   iron_ingot:["🧱","Lingote de ferro"],iron_sword:["⚔️","Espada de ferro"],
@@ -35,6 +35,7 @@ const recipes=[
   {id:"potion",name:"Poção de cura",station:"workbench",module:"alchemy",needs:{herb:2,slime_gel:1},gives:{potion:1},desc:"Recupera 12 pontos de vida."},
   {id:"iron_ingot",name:"Fundir lingote de ferro",station:"forge",module:"engineering",needs:{iron_ore:2,wood:1},gives:{iron_ingot:1},desc:"Processa minério usando madeira como combustível."},
   {id:"iron_sword",name:"Espada de ferro",station:"forge",module:"engineering",needs:{iron_ingot:3,wood:1},gives:{iron_sword:1},desc:"Uma arma mais forte e durável."},
+  {id:"copper_sword",name:"Lâmina de cobre",station:"forge",module:"engineering",needs:{copper_ore:4,fiber:2,wood:2},gives:{copper_sword:1},desc:"Uma lâmina leve feita com minério encontrado no Brejo das Raízes."},
   {id:"iron_armor",name:"Armadura de ferro",station:"forge",module:"engineering",needs:{iron_ingot:5,hide:2},gives:{iron_armor:1},desc:"Reduz o dano recebido."}
 ];
 const modules=[
@@ -67,7 +68,7 @@ function attack(){
   const target=enemyInFront(58);
   if(!target){api.toast("Vire-se para a criatura e aproxime-se sem obstáculos.");return}
   const weapon=state.equipment.weapon;
-  const damage=weapon==="iron_sword"?16:weapon==="wood_sword"?10:4;
+  const damage=weapon==="iron_sword"?16:weapon==="copper_sword"?13:weapon==="wood_sword"?10:4;
   target.hp=Math.max(0,target.hp-damage);target.flash=.2;
   api.log("Golpe confirmado: "+target.type+" recebeu "+damage+" de dano ("+target.hp+"/"+target.maxHp+").");
   api.toast("ACERTOU · -"+damage+" VIDA");
@@ -388,7 +389,7 @@ function render(ctx,camera){
 function renderHUD(){
   const hearts=document.getElementById("hearts");if(hearts){const full=Math.ceil(state.hp/10),total=3;hearts.textContent="♥ ".repeat(full)+"♡ ".repeat(Math.max(0,total-full));hearts.title="Vida: "+state.hp+"/"+state.maxHp}
   const hp=document.getElementById("rpgHealth");if(hp)hp.textContent=state.hp+"/"+state.maxHp;
-  const weapon=document.getElementById("rpgWeapon");if(weapon)weapon.textContent=state.equipment.weapon==="iron_sword"?"Espada de ferro":state.equipment.weapon==="wood_sword"?"Espada de madeira":"Mãos";
+  const weapon=document.getElementById("rpgWeapon");if(weapon)weapon.textContent=state.equipment.weapon==="iron_sword"?"Espada de ferro":state.equipment.weapon==="copper_sword"?"Lâmina de cobre":state.equipment.weapon==="wood_sword"?"Espada de madeira":"Mãos";
   const kills=document.getElementById("rpgKills");if(kills)kills.textContent=String(state.kills);
   const objective=document.getElementById("rpgObjective");if(objective){
     objective.textContent=api.hasStoryFlag("memoryCoreRestored")?"O Vale lembra: a região oriental floresceu, Lia registra o assentamento e a fauna voltou.":api.hasStoryFlag("eastGateOpen")?"O portão oriental está aberto. Explore a nova margem, encontre Lia e restaure o Núcleo de Memória.":api.hasStoryFlag("lighthouseLit")?"O farol está aceso e a ponte de sinal atravessa a água. Conclua a sequência para abrir a margem oriental.":api.hasStoryFlag("relayPowered")?"O transmissor voltou a funcionar. Corrija a estrutura do farol para revelar a passagem.":api.questProgress()===0?"Encontre Ana. A clareira está viva, mas as gosmas rondam os recursos.":api.questProgress()===1?"Encontre Beto. A bancada transforma madeira e pedra em ferramentas.":"A programação está alterando o Vale: cada etapa concluída modifica uma estrutura real do mapa.";
@@ -433,7 +434,7 @@ function craft(id,kind){
   Object.entries(r.gives).forEach(([item,n])=>api.addItem(item,n));
   state.crafts++;if(!state.craftedRecipes.includes(id))state.craftedRecipes.push(id);
   if(id==="wood_sword"&&!state.worldFlags.includes("woodSwordCrafted")){state.worldFlags.push("woodSwordCrafted");checkSignalQuest()}
-  if(id==="wood_sword")state.equipment.weapon="wood_sword";if(id==="iron_sword")state.equipment.weapon="iron_sword";if(id==="iron_armor")state.equipment.armor="iron_armor";
+  if(id==="wood_sword")state.equipment.weapon="wood_sword";if(id==="copper_sword")state.equipment.weapon="copper_sword";if(id==="iron_sword")state.equipment.weapon="iron_sword";if(id==="iron_armor")state.equipment.armor="iron_armor";
   api.log("Receita fabricada: "+r.name);api.toast("FABRICADO: "+r.name);
   if(id==="potion")award("first_potion");
   if(id==="iron_sword")award("iron_age");
@@ -477,7 +478,7 @@ function renderAchievements(){
 }
 function openAchievements(){renderAchievements();document.getElementById("achievementsModal").classList.remove("hidden")}
 function openCharacter(){
-  document.getElementById("characterText").textContent="Vida: "+state.hp+"/"+state.maxHp+"\nArma: "+(api.inventory.get("iron_sword")>0?"Espada de ferro":api.inventory.get("wood_sword")>0?"Espada de madeira":"Mãos")+"\nCriaturas derrotadas: "+state.kills+"\nObjetos fabricados: "+state.crafts+"\nEquipamento: "+(api.inventory.get("iron_armor")>0?"Armadura de ferro":"Sem armadura");
+  document.getElementById("characterText").textContent="Vida: "+state.hp+"/"+state.maxHp+"\nArma: "+(api.inventory.get("iron_sword")>0?"Espada de ferro":api.inventory.get("copper_sword")>0?"Lâmina de cobre":api.inventory.get("wood_sword")>0?"Espada de madeira":"Mãos")+"\nCriaturas derrotadas: "+state.kills+"\nObjetos fabricados: "+state.crafts+"\nEquipamento: "+(api.inventory.get("iron_armor")>0?"Armadura de ferro":"Sem armadura");
   document.getElementById("characterModal").classList.remove("hidden");
 }
 function serialize(){return JSON.parse(JSON.stringify(state))}
@@ -494,8 +495,8 @@ function load(data){
   state.attackCooldown=0;state.invulnerable=0;state.dodgeCooldown=0;state.dodgeTimer=0;state.attackFlash=0;state.hudTimer=0;
   if(Array.isArray(data.enemies))state.enemies=data.enemies.filter(e=>["slime","wolf"].includes(e.type)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)).map(e=>({...e,spawnX:Number.isFinite(e.spawnX)?e.spawnX:e.x,spawnY:Number.isFinite(e.spawnY)?e.spawnY:e.y,respawnTimer:Math.max(0,Number(e.respawnTimer)||0),combatState:["idle","chase","windup","dash","recover"].includes(e.combatState)?e.combatState:"idle",stateTimer:Math.max(0,Number(e.stateTimer)||0),attackCooldown:Math.max(0,Number(e.attackCooldown)||0),attackDirX:Number.isFinite(e.attackDirX)?e.attackDirX:0,attackDirY:Number.isFinite(e.attackDirY)?e.attackDirY:1,didHit:!!e.didHit}));
   if(Array.isArray(data.wildlife))state.wildlife=data.wildlife.filter(w=>Number.isFinite(w.x)&&Number.isFinite(w.y)).map(w=>({...w}));
-  if(data.equipment&&typeof data.equipment==="object")state.equipment={weapon:["wood_sword","iron_sword"].includes(data.equipment.weapon)?data.equipment.weapon:null,armor:data.equipment.armor==="iron_armor"?"iron_armor":null};
-  if(!state.equipment.weapon)state.equipment.weapon=api.inventory.get("iron_sword")>0?"iron_sword":api.inventory.get("wood_sword")>0?"wood_sword":null;
+  if(data.equipment&&typeof data.equipment==="object")state.equipment={weapon:["wood_sword","copper_sword","iron_sword"].includes(data.equipment.weapon)?data.equipment.weapon:null,armor:data.equipment.armor==="iron_armor"?"iron_armor":null};
+  if(!state.equipment.weapon)state.equipment.weapon=api.inventory.get("iron_sword")>0?"iron_sword":api.inventory.get("copper_sword")>0?"copper_sword":api.inventory.get("wood_sword")>0?"wood_sword":null;
   if(!state.equipment.armor&&api.inventory.get("iron_armor")>0)state.equipment.armor="iron_armor";
   state.unlocked=Array.isArray(data.unlocked)?data.unlocked.filter(id=>modules.some(m=>m.id===id)):["bestiary"];
   if(!state.unlocked.includes("bestiary"))state.unlocked.push("bestiary");
