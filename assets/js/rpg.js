@@ -515,6 +515,8 @@ function load(data){
   state.lastNpcSchedule=-1;
 }
 api.acceptSignalQuest=()=>{if(!state.worldFlags.includes("signalQuestAccepted")){state.worldFlags.push("signalQuestAccepted");api.log("Missão paralela aceita: proteger a clareira.");api.save(true);checkSignalQuest()}};
+api.damagePlayer=damagePlayer;
+api.healPlayer=amount=>{const value=Math.max(0,Math.floor(Number(amount)||0));state.hp=Math.min(state.maxHp,state.hp+value);renderHUD();api.save(true);return state.hp};
 window.RPGWorld={threatsNear(x,y,radius=160){return state.enemies.filter(enemy=>enemy.hp>0&&Math.hypot(enemy.x-x,enemy.y-y)<=radius).map(enemy=>({id:enemy.id,type:enemy.type,x:enemy.x,y:enemy.y,hp:enemy.hp,combatState:enemy.combatState}));}};
 api.registerSystem("rpg", {serialize,load});
 api.registerHook("update",update);
