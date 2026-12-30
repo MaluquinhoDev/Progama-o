@@ -6,17 +6,17 @@ if(!api)return;
 const clues=[
  {id:"water",x:26,y:23,title:"A água depois da comporta",body:"A inscrição foi feita por uma técnica do reservatório:\n\n“Quando a comporta voltou a circular, a água perdeu a coloração escura. O sensor azul confirmou: a água está limpa. O Vigia continuou atacando mesmo assim.”\n\nREGISTRO: aguaContaminada = falso.\n\nNo rodapé, alguém escreveu: ‘O guardião confunde presença com perigo.’"},
  {id:"core",x:37,y:23,title:"O pulso do Núcleo",body:"A pedra conserva um desenho do Núcleo de Memória ligado ao reservatório:\n\n“Quando o sinal verde reaparecer, a estação reconhece os habitantes do Vale. O pulso estável significa autorização ativa.”\n\nREGISTRO: sinalDoNucleo = verdadeiro.\n\nUma seta aponta para o altar."},
- {id:"protocol",x:30,y:28,title:"A regra de contenção",body:"O último registro contém a regra original do Vigia:\n\n“Fechar a comporta somente quando a água estiver contaminada E o sinal autorizado estiver ausente.”\n\nREGRA: aguaContaminada E NAO sinalDoNucleo.\n\nAbaixo, há uma sequência de três símbolos: RAIZ → MARÉ → ECO. O desenho parece indicar a ordem das plataformas ao sul."}
+ {id:"protocol",x:29,y:26,title:"A regra de contenção",body:"O último registro contém a regra original do Vigia:\n\n“Fechar a comporta somente quando a água estiver contaminada E o sinal autorizado estiver ausente.”\n\nREGRA: aguaContaminada E NAO sinalDoNucleo.\n\nAbaixo, há uma sequência de três símbolos: RAIZ → MARÉ → ECO. O desenho parece indicar a ordem das plataformas ao sul."}
 ];
 const pads=[
  {id:"root",x:29,y:28,label:"RAIZ",glyph:"Y",step:1},
  {id:"tide",x:32,y:29,label:"MARÉ",glyph:"≈",step:2},
  {id:"echo",x:35,y:28,label:"ECO",glyph:"◎",step:3},
  {id:"decoy-tide",x:29,y:30,label:"MARÉ",glyph:"≈",step:1},
- {id:"decoy-echo",x:32,y:27,label:"ECO",glyph:"◎",step:2},
+ {id:"decoy-echo",x:32,y:30,label:"ECO",glyph:"◎",step:2},
  {id:"decoy-root",x:35,y:30,label:"RAIZ",glyph:"Y",step:3}
 ];
-const state={version:1,clues:{water:false,core:false,protocol:false},bridgeSolved:false,bridgeStep:0,bridgeInstalled:false,jump:null};
+const state={version:1,clues:{water:false,core:false,protocol:false},bridgeSolved:false,bridgeStep:0,bridgeInstalled:false,archiveRead:false,jump:null};
 const center=(p)=>({x:(p.x+.5)*api.T,y:(p.y+.5)*api.T});
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const allClues=()=>Object.values(state.clues).every(Boolean);
@@ -31,7 +31,18 @@ function applyBridge(){
  pads.forEach(p=>api.world[p.y][p.x]="path");
  api.world[29][36]="path";
  if(state.bridgeSolved)for(let x=27;x<=35;x++)api.world[29][x]="path";
+ for(let y=26;y<=30;y++)for(let x=38;x<=45;x++)api.world[y][x]=(y===26||y===30||x===38||x===45)?"wall":"path";
+ api.world[29][37]="path";api.world[29][38]=state.bridgeSolved?"path":"wall";
  state.bridgeInstalled=true;
+ ensureArchive();
+}
+function ensureArchive(){if(state.bridgeSolved&&!api.props.some(p=>p.id==="echo-archive"))api.props.push({id:"echo-archive",x:42,y:28,k:"echo_archive"})}
+function readArchive(){
+ const first=!state.archiveRead;state.archiveRead=true;
+ api.showDialog("CÂMARA DO ECO // REGISTRO FINAL","A falha não estava na máquina, mas na regra","O registro final descreve a última noite da estação:\n\n“Os técnicos perceberam que o Vigia obedecia exatamente ao programa instalado. O erro era humano: a condição de segurança foi escrita sem considerar que o sinal do Núcleo também identificava os moradores. A máquina não enlouqueceu. Ela executou a regra errada sem questionar.”\n\nNa parede há um algoritmo reconstruído:\n\nSE aguaContaminada E NAO sinalDoNucleo\n    escreva(\"COMPORTA FECHADA\")\nSENAO\n    escreva(\"COMPORTA ABERTA\")\n\nA Câmara guarda a primeira tentativa de corrigir o protocolo e uma anotação: “Um algoritmo só é tão confiável quanto as condições que alguém escolheu.”",[
+  {label:first?"Guardar o registro no arquivo":"Fechar o registro",run:()=>{if(first)api.addItem("paper",1);api.log("Arquivo do Eco consultado: a falha do Vigia foi registrada como erro de condição lógica.");api.save(true)}}
+ ]);
+ if(first)api.save(true);return true;
 }
 function readClue(target){
  const clue=clues.find(c=>c.id===target.prop.clue);
@@ -99,7 +110,7 @@ function jumpTo(id){
  api.log("Travessia lógica: "+chosen.label+" · etapa "+state.bridgeStep+"/3.");
  if(state.bridgeStep>=3){
   const exit=center({x:36,y:29});api.player.x=exit.x;api.player.y=exit.y;
-  state.bridgeSolved=true;state.jump={from:to,to:exit,time:.4,duration:.4};applyBridge();
+  state.bridgeSolved=true;state.jump={from:to,to:exit,time:.4,duration:.4};applyBridge();ensureArchive();
   api.log("Câmara do Eco acessível: a sequência RAIZ → MARÉ → ECO estabilizou a ponte.");
   api.toast("PONTE DE RESSONÂNCIA ATIVADA");
   api.showDialog("CÂMARA DO ECO","A água aprendeu o caminho","As plataformas se alinham. Não era uma ponte quebrada: era um mecanismo que exigia a sequência registrada nas inscrições. Do outro lado, as raízes formam um corredor até uma sala subterrânea. O fragmento do Vigia começa a pulsar no mesmo ritmo das paredes.",[
@@ -126,8 +137,10 @@ function interactBridge(){
  return true;
 }
 function takeTablet(target){
- if(target?.type!=="prop"||target.prop?.k!=="echo_tablet")return false;
- return readClue(target);
+ if(target?.type!=="prop")return false;
+ if(target.prop?.k==="echo_tablet")return readClue(target);
+ if(target.prop?.k==="echo_archive"&&state.bridgeSolved)return readArchive();
+ return false;
 }
 function update(dt){
  if(api.hasStoryFlag("rootWardenDefeated")&&!state.bridgeInstalled){applyBridge();api.log("A comporta abriu: a travessia de plataformas surgiu ao sul.");api.save(true)}
@@ -167,11 +180,11 @@ function serialize(){return JSON.parse(JSON.stringify(state))}
 function load(data){
  if(data&&data.version===1){
   state.clues={water:!!data.clues?.water,core:!!data.clues?.core,protocol:!!data.clues?.protocol};
-  state.bridgeSolved=!!data.bridgeSolved;state.bridgeStep=Math.max(0,Math.min(2,Number(data.bridgeStep)||0));state.bridgeInstalled=!!data.bridgeInstalled;
+  state.bridgeSolved=!!data.bridgeSolved;state.bridgeStep=Math.max(0,Math.min(2,Number(data.bridgeStep)||0));state.bridgeInstalled=!!data.bridgeInstalled;state.archiveRead=!!data.archiveRead;
  }
  applyBridge();
 }
-function report(){return {cluesFound:Object.values(state.clues).filter(Boolean).length,cluesTotal:3,knowledgeShutdownUnlocked:canShutdown(),bridgeSolved:state.bridgeSolved,bridgeStep:state.bridgeStep,platformSequence:["RAIZ","MARÉ","ECO"]}}
+function report(){return {cluesFound:Object.values(state.clues).filter(Boolean).length,cluesTotal:3,knowledgeShutdownUnlocked:canShutdown(),bridgeSolved:state.bridgeSolved,bridgeStep:state.bridgeStep,archiveRead:state.archiveRead,platformSequence:["RAIZ","MARÉ","ECO"]}}
 api.registerSystem("echo-mystery",{serialize,load});
 ensureClues();
 api.registerHook("resource",takeTablet);
