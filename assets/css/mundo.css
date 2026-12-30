@@ -157,3 +157,9 @@ body{min-height:100vh;min-height:100dvh}
 .engineering-remove{min-height:32px;padding:5px 8px;border:1px solid #87584e;border-radius:5px;background:#382620;color:#ffd0c5;font:700 9px ui-monospace,monospace}
 .engineering-empty{margin:0;color:#8da092;font:10px ui-monospace,monospace}
 @media(max-width:560px){.engineering-mode{flex:1 1 30%;min-height:42px;font-size:9px}.engineering-connection{font-size:9px}}
+
+/* Depurador sequencial do motor de sinais. */
+.engineering-cell.debug-visited{border-color:#79a8a0;background:#23433c;color:#e3fff5}
+.engineering-cell.debug-current{outline:3px solid #f2d36d;outline-offset:2px;background:#62552d;color:#fff8d8}
+.engineering-debug{padding:9px 11px;margin:8px 0;border:1px solid #607d66;border-radius:6px;background:#182b23;color:#d8edc5;font:10px/1.5 ui-monospace,monospace;min-height:38px}
+@media(max-width:560px){.engineering-debug{font-size:9px}}
