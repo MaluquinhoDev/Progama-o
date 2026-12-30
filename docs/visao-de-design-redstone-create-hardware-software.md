@@ -447,3 +447,21 @@ A ordem recomendada é: issues 2 e 3 em conjunto; issue 4 para amarrar a entrega
 **Validação automatizada:** workflow [52685841600](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52685841600) — build e deploy concluídos; 25 testes aprovados, zero falhas.
 
 **Limites restantes:** o fluxo da água é uma consequência visual, não uma simulação hidráulica nem uma mudança de colisão/passagem no mapa. O alarme ainda não está ligado a eventos reais de emergência/invasão. O laboratório ainda é aberto pela conversa com Beto, não por um terminal físico interativo no local. As conexões agora aparecem como fios/setas na própria grade e também na lista textual. Testes de toque e inspeção visual em dispositivos reais continuam pendentes.
+
+
+### 10.9 Terceira entrega — transferência de lógica para Portugol
+
+A conclusão dos quatro circuitos agora abre uma oficina separada de tradução. O módulo `assets/js/logic-transfer.js` contém um avaliador didático próprio e não altera o interpretador geral existente.
+
+- O jogador registra uma previsão para um caso concreto antes de testar o código.
+- Quatro desafios traduzem FIO, AND, NOT e OR para condições com `se/senao`.
+- Um quinto desafio combina duas regras: `(transmissorLigado e reservatorioCheio) ou emergencia`.
+- O avaliador verifica todas as combinações de entrada, compara a saída de cada ramo e aponta a primeira divergência.
+- O progresso é salvo na extensão `logic-transfer`, separadamente do editor de circuitos.
+- A conclusão recebe a flag `logicTransferComplete` e aparece no Estado do Vale e no F3.
+
+**Subconjunto deliberadamente limitado:** declaração `logico`, operadores `e`, `ou`, `nao`, parênteses, um bloco `se/senao` e uma instrução `escreva("texto")` por ramo. Não há atribuição, entrada de dados ou suporte a toda a linguagem. O módulo é um avaliador de transferência, não uma implementação completa de Portugol.
+
+**Validação automatizada:** workflow [52686935551](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52686935551) — build e deploy concluídos; 35 testes aprovados, zero falhas.
+
+**Limites restantes:** teste manual em navegador/Android, avaliação com jogadores e pesquisa de compreensão/transferência continuam pendentes. O avaliador ainda não está integrado ao interpretador geral; a separação é intencional para não fingir suporte a construções que ele não implementa.
