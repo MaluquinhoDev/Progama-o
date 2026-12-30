@@ -187,3 +187,17 @@ body{min-height:100vh;min-height:100dvh}
 .mechanical-inventory{margin:8px 0;color:#c9d2c0;font:10px ui-monospace,monospace}
 .mechanical-open:disabled{opacity:.45;filter:grayscale(1)}
 @media(max-width:560px){.mechanical-board{grid-template-rows:repeat(3,minmax(52px,1fr));gap:4px;padding:7px;min-height:180px}.mechanical-cell{font-size:8px}.mechanical-connection,.mechanical-machine{font-size:8px}}
+
+/* Computador Antigo: módulos de arquitetura e ciclo de instrução. */
+.computer-card{max-width:850px;max-height:94vh;overflow:auto}
+.computer-brief{padding:10px 12px;background:#1e2a2a;border-left:3px solid #79b6a7;color:#d1e4dc;font-size:12px;line-height:1.55}
+.computer-cycle{padding:10px;border:1px solid #4d6862;border-radius:8px;background:#101a1a;margin:12px 0}
+.computer-cycle>div:first-child{display:flex;flex-direction:column;gap:4px;color:#d6eee3;font:700 11px ui-monospace,monospace}
+.computer-cycle small{color:#9fbdb0;font-weight:400}
+.computer-modules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.computer-module{min-width:0;min-height:100px;padding:8px;border:1px solid #425751;border-radius:6px;background:#192421;color:#c9ded3}
+.computer-module b{display:block;color:#9ec9b7;font:700 9px ui-monospace,monospace;margin-bottom:6px}
+.computer-module pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:120px;overflow:auto;margin:0;color:#e5eee8;font:9px/1.4 ui-monospace,monospace}
+.computer-module.active{border-color:#e6c276;background:#3a3526;box-shadow:0 0 0 1px #e6c27655}
+.computer-open:disabled{opacity:.45;filter:grayscale(1)}
+@media(max-width:560px){.computer-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.computer-module{min-height:88px}.computer-module pre{font-size:8px}}
