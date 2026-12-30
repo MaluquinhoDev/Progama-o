@@ -375,7 +375,7 @@ function interact(){
   return;
  }
  if(e.id==="lia"){
-  if(storyFlags.has("memoryCoreRestored"))openDialog("LIA // CARTÓGRAFA","O Vale voltou a lembrar","Eu registrei o nome deste lugar: Farol. A irrigação funciona, o portão permanece aberto e os moradores já conseguem guardar informações diferentes. Agora falta tornar essas informações visíveis para quem vive aqui.",[{label:"Aprender a mostrar informações",run:()=>window.OutputWorkshop&&window.OutputWorkshop.open()},{label:"Conversar sobre o novo assentamento",run:()=>{if(!interacted.has("lia")){interacted.add("lia");addItem("paper")}toast("Lia começou o mapa permanente do Vale.")}}]);
+  if(storyFlags.has("memoryCoreRestored"))openDialog("LIA // CARTÓGRAFA","O Vale voltou a lembrar","Eu registrei o nome deste lugar: Farol. A irrigação funciona, o portão permanece aberto e os moradores já conseguem guardar informações diferentes. O arquivo também precisa ser cuidado: lembrar, testar e revisar impede que o conhecimento se perca.",[{label:"Aprender a mostrar informações",run:()=>window.OutputWorkshop&&window.OutputWorkshop.open()},{label:"Revisar o que aprendi",run:()=>window.LearningNotebook&&window.LearningNotebook.open()},{label:"Conversar sobre o novo assentamento",run:()=>{if(!interacted.has("lia")){interacted.add("lia");addItem("paper")}toast("Lia começou o mapa permanente do Vale.")}}]);
   else openDialog("LIA // CARTÓGRAFA","Uma margem que voltou a existir","Eu mapeava esta região antes da água subir. O farol abriu o caminho, mas ainda falta ensinar o núcleo a guardar os dados do lugar. Sem memória, ninguém consegue manter a irrigação funcionando.",[{label:"Vou restaurar o núcleo.",run:openVariableWorkshop}]);
   return;
  }
