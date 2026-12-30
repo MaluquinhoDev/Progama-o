@@ -405,3 +405,23 @@ A ordem recomendada é: issues 2 e 3 em conjunto; issue 4 para amarrar a entrega
 **Limite honesto desta versão:** a grade é um protótipo guiado por encaixes predefinidos por desafio. Ainda não há posicionamento livre de componentes, roteamento arbitrário, grafo de conexões geral, repetidores, ciclos, atraso de sinal ou depuração temporal passo a passo. Portanto, esta entrega cumpre a primeira camada de montagem e validação das issues #2 e #3, mas não encerra essas issues.
 
 **Verificação automatizada:** node --check valida a sintaxe do módulo e node --test tests/engineering-network.test.js cobre fio ausente, porta incompatível, conclusão dos quatro circuitos, flags do mundo, entrega do manual e migração do save. A execução do workflow de publicação continua sendo a confirmação final da publicação no Pages.
+
+
+### 10.7 Segunda entrega — editor de circuitos com topologia editável
+
+**Entrega técnica:** editor de grade 5×3 com nove posições internas para componentes, entradas fixas e saída fixa. Diferente do protótipo anterior, a solução não depende de encaixes de fio predeterminados nem de uma porta selecionada globalmente.
+
+- O jogador escolhe FIO, NOT, AND ou OR e posiciona cada componente em uma célula livre.
+- O modo CONECTAR cria arestas direcionadas: primeiro seleciona a origem, depois o destino. Para portas com mais de uma entrada, o sistema ocupa automaticamente o próximo pino livre.
+- O painel de conexões mostra origem, destino e pino usado; cada conexão pode ser removida.
+- O modo APAGAR PEÇA remove o componente e suas conexões.
+- A simulação e a tabela-verdade usam os nós e as arestas efetivamente montados.
+- A validação percorre todas as combinações de entrada e aceita qualquer topologia conectada que produza a tabela exigida, em vez de exigir uma única porta escolhida.
+- Componentes isolados, pinos preenchidos, ciclos, rede sem sinal e saída desconectada não são aceitos.
+- O limite é de nove componentes por circuito, respeitando a área interna da grade; o motor mantém avaliação sob demanda.
+- O save foi elevado para schema 3. Saves schema 1/2 são migrados: componentes e conexões legadas são reconstruídos quando existem dados anteriores; circuitos novos começam vazios.
+- O F3 agora expõe componentes colocados, conexões e métricas da última avaliação.
+
+**Validação automatizada:** workflow de 30/12/2026 executou 24 testes, com 24 aprovados e zero falhas. Build concluído; o deploy estava em fila no instante da auditoria. A validação é automatizada em ambiente Node com DOM simulado; não substitui inspeção visual e teste manual em Android/desktop.
+
+**Limite restante:** a grade é editável dentro de uma área pequena e guiada, não um editor de desenho de fios com roteamento visual por célula. Ainda faltam depuração passo a passo, destaque gráfico do caminho do sinal e teste manual de usabilidade por toque.
