@@ -299,7 +299,7 @@ api.registerHook("interact",onInteract);
 api.registerHook("action",onAction);
 api.registerHook("resource",target=>{if(target.type==="flower"){addLoot("herb",1)}else if(target.type==="prop"&&target.prop&&target.prop.k==="rock"&&(api.inventory.get("wood_pickaxe")||0)>0){state.rocksMined++;addLoot("iron_ore",2);api.log("Picareta extraiu minério de ferro.");}return false;});
 api.registerHook("solid",(tx,ty)=>stations.some(s=>s.x===tx&&s.y===ty));
-api.registerHook("report",()=>({health:state.hp,maxHealth:state.maxHp,kills:state.kills,crafts:state.crafts,enemies:state.enemies.length,unlockedModules:state.unlocked,activeModules:state.active,achievements:state.achievements}));
+api.registerHook("report",()=>({health:state.hp,maxHealth:state.maxHp,kills:state.kills,crafts:state.crafts,uniqueRecipes:state.craftedRecipes,enemies:state.enemies.length,respawningEnemies:state.enemies.filter(e=>e.hp<=0).length,unlockedModules:state.unlocked,activeModules:state.active,achievements:state.achievements,worldFlags:state.worldFlags,equipment:state.equipment,food:api.inventory.get("food")||0,paused:api.isPaused()}));
 document.getElementById("craftClose").onclick=()=>document.getElementById("craftModal").classList.add("hidden");
 document.getElementById("modsClose").onclick=()=>document.getElementById("modsModal").classList.add("hidden");
 document.getElementById("achievementsClose").onclick=()=>document.getElementById("achievementsModal").classList.add("hidden");
