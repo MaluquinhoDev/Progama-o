@@ -143,3 +143,17 @@ body{min-height:100vh;min-height:100dvh}
  .touch-dodge{position:absolute;right:0;top:-52px;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;border-color:#e7c36d;background:linear-gradient(145deg,#65502bed,#292218ed);font-size:17px}
  .touch-dodge small{color:#ffe2a1}
 }
+
+/* Editor de circuitos: colocação, conexão dirigida e remoção em grade responsiva. */
+.engineering-cell.empty-cell{border-style:dashed;border-color:#4c6658;color:#8fa995;cursor:pointer;background:#14211c;font-size:16px}
+.engineering-cell.empty-cell:hover{border-color:#c8e879;background:#263d30}
+.engineering-cell.selected-source{outline:3px solid #f2d36d;outline-offset:2px;background:#4b4930}
+.engineering-cell.erase-target{border-color:#d77c69}
+.engineering-modebar{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}
+.engineering-mode{min-height:40px;padding:8px 11px;border:1px solid #526b5b;border-radius:6px;background:#1b2c24;color:#cbd9c8;font:700 10px ui-monospace,monospace;touch-action:manipulation}
+.engineering-mode.selected{border-color:#c8e879;background:#344b32;color:#f1ffd9}
+.engineering-connections{display:grid;gap:5px;margin:8px 0 12px}
+.engineering-connection{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:5px;background:#17251f;color:#c7d6c7;font:10px ui-monospace,monospace}
+.engineering-remove{min-height:32px;padding:5px 8px;border:1px solid #87584e;border-radius:5px;background:#382620;color:#ffd0c5;font:700 9px ui-monospace,monospace}
+.engineering-empty{margin:0;color:#8da092;font:10px ui-monospace,monospace}
+@media(max-width:560px){.engineering-mode{flex:1 1 30%;min-height:42px;font-size:9px}.engineering-connection{font-size:9px}}
