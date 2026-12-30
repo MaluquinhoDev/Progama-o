@@ -17,7 +17,7 @@ function loadProgram(){
  program=result;state.source=$("cwCode").value;machine=engine.reset(program);state.machineState=serializeMachine();$("cwFeedback").textContent="Programa carregado · "+program.instructions.length+" instrução(ões) convertidas em operações de máquina.";render();save();return true;
 }
 function complete(){
- if(!machine?.done||state.completed||machine.output.length!==1||machine.output[0]!=="7"||machine.registers.resultado!==7)return;
+ if(!machine?.done||state.completed||machine.output.length!==1||machine.output[0]!=="7"||machine.registers.a!==5||machine.registers.b!==2||machine.registers.resultado!==7||!program.instructions.some(i=>i.op==="ADD"&&i.dest==="resultado"))return;
  state.completed=true;state.lastOutput=machine.output.slice();
  const plates=game.inventory.get("iron_plate")||0;if(plates>1)game.inventory.set("iron_plate",plates-1);else game.inventory.delete("iron_plate");
  game.addStoryFlag("oldComputerRestored");game.log("Computador Antigo restaurado · o ciclo executou 5 + 2 e recuperou o registro 7.");game.toast("COMPUTADOR ANTIGO RESTAURADO");$("cwFeedback").textContent="REGISTRO RECUPERADO · a ULA calculou 7, os registradores guardaram o valor e a saída apresentou o resultado.";game.updateHUD();save();
@@ -54,6 +54,7 @@ function open(){
  if(program.ok&&state.machineState&&state.source===$("cwCode").value)machine=state.machineState;
  render();modal.classList.remove("hidden");game.log("Computador Antigo aberto · estação de ciclo de instrução.");
 }
+$("cwCode").addEventListener("input",()=>{program=null;machine=null;state.machineState=null;render();$("cwFeedback").textContent="Código alterado · carregue novamente para atualizar a memória do computador.";});
 $("cwClose").addEventListener("click",()=>modal.classList.add("hidden"));
 $("cwLoad").addEventListener("click",loadProgram);
 $("cwStep").addEventListener("click",step);
