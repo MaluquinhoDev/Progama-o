@@ -107,6 +107,15 @@ function takeNode(target){
  api.save(true);
  return true;
 }
+function awakenBoss(){
+ if(state.boss.defeated){api.toast("O Vigia já foi desativado.");return false}
+ if(state.boss.active){api.toast("O Vigia Afogado já está desperto.");return true}
+ const armed=api.inventory.get("wood_sword")>0||api.inventory.get("copper_sword")>0||api.inventory.get("iron_sword")>0;
+ const missing=[];if(!state.camp)missing.push("monte um acampamento");if(!armed)missing.push("fabrique uma espada");if(state.hunger<25)missing.push("alimente-se antes de lutar");
+ if(missing.length){api.toast("Antes do combate: "+missing.join("; "));return false}
+ state.boss.active=true;state.boss.hp=state.boss.maxHp;state.boss.phase=1;state.boss.state="idle";state.boss.cooldown=1;
+ api.log("CHEFE DESPERTADO: Vigia Afogado · Guardião das Comportas.");api.toast("O VIGIA AFOGADO DESPERTOU");api.save(true);return true;
+}
 function buildCamp(){
  if(state.camp){api.toast("O acampamento já foi montado.");return}
  const costs={wood:5,stone:3,fiber:2};
@@ -296,5 +305,5 @@ document.getElementById("survivalEatBtn")?.addEventListener("click",eat);
 document.getElementById("survivalCookBtn")?.addEventListener("click",cookStew);
 renderHUD();
 api.log("Sobrevivência narrativa carregada · fome, coleta regional, acampamento e Vigia Afogado.");
-window.SurvivalWorld={state,buildCamp,eat,cookStew,restAtCamp,resolveBossByKnowledge(){if(state.boss.defeated)return false;state.boss.active=false;state.boss.hp=0;defeatBoss("logic");return true}};
+window.SurvivalWorld={state,buildCamp,eat,cookStew,restAtCamp,awakenBoss,resolveBossByKnowledge(){if(state.boss.defeated)return false;state.boss.active=false;state.boss.hp=0;defeatBoss("logic");return true}};
 })();
