@@ -17,7 +17,7 @@ class ElementMock {
   addEventListener() {}
 }
 
-function createGame() {
+function createGame(blockedAtPosition = () => false) {
   const elements = new Map();
   const getElementById = id => {
     if (!elements.has(id)) elements.set(id, new ElementMock());
@@ -44,7 +44,7 @@ function createGame() {
     addItem(id, amount = 1) { inventory.set(id, (inventory.get(id) || 0) + amount); },
     save() {}, updateHUD() {}, log() {},
     toast(message) { toasts.push(message); },
-    blockedAtPosition() { return false; },
+    blockedAtPosition(x, y) { return blockedAtPosition(x, y); },
     lineOfSight() { return true; },
     isPaused() { return false; },
     getDay() { return minute; },
@@ -159,4 +159,28 @@ test("ciclo diário permite nova conversa no mesmo período no dia seguinte", ()
   game.hooks.npcTalk("ana");
   game.dialog.choices[0].run();
   assert.equal(game.api.system.serialize().npcRelationships.ana.trust, 2);
+});
+
+
+test("rotina encontra caminho alternativo quando um tile está bloqueado", () => {
+  const game = createGame((x, y) => Math.floor(x / 32) === 13 && Math.floor(y / 32) === 8);
+  const ana = game.api.npc.find(person => person.id === "ana");
+  const startY = ana.y;
+  game.hooks.update(0.25);
+  assert.equal(ana.x, 12 * 32 + 16, "Ana não atravessa o tile bloqueado à direita");
+  assert.ok(ana.y > startY, "Ana contorna o obstáculo por baixo");
+});
+
+test("Ana e Beto produzem uma cena contextual sem interromper o controle", () => {
+  const game = createGame();
+  game.flags.add("relayPowered");
+  const ana = game.api.npc.find(person => person.id === "ana");
+  const beto = game.api.npc.find(person => person.id === "beto");
+  ana.x = 400; ana.y = 300;
+  beto.x = 460; beto.y = 320;
+  game.api.player.x = 400; game.api.player.y = 300;
+  game.hooks.update(0.016);
+  const saved = game.api.system.serialize();
+  assert.ok(saved.npcScenes.includes("relay"));
+  assert.ok(game.toasts.some(message => message.includes("ANA E BETO")));
 });
