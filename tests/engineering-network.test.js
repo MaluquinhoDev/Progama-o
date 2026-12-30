@@ -34,7 +34,8 @@ function createGame(memoryRestored = true) {
   const elements = Object.fromEntries(ids.map(id => [id, new ElementMock(id)]));
   const document = {
     getElementById(id) { return elements[id] ||= new ElementMock(id); },
-    createElement() { return new ElementMock(); }
+    createElement() { return new ElementMock(); },
+    createElementNS() { return new ElementMock(); }
   };
   const flags = new Set(), inventory = new Map(), toasts = [];
   const api = {
@@ -121,4 +122,10 @@ test("depurador percorre nós da rede e informa estado de cada etapa",()=>{
  game.elements.engineeringStep.click();assert.match(game.elements.engineeringDebug.textContent,/NOT/);
  game.elements.engineeringStep.click();assert.match(game.elements.engineeringDebug.textContent,/SAÍDA/);
  game.elements.engineeringStep.click();assert.match(game.elements.engineeringDebug.textContent,/Fim da trilha/);
+});
+
+test("desenha conexões direcionadas na própria grade",()=>{
+ const game=createGame();game.window.EngineeringWorkshop.open();buildCircuit(game,"AND",2);
+ const layer=game.elements.engineeringBoard.children.find(node=>node.className==="engineering-wires");
+ assert.ok(layer,"camada SVG de conexões presente");assert.equal(layer.children.length,4,"defs mais três conexões");
 });
