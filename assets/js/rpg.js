@@ -3,11 +3,12 @@
 const api=window.GameAPI;
 if(!api){console.error("GameAPI não foi inicializada");return}
 const state={
-  version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,crafts:0,craftedRecipes:[],kills:0,rocksMined:0,hudTimer:0,
+  version:1,hp:30,maxHp:30,attackCooldown:0,invulnerable:0,dodgeCooldown:0,dodgeTimer:0,attackFlash:0,crafts:0,craftedRecipes:[],kills:0,rocksMined:0,hudTimer:0,
+  npcMet:[],npcRelationships:{ana:{trust:0,talks:0,lastSlot:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,rewarded:false}},
   enemies:[
-    {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,spawnX:18*api.T+16,spawnY:9*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:0},
-    {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,spawnX:21*api.T+16,spawnY:13*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:1},
-    {id:"wolf-01",type:"wolf",x:39*api.T+16,y:22*api.T+16,spawnX:39*api.T+16,spawnY:22*api.T+16,hp:34,maxHp:34,damage:6,speed:48,attack:0,wander:0,phase:2}
+    {id:"slime-01",type:"slime",x:18*api.T+16,y:9*api.T+16,spawnX:18*api.T+16,spawnY:9*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:0,combatState:"idle",stateTimer:0,attackCooldown:0,attackDirX:0,attackDirY:1,didHit:false},
+    {id:"slime-02",type:"slime",x:21*api.T+16,y:13*api.T+16,spawnX:21*api.T+16,spawnY:13*api.T+16,hp:18,maxHp:18,damage:3,speed:30,attack:0,wander:0,phase:1,combatState:"idle",stateTimer:0,attackCooldown:0,attackDirX:0,attackDirY:1,didHit:false},
+    {id:"wolf-01",type:"wolf",x:39*api.T+16,y:22*api.T+16,spawnX:39*api.T+16,spawnY:22*api.T+16,hp:34,maxHp:34,damage:6,speed:48,attack:0,wander:0,phase:2,combatState:"idle",stateTimer:0,attackCooldown:0,attackDirX:0,attackDirY:1,didHit:false}
   ],
   wildlife:[
     {id:"rabbit-01",x:25*api.T+16,y:7*api.T+16,phase:0},
@@ -62,15 +63,134 @@ function nearestEnemy(range){return state.enemies.filter(e=>e.hp>0&&distance(e,a
 function enemyInFront(range){const v={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[api.player.dir]||[0,1];return state.enemies.filter(e=>e.hp>0&&distance(e,api.player)<=range).map(e=>{const dx=e.x-api.player.x,dy=e.y-api.player.y,d=Math.max(1,Math.hypot(dx,dy));return {e,d,dot:(dx*v[0]+dy*v[1])/d}}).filter(x=>x.dot>=.25&&api.lineOfSight(api.player.x,api.player.y,x.e.x,x.e.y)).sort((a,b)=>a.d-b.d)[0]?.e}
 function attack(){
   if(state.attackCooldown>0)return;
-  state.attackCooldown=.42;
+  state.attackCooldown=.42;state.attackFlash=.16;
   const target=enemyInFront(58);
   if(!target){api.toast("Vire-se para a criatura e aproxime-se sem obstáculos.");return}
   const weapon=state.equipment.weapon;
   const damage=weapon==="iron_sword"?16:weapon==="wood_sword"?10:4;
-  target.hp=Math.max(0,target.hp-damage);
-  target.flash=.12;
-  api.log("Ataque: "+target.type+" recebeu "+damage+" de dano ("+target.hp+"/"+target.maxHp+").");
+  target.hp=Math.max(0,target.hp-damage);target.flash=.2;
+  api.log("Golpe confirmado: "+target.type+" recebeu "+damage+" de dano ("+target.hp+"/"+target.maxHp+").");
+  api.toast("ACERTOU · -"+damage+" VIDA");
   if(target.hp<=0)defeat(target);
+}
+function dodge(){
+  if(state.dodgeCooldown>0){api.toast("ESQUIVA EM RECARGA");return}
+  const dir={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[api.player.dir]||[0,1];
+  const distance=46,dx=dir[0]*distance,dy=dir[1]*distance;
+  let moved=false;
+  if(!api.blockedAtPosition(api.player.x+dx,api.player.y)){api.player.x+=dx;moved=true}
+  if(!api.blockedAtPosition(api.player.x,api.player.y+dy)){api.player.y+=dy;moved=true}
+  if(!moved){api.toast("SEM ESPAÇO PARA ESQUIVAR");return}
+  state.dodgeCooldown=1.15;state.dodgeTimer=.18;state.invulnerable=Math.max(state.invulnerable,.38);
+  api.log("Esquiva executada · janela defensiva de 0,38 s.");
+  api.toast("ESQUIVA");
+  api.save(true);
+}
+function moveEnemy(e,dx,dy){
+  const nx=e.x+dx,ny=e.y+dy;let moved=false;
+  if(!api.blockedAtPosition(nx,e.y)){e.x=nx;moved=true}
+  if(!api.blockedAtPosition(e.x,ny)){e.y=ny;moved=true}
+  return moved;
+}
+function updateEnemy(e,dt){
+  if(e.hp<=0){
+    e.respawnTimer=Math.max(0,(e.respawnTimer||0)-dt);
+    if(e.respawnTimer===0){e.hp=e.maxHp;e.x=e.spawnX??e.x;e.y=e.spawnY??e.y;e.attack=0;e.flash=0;e.combatState="idle";e.stateTimer=0;e.attackCooldown=0;api.log("Uma criatura retornou à região onde vivia: "+e.type)}
+    return;
+  }
+  e.flash=Math.max(0,(e.flash||0)-dt);
+  e.attackCooldown=Math.max(0,(e.attackCooldown||0)-dt);
+  const d=distance(e,api.player),range=e.type==="slime"?138:198;
+  const visible=d<range&&api.lineOfSight(e.x,e.y,api.player.x,api.player.y);
+  if(!visible){
+    e.combatState="idle";e.stateTimer=0;e.didHit=false;e.wander=(e.wander||0)-dt;
+    if(e.wander<=0){e.wander=1.3+((state.kills+e.phase)%2);e.dir=e.dir===undefined?1:-e.dir}
+    const moved=moveEnemy(e,(e.dir||1)*e.speed*.18*dt,0);
+    if(!moved)e.dir=-(e.dir||1);
+    return;
+  }
+  const slime=e.type==="slime",preferred=slime?48:70;
+  if(!e.combatState)e.combatState="idle";
+  if(e.combatState==="idle"||e.combatState==="chase"){
+    if(d>preferred){
+      e.combatState="chase";
+      const dx=(api.player.x-e.x)/Math.max(1,d),dy=(api.player.y-e.y)/Math.max(1,d);
+      moveEnemy(e,dx*e.speed*dt,dy*e.speed*dt);
+    }else if(e.attackCooldown<=0){
+      e.combatState="windup";e.stateTimer=slime?.62:.82;e.didHit=false;
+      e.attackDirX=(api.player.x-e.x)/Math.max(1,d);e.attackDirY=(api.player.y-e.y)/Math.max(1,d);
+    }
+  }else if(e.combatState==="windup"){
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0){e.combatState="dash";e.stateTimer=slime?.22:.3}
+  }else if(e.combatState==="dash"){
+    const speed=slime?142:188;
+    moveEnemy(e,e.attackDirX*speed*dt,e.attackDirY*speed*dt);
+    if(!e.didHit&&distance(e,api.player)<=27&&api.lineOfSight(e.x,e.y,api.player.x,api.player.y)){
+      e.didHit=true;damagePlayer(e.damage);
+    }
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0){e.combatState="recover";e.stateTimer=slime?.72:1.05;e.attackCooldown=slime?1.05:1.35}
+  }else if(e.combatState==="recover"){
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0)e.combatState="chase";
+  }
+}
+function npcSlot(){
+  const hour=Math.floor(api.getDay()/60);
+  return hour<6||hour>=20?0:hour<12?1:hour<18?2:3;
+}
+function updateNPCs(dt){
+  const slot=npcSlot();
+  const schedules={
+    ana:[{x:12,y:8},{x:13,y:10},{x:15,y:17},{x:13,y:10}],
+    beto:[{x:29,y:15},{x:19,y:8},{x:30,y:14},{x:30,y:14}],
+    lia:[{x:45,y:12},{x:44,y:11},{x:45,y:13},{x:44,y:12}]
+  };
+  if(slot!==state.lastNpcSchedule){
+    state.lastNpcSchedule=slot;
+    Object.entries(schedules).forEach(([id,points])=>{
+      const person=api.npc.find(n=>n.id===id);
+      if(person&& (id!=="lia"||api.hasStoryFlag("eastGateOpen"))){
+        const p=points[slot];person.targetX=p.x*api.T+16;person.targetY=p.y*api.T+16;
+      }
+    });
+  }
+  Object.keys(schedules).forEach(id=>{
+    const person=api.npc.find(n=>n.id===id);
+    if(!person||!Number.isFinite(person.targetX)||!Number.isFinite(person.targetY))return;
+    if(distance(person,api.player)<30)return;
+    let dx=person.targetX-person.x,dy=person.targetY-person.y;
+    if(Math.hypot(dx,dy)<2){person.x=person.targetX;person.y=person.targetY;return}
+    const step=34*dt,moveX=Math.sign(dx)*Math.min(Math.abs(dx),step);
+    if(!api.blockedAtPosition(person.x+moveX,person.y)){person.x+=moveX;dx=person.targetX-person.x}
+    const moveY=Math.sign(dy)*Math.min(Math.abs(dy),Math.max(0,step-Math.abs(moveX)));
+    if(!api.blockedAtPosition(person.x,person.y+moveY))person.y+=moveY;
+    if(Math.hypot(person.targetX-person.x,person.targetY-person.y)<2){person.x=person.targetX;person.y=person.targetY}
+  });
+}
+function talkToNpc(id){
+  const rel=state.npcRelationships[id];
+  if(!rel||!state.npcMet.includes(id))return false;
+  if(id==="ana"&&!api.hasStoryFlag("anaGreeting"))return false;
+  if(id==="beto"&&!api.hasStoryFlag("betoAnalogy"))return false;
+  if(id==="lia"&&!api.hasStoryFlag("eastGateOpen"))return false;
+  const names={ana:"ANA // VIAJANTE",beto:"BETO // CONSTRUTOR",lia:"LIA // CARTÓGRAFA"};
+  const context=id==="ana"?(api.hasStoryFlag("memoryCoreRestored")?"O núcleo voltou a guardar informações. Agora a conversa também pode continuar depois que uma tarefa termina.":api.hasStoryFlag("relayPowered")?"Ouvi o transmissor novamente. O Vale está começando a responder.":"A clareira está mais segura; ainda observo as trilhas e quem passa por aqui."):id==="beto"?(api.hasStoryFlag("signalLabComplete")?"Os circuitos voltaram a funcionar. Cada sinal tem uma função, assim como cada instrução do programa.":api.hasStoryFlag("lighthouseLit")?"O farol aceso me ajuda a verificar os sinais da margem.": "A bancada está pronta. Estou tentando entender o que mais podemos construir."):(api.hasStoryFlag("memoryCoreRestored")?"Estou registrando as mudanças do Vale. O mapa agora guarda também a história das pessoas.":"O portão abriu uma margem que eu não conseguia mapear.");
+  const slot=npcSlot(),canGrow=rel.lastSlot!==slot;
+  const choices=[{label:canGrow?"Conversar um pouco":"Continuar a conversa",run:()=>{
+    if(canGrow){rel.trust=Math.min(3,rel.trust+1);rel.talks++;rel.lastSlot=slot;api.log(names[id]+" · vínculo "+rel.trust+"/3");}
+    if(rel.trust>=2&&!rel.rewarded){
+      rel.rewarded=true;
+      const reward=id==="ana"?["herb",1]:id==="beto"?["wood",2]:["paper",1];
+      api.addItem(reward[0],reward[1]);
+      api.log(names[id]+" compartilhou recursos após criar confiança.");
+      api.toast("CONFIANÇA AUMENTOU · PRESENTE RECEBIDO");
+    }else api.toast(canGrow?"A conversa fortaleceu a confiança.":"Vocês já conversaram neste período.");
+    api.save(true);
+  }},{label:"Perguntar sobre o Vale",run:()=>api.showDialog(names[id],"O que mudou",context,[{label:"Obrigado por contar",run:()=>{}}])}];
+  api.showDialog(names[id],rel.trust>=2?"Uma conversa familiar":"Entre conhecidos",context+"\n\nConversas constroem confiança aos poucos. Cada período do dia permite uma conversa significativa.",choices);
+  return true;
 }
 function defeat(enemy){
   state.kills++;
@@ -131,10 +251,13 @@ function update(dt){
   if(api.hasStoryFlag("memoryCoreRestored")){if(!state.wildlife.some(w=>w.id==="rabbit-east"))state.wildlife.push({id:"rabbit-east",x:45*api.T+16,y:13*api.T+16,phase:1});award("living_valley")}
   state.attackCooldown=Math.max(0,state.attackCooldown-dt);
   state.invulnerable=Math.max(0,state.invulnerable-dt);
+  state.dodgeCooldown=Math.max(0,state.dodgeCooldown-dt);
+  state.dodgeTimer=Math.max(0,state.dodgeTimer-dt);
+  state.attackFlash=Math.max(0,state.attackFlash-dt);
   state.hudTimer+=dt;
   state.enemies.forEach(e=>updateEnemy(e,dt));
   state.wildlife.forEach((w,i)=>{w.phase+=dt;w.x+=Math.sin(w.phase*.7+i)*4*dt;w.y+=Math.cos(w.phase*.6+i)*3*dt});
-  updateNPCs();
+  updateNPCs(dt);
   if(hasModule("colony")){
     state.colonyTimer+=dt;
     if(state.colonyTimer>=90){state.colonyTimer=0;addLoot("food",1);api.log("A comunidade produziu uma refeição.");}
@@ -147,6 +270,7 @@ function update(dt){
   if(api.inventory.get("potion")>0)award("first_potion");
   if(state.hudTimer>=.25){state.hudTimer=0;renderHUD()}
 }
+function slimeRadius(e){return e.type==="slime"?17:22}
 function drawEnemy(ctx,e){
   const x=e.x,y=e.y;ctx.save();ctx.translate(x,y);
   ctx.fillStyle="#0006";ctx.fillRect(-10,9,20,4);
@@ -154,6 +278,13 @@ function drawEnemy(ctx,e){
     ctx.fillStyle=e.flash>0?"#fff":"#65b96a";ctx.fillRect(-11,-7,22,16);ctx.fillStyle="#b8ed9b";ctx.fillRect(-7,-10,14,5);ctx.fillStyle="#183d2c";ctx.fillRect(-5,-2,3,3);ctx.fillRect(3,-2,3,3);
   }else{
     ctx.fillStyle=e.flash>0?"#fff":"#65545c";ctx.fillRect(-10,-8,20,17);ctx.fillStyle="#493a43";ctx.fillRect(-7,-15,14,9);ctx.fillStyle="#d9c0a2";ctx.fillRect(-10,-14,4,7);ctx.fillRect(6,-14,4,7);ctx.fillStyle="#f07b69";ctx.fillRect(-5,-3,3,3);ctx.fillRect(3,-3,3,3);
+  }
+  if(e.combatState==="windup"||e.combatState==="dash"){
+    ctx.strokeStyle=e.combatState==="windup"?"#ffcf70":"#ff6b5f";ctx.lineWidth=2;
+    ctx.globalAlpha=e.combatState==="windup"?.9:.65;
+    ctx.beginPath();ctx.ellipse(0,4,slimeRadius(e),7,0,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo((e.attackDirX||0)*25,(e.attackDirY||1)*25);ctx.stroke();
+    if(e.combatState==="windup"){ctx.fillStyle="#fff0c2";ctx.font="bold 11px monospace";ctx.textAlign="center";ctx.fillText("!",0,-25)}
   }
   ctx.fillStyle="#281d22";ctx.fillRect(-12,-19,24,4);ctx.fillStyle="#e36d65";ctx.fillRect(-12,-19,24*(e.hp/e.maxHp),4);
   ctx.restore();
@@ -280,8 +411,8 @@ function load(data){
   state.craftedRecipes=Array.isArray(data.craftedRecipes)?data.craftedRecipes.filter(id=>recipes.some(r=>r.id===id)):[];
   state.worldFlags=Array.isArray(data.worldFlags)?data.worldFlags.filter(id=>["signalQuestAccepted","slimeDefeated","woodSwordCrafted","signalSecured"].includes(id)):[];
   state.kills=Math.max(0,Number(data.kills)||0);state.crafts=Math.max(0,Number(data.crafts)||0);state.rocksMined=Math.max(0,Number(data.rocksMined)||0);
-  state.attackCooldown=0;state.invulnerable=0;state.hudTimer=0;
-  if(Array.isArray(data.enemies))state.enemies=data.enemies.filter(e=>["slime","wolf"].includes(e.type)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)).map(e=>({...e,spawnX:Number.isFinite(e.spawnX)?e.spawnX:e.x,spawnY:Number.isFinite(e.spawnY)?e.spawnY:e.y,respawnTimer:Math.max(0,Number(e.respawnTimer)||0)}));
+  state.attackCooldown=0;state.invulnerable=0;state.dodgeCooldown=0;state.dodgeTimer=0;state.attackFlash=0;state.hudTimer=0;
+  if(Array.isArray(data.enemies))state.enemies=data.enemies.filter(e=>["slime","wolf"].includes(e.type)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)).map(e=>({...e,spawnX:Number.isFinite(e.spawnX)?e.spawnX:e.x,spawnY:Number.isFinite(e.spawnY)?e.spawnY:e.y,respawnTimer:Math.max(0,Number(e.respawnTimer)||0),combatState:["idle","chase","windup","dash","recover"].includes(e.combatState)?e.combatState:"idle",stateTimer:Math.max(0,Number(e.stateTimer)||0),attackCooldown:Math.max(0,Number(e.attackCooldown)||0),attackDirX:Number.isFinite(e.attackDirX)?e.attackDirX:0,attackDirY:Number.isFinite(e.attackDirY)?e.attackDirY:1,didHit:!!e.didHit}));
   if(Array.isArray(data.wildlife))state.wildlife=data.wildlife.filter(w=>Number.isFinite(w.x)&&Number.isFinite(w.y)).map(w=>({...w}));
   if(data.equipment&&typeof data.equipment==="object")state.equipment={weapon:["wood_sword","iron_sword"].includes(data.equipment.weapon)?data.equipment.weapon:null,armor:data.equipment.armor==="iron_armor"?"iron_armor":null};
   if(!state.equipment.weapon)state.equipment.weapon=api.inventory.get("iron_sword")>0?"iron_sword":api.inventory.get("wood_sword")>0?"wood_sword":null;
@@ -291,18 +422,29 @@ function load(data){
   state.active=Array.isArray(data.active)?data.active.filter(id=>state.unlocked.includes(id)):["bestiary"];
   state.achievements=Array.isArray(data.achievements)?data.achievements.filter(id=>achievements.some(a=>a.id===id)):[];
   state.colonyTimer=Math.max(0,Number(data.colonyTimer)||0);
+  state.npcMet=Array.isArray(data.npcMet)?data.npcMet.filter(id=>["ana","beto","lia"].includes(id)):[];
+  state.npcRelationships={ana:{trust:0,talks:0,lastSlot:-1,rewarded:false},beto:{trust:0,talks:0,lastSlot:-1,rewarded:false},lia:{trust:0,talks:0,lastSlot:-1,rewarded:false}};
+  if(data.npcRelationships&&typeof data.npcRelationships==="object"){
+    Object.keys(state.npcRelationships).forEach(id=>{
+      const rel=data.npcRelationships[id];if(!rel||typeof rel!=="object")return;
+      state.npcRelationships[id]={trust:Math.max(0,Math.min(3,Number(rel.trust)||0)),talks:Math.max(0,Number(rel.talks)||0),lastSlot:Number.isInteger(rel.lastSlot)?rel.lastSlot:-1,rewarded:!!rel.rewarded};
+    });
+  }
   state.lastNpcSchedule=-1;
 }
 api.acceptSignalQuest=()=>{if(!state.worldFlags.includes("signalQuestAccepted")){state.worldFlags.push("signalQuestAccepted");api.log("Missão paralela aceita: proteger a clareira.");api.save(true);checkSignalQuest()}};
 api.registerSystem("rpg", {serialize,load});
 api.registerHook("update",update);
+api.registerHook("npcMet",id=>{if(["ana","beto","lia"].includes(id)&&!state.npcMet.includes(id)){state.npcMet.push(id);api.save(true)}return false});
+api.registerHook("npcTalk",talkToNpc);
+window.addEventListener("keydown",event=>{if(event.key==="Shift"&&!event.repeat){event.preventDefault();dodge()}});
 api.registerHook("render",render);
 api.registerHook("hud",renderHUD);
 api.registerHook("interact",onInteract);
 api.registerHook("action",onAction);
 api.registerHook("resource",target=>{if(target.type==="flower"){addLoot("herb",1)}else if(target.type==="prop"&&target.prop&&target.prop.k==="rock"&&(api.inventory.get("wood_pickaxe")||0)>0){state.rocksMined++;addLoot("iron_ore",2);api.log("Picareta extraiu minério de ferro.");}return false;});
 api.registerHook("solid",(tx,ty)=>stations.some(s=>s.x===tx&&s.y===ty));
-api.registerHook("report",()=>({health:state.hp,maxHealth:state.maxHp,kills:state.kills,crafts:state.crafts,uniqueRecipes:state.craftedRecipes,enemies:state.enemies.length,respawningEnemies:state.enemies.filter(e=>e.hp<=0).length,unlockedModules:state.unlocked,activeModules:state.active,achievements:state.achievements,worldFlags:state.worldFlags,equipment:state.equipment,food:api.inventory.get("food")||0,paused:api.isPaused()}));
+api.registerHook("report",()=>({health:state.hp,maxHealth:state.maxHp,kills:state.kills,crafts:state.crafts,uniqueRecipes:state.craftedRecipes,enemies:state.enemies.length,respawningEnemies:state.enemies.filter(e=>e.hp<=0).length,unlockedModules:state.unlocked,activeModules:state.active,achievements:state.achievements,worldFlags:state.worldFlags,equipment:state.equipment,food:api.inventory.get("food")||0,paused:api.isPaused(),dodgeCooldown:state.dodgeCooldown,npcMet:state.npcMet,npcRelationships:state.npcRelationships,enemiesState:state.enemies.map(e=>({id:e.id,state:e.combatState,windup:e.stateTimer}))}));
 document.getElementById("craftClose").onclick=()=>document.getElementById("craftModal").classList.add("hidden");
 document.getElementById("modsClose").onclick=()=>document.getElementById("modsModal").classList.add("hidden");
 document.getElementById("achievementsClose").onclick=()=>document.getElementById("achievementsModal").classList.add("hidden");
