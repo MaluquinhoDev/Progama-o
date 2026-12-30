@@ -102,7 +102,7 @@ A versão sandbox acrescenta uma camada RPG integrada ao mundo original:
 - Salvamento de extensão versionado, compatível com os saves anteriores. O relatório de diagnóstico passa a incluir dados da camada RPG.
 - O jogo continua em Canvas 2D, sem bibliotecas externas ou servidor.
 
-Controles novos: Espaço ataca uma criatura próxima; E interage com NPCs e estações; os painéis laterais abrem fabricação, personagem, conquistas e módulos. A fabricação também pode ser aberta ao interagir com a bancada ou a forja.
+Controles novos: Espaço ataca uma criatura próxima; E interage com NPCs e estações; os painéis laterais abrem fabricação, personagem, conquistas e módulos. A fabricação também pode ser aberta ao interagir com a bancada ou a forja. Em smartphones Android, um direcional touch com multitoque permite movimento contínuo e diagonal; botões dedicados executam ação/ataque, interação e mapa. Os controles de toque só aparecem em dispositivos com ponteiro de toque, mantendo teclado e computador.
 
 
 ### Estratégias de aprendizagem integradas à narrativa
