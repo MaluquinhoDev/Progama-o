@@ -87,11 +87,11 @@ function renderBoard(c,cs){
   }else{
    cls+=" empty-cell";label=interactionMode==="place"?"+":interactionMode==="connect"?"··":"×";
    if(x===0||x===4)disabled=true;
-   action=()=>{if(interactionMode==="place"){if(cs.graph.nodes.length>=12){$("engineeringFeedback").textContent="Limite de 12 componentes por circuito.";return;}const id="part"+nextPartId++;cs.graph.nodes.push({id,type:selectedComponent,x,y});save();render();$("engineeringFeedback").textContent=componentTypes.find(t=>t.id===selectedComponent).label+" instalado em "+key+".";}else if(interactionMode==="connect")$("engineeringFeedback").textContent="Escolha um componente de origem e depois o destino.";};
+   if(x===0||x===4){disabled=true;action=null;}else action=()=>{if(interactionMode==="place"){if(cs.graph.nodes.length>=12){$("engineeringFeedback").textContent="Limite de 12 componentes por circuito.";return;}const id="part"+nextPartId++;cs.graph.nodes.push({id,type:selectedComponent,x,y});save();render();$("engineeringFeedback").textContent=componentTypes.find(t=>t.id===selectedComponent).label+" instalado em "+key+".";}else if(interactionMode==="connect")$("engineeringFeedback").textContent="Escolha um componente de origem e depois o destino.";};
   }
   const b=el("button",cls,label);b.type="button";b.style.gridColumn=String(x+1);b.style.gridRow=String(y+1);b.setAttribute("aria-label",key+": "+label.replace("\n"," "));b.setAttribute("data-cell",key);
   if(nodeId){b.setAttribute("data-node-id",nodeId);action=()=>{if(interactionMode==="connect"){if(!connectionSource){if(nodeType(c,cs,nodeId)==="output"){$("engineeringFeedback").textContent="A saída não pode iniciar uma conexão.";return;}connectionSource=nodeId;$("engineeringFeedback").textContent="Origem: "+nodeLabel(c,cs,nodeId)+". Agora escolha o destino.";renderBoard(c,cs);return;}const error=addConnection(c,cs,connectionSource,nodeId);connectionSource=null;if(error){$("engineeringFeedback").textContent=error;}else{$("engineeringFeedback").textContent="Conexão instalada.";save();renderConnections(c,cs);}renderBoard(c,cs);}else if(interactionMode==="erase"){const node=cs.graph.nodes.find(n=>n.id===nodeId);if(node){cs.graph.nodes=cs.graph.nodes.filter(n=>n.id!==nodeId);cs.graph.edges=cs.graph.edges.filter(e=>e.from!==nodeId&&e.to!==nodeId);save();render();$("engineeringFeedback").textContent="Componente e conexões removidos.";}}};}
-  if(action)b.addEventListener("click",action);else b.disabled=disabled;
+  b.disabled=disabled;if(action)b.addEventListener("click",action);
   if(connectionSource===nodeId)b.classList.add("selected-source");
   board.append(b);
  }
@@ -143,7 +143,6 @@ function render(){
  $("engineeringVerify").disabled=isComplete(c);
  $("engineeringNext").classList.toggle("hidden",!isComplete(c));
  $("engineeringNext").textContent=current===3?"ENCERRAR INVESTIGAÇÃO":"PRÓXIMO REGISTRO";
- interactionMode="place";connectionSource=null;
  renderBoard(c,cs);renderConnections(c,cs);renderHistory();
 }
 function renderHistory(){
@@ -210,7 +209,7 @@ function verify(){
 function next(){
  if(!isComplete(challenges[current]))return;
  if(current===3){close();api.log("Investigação concluída: Beto recebeu os quatro registros do Laboratório de Sinais.");return}
- current++;save();render();
+ interactionMode="place";connectionSource=null;current++;save();render();
 }
 function open(){
  if(!api.hasStoryFlag("memoryCoreRestored")){api.toast("O Núcleo de Memória precisa ser restaurado antes de investigar os sinais.");return}
