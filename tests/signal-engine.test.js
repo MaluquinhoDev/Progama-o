@@ -13,3 +13,5 @@ test("detecta ciclos sem entrar em loop",()=>{const r=evaluate({nodes:[{id:"a",t
 test("rejeita tipos desconhecidos e ligações em direção incompatível",()=>{const a=evaluate({nodes:[{id:"x",type:"magic"}],edges:[]});assert.equal(a.errors[0].code,"unknown-type");const b=evaluate({nodes:[{id:"out",type:"output"},{id:"in",type:"input",value:true}],edges:[{from:"out",to:"in"}]});assert.ok(b.errors.some(x=>x.code==="direction"));});
 
 test("registra duração de avaliação no diagnóstico",()=>{const r=evaluate({nodes:[{id:"i",type:"input",value:true},{id:"o",type:"output"}],edges:[{from:"i",to:"o"}]});assert.equal(typeof r.durationMs,"number");assert.ok(r.durationMs>=0);});
+
+test("rejeita grafos acima do limite explícito",()=>{const nodes=Array.from({length:21},(_,i)=>({id:"n"+i,type:"input",value:false}));const r=evaluate({nodes,edges:[]});assert.equal(r.status,"invalid");assert.equal(r.errors[0].code,"limit");});
