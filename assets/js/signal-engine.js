@@ -6,6 +6,7 @@ function evaluate(graph){
  const started=Date.now(),finish=result=>({...result,durationMs:Math.max(0,Date.now()-started)});
  const nodes=Array.isArray(graph?.nodes)?graph.nodes:[];
  const edges=Array.isArray(graph?.edges)?graph.edges:[];
+ if(nodes.length>20||edges.length>40)return finish({status:"invalid",errors:[{code:"limit",message:"Circuito excede o limite de 20 nós ou 40 conexões."}],warnings:[],values:{},outputs:{},visited:[],evaluations:0});
  const errors=[],warnings=[],byId=new Map(),incoming=new Map(),outgoing=new Map();
  for(const node of nodes){
   if(!node||typeof node.id!=="string"||!node.id){errors.push({code:"invalid-node",message:"Componente sem identificador válido."});continue;}
