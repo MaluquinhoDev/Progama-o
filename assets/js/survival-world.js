@@ -215,7 +215,7 @@ function updateBoss(dt){
 function update(dt){
  const minute=api.getDay();let elapsed=minute-state.lastMinute;if(elapsed<0)elapsed+=1440;
  state.lastMinute=minute;state.hungerClock+=elapsed;
- while(state.hungerClock>=120){state.hungerClock-=120;state.hunger=Math.max(0,state.hunger-1)}
+ while(state.hungerClock>=45){state.hungerClock-=120;state.hunger=Math.max(0,state.hunger-1)}
  if(state.hunger===0){state.starveTimer+=dt;if(state.starveTimer>=12){state.starveTimer=0;api.damagePlayer?.(1)}}else state.starveTimer=0;
  state.attackCooldown=Math.max(0,state.attackCooldown-dt);
  state.nodes.forEach(n=>{
@@ -254,7 +254,7 @@ function render(ctx,camera){
 function renderHUD(){
  const hunger=document.getElementById("survivalHunger"),meter=document.getElementById("survivalHungerBar"),status=document.getElementById("survivalState"),objective=document.getElementById("survivalObjective"),bossBar=document.getElementById("survivalBossBar"),bossText=document.getElementById("survivalBossText"),campBtn=document.getElementById("survivalCampBtn");
  if(hunger)hunger.textContent=Math.round(state.hunger)+"/100";
- if(meter)meter.style.width=state.hunger+"%";
+ if(meter){meter.style.width=state.hunger+"%";meter.style.background=state.hunger<=25?"#d86d62":state.hunger<=60?"#e4b86c":"#b7d76d";}
  if(status)status.textContent=state.hunger>60?"ESTÁVEL":state.hunger>25?"ATENÇÃO":"FOME";
  if(objective){
   objective.textContent=!state.journalRead?"Encontre o caderno de campo perto da clareira e descubra o que existe ao sul.":!state.camp?"Monte um acampamento: 5 madeiras, 3 pedras e 2 fibras.":!state.boss.defeated?"Explore o Brejo das Raízes, reúna comida e cobre e investigue o altar.":"O Vigia caiu. A passagem para a Câmara do Eco foi revelada.";
