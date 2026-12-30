@@ -415,3 +415,10 @@ body.dev-panel-open .dev-quick-open{display:none!important}
 .survival-boss small{display:block;color:#f0c3a0;font-size:9px;letter-spacing:.7px}
 .boss-meter i{background:linear-gradient(90deg,#c65c50,#ef9b67)}
 @media(max-width:560px){.survival-actions button{min-height:46px;font-size:9px}.survival-panel p{font-size:11px}}
+
+
+.echo-notebook{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 10px;padding:7px 8px;border:1px solid #4b6256;border-radius:6px;background:#182b27}
+.echo-notebook small{color:#c4d6b8;font:9px ui-monospace,monospace;letter-spacing:.6px}
+.echo-notebook button{min-height:34px;padding:6px 9px;border:1px solid #71866a;border-radius:5px;background:#30483a;color:#e7efcf;font:9px ui-monospace,monospace}
+.echo-notebook button:disabled{opacity:.42}
+@media(max-width:560px){.echo-notebook button{min-height:42px}}
