@@ -256,7 +256,7 @@ function renderHUD(){
  if(meter){meter.style.width=state.hunger+"%";meter.style.background=state.hunger<=25?"#d86d62":state.hunger<=60?"#e4b86c":"#b7d76d";}
  if(status)status.textContent=state.hunger>60?"ESTÁVEL":state.hunger>25?"ATENÇÃO":"FOME";
  if(objective){
-  objective.textContent=!state.journalRead?"Encontre o caderno de campo perto da clareira e descubra o que existe ao sul.":!state.camp?"Monte um acampamento: 5 madeiras, 3 pedras e 2 fibras.":!state.boss.defeated?"Explore o Brejo das Raízes, reúna comida e cobre e investigue o altar.":"O Vigia caiu. A passagem para a Câmara do Eco foi revelada.";
+  objective.textContent=!state.journalRead?"Encontre o caderno de campo perto da clareira e descubra o que existe ao sul.":!state.camp?"Monte um acampamento: 5 madeiras, 3 pedras e 2 fibras.":!state.boss.defeated?"Explore o Brejo das Raízes, reúna comida e cobre e investigue o altar.":"Recolha o fragmento no brejo e siga a passagem aberta para a Câmara do Eco.";
  }
  if(bossBar){bossBar.style.width=(state.boss.active?state.boss.hp/state.boss.maxHp*100:state.boss.defeated?0:0)+"%";bossBar.parentElement.classList.toggle("hidden",!state.boss.active)}
  if(bossText)bossText.textContent=state.boss.active?"VIGIA AFOGADO · "+state.boss.hp+"/"+state.boss.maxHp:state.boss.defeated?"VIGIA DESATIVADO":"NENHUM CHEFE ATIVO";
