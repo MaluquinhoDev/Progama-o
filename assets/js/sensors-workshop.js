@@ -55,7 +55,7 @@ $("swEmergency").addEventListener("change",event=>{state.emergency=event.target.
 $("swTest").addEventListener("click",testRules);
 game.registerSystem("sensor-workshop",{serialize(){return JSON.parse(JSON.stringify(state));},load(raw){if(!raw||raw.schema!==1)return;state.reservoirLevel=Math.max(0,Math.min(100,Number(raw.reservoirLevel)||0));state.soilMoisture=Math.max(0,Math.min(100,Number(raw.soilMoisture)||0));state.emergency=!!raw.emergency;state.machineRunning=!!raw.machineRunning;state.automation={lights:raw.automation?.lights!==false,irrigation:!!raw.automation?.irrigation,alarm:!!raw.automation?.alarm,pressGuard:!!raw.automation?.pressGuard};state.tests=Number.isInteger(raw.tests)?Math.max(0,raw.tests):0;cacheKey="";}});
 game.registerHook("hud",updateAvailability);
-game.registerHook("report",()=>{const d=read();return {system:"sensor-workshop",schema:1,readings:d.readings,outputs:d.outputs,automationsEnabled:Object.values(state.automation).filter(Boolean).length,tests:state.tests};});
+game.registerHook("report",()=>{const d=read();return {system:"sensor-workshop",schema:1,readings:d.readings,outputs:d.outputs,evaluationDurationMs:d.durationMs||0,evaluations:d.evaluations||0,automationsEnabled:Object.values(state.automation).filter(Boolean).length,tests:state.tests};});
 const button=document.getElementById("sensorWorkshopBtn");if(button)button.addEventListener("click",open);
 window.ValeSensors={read,refresh,report:()=>read()};
 refresh();updateAvailability();game.log("Sensores inicializados · quatro automações lógicas disponíveis após restaurar o Computador Antigo.");
