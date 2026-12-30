@@ -50,7 +50,8 @@ const achievements=[
   {id:"explorer",name:"Além da clareira",descubra:"Explore a região distante do Vale.",desc:"Chegue à região oriental do mapa."},
   {id:"guardian",name:"Protetor do Vale",desc:"Derrote o Lobo Sombrio."},
   {id:"builder",name:"Pequena comunidade",desc:"Ative o módulo Colônia."},
-  {id:"signal_guardian",name:"O sinal não ficará sozinho",desc:"Fabrique uma espada de madeira e derrote uma Gosma do Vale; a estação ganha proteção."}
+  {id:"signal_guardian",name:"O sinal não ficará sozinho",desc:"Fabrique uma espada de madeira e derrote uma Gosma do Vale; a estação ganha proteção."},
+  {id:"living_valley",name:"O Vale voltou a lembrar",desc:"Restaure as variáveis e devolva memória, irrigação e vida à região oriental."}
 ];
 function hasModule(id){return state.active.includes(id)&&state.unlocked.includes(id)}
 function unlockModule(id){if(!state.unlocked.includes(id)){state.unlocked.push(id);api.log("Módulo descoberto: "+modules.find(m=>m.id===id).name);api.toast("NOVO MÓDULO: "+modules.find(m=>m.id===id).name);if(id==="colony")award("builder");api.save(true)}}
@@ -127,6 +128,7 @@ function updateNPCs(){
 }
 function update(dt){
   if(api.isPaused())return;
+  if(api.hasStoryFlag("memoryCoreRestored")){if(!state.wildlife.some(w=>w.id==="rabbit-east"))state.wildlife.push({id:"rabbit-east",x:45*api.T+16,y:13*api.T+16,phase:1});award("living_valley")}
   state.attackCooldown=Math.max(0,state.attackCooldown-dt);
   state.invulnerable=Math.max(0,state.invulnerable-dt);
   state.hudTimer+=dt;
@@ -178,7 +180,7 @@ function renderHUD(){
   const weapon=document.getElementById("rpgWeapon");if(weapon)weapon.textContent=state.equipment.weapon==="iron_sword"?"Espada de ferro":state.equipment.weapon==="wood_sword"?"Espada de madeira":"Mãos";
   const kills=document.getElementById("rpgKills");if(kills)kills.textContent=String(state.kills);
   const objective=document.getElementById("rpgObjective");if(objective){
-    objective.textContent=api.questProgress()===0?"Encontre Ana. A clareira está viva, mas as gosmas rondam os recursos.":api.questProgress()===1?"Encontre Beto. A bancada transforma madeira e pedra em ferramentas.":api.questProgress()===2?"Missão principal: reative o transmissor. Trama paralela: espada de madeira + uma gosma derrotada protegem a clareira.":api.questProgress()===3?"Restaure o Núcleo de Memória. A Colônia já pode se organizar; refeições recuperam vida.":"O Vale recuperou a memória. Explore, fortaleça a comunidade e descubra o que vive além da clareira.";
+    objective.textContent=api.hasStoryFlag("memoryCoreRestored")?"O Vale lembra: a região oriental floresceu, Lia registra o assentamento e a fauna voltou.":api.hasStoryFlag("eastGateOpen")?"O portão oriental está aberto. Explore a nova margem, encontre Lia e restaure o Núcleo de Memória.":api.hasStoryFlag("lighthouseLit")?"O farol está aceso e a ponte de sinal atravessa a água. Conclua a sequência para abrir a margem oriental.":api.hasStoryFlag("relayPowered")?"O transmissor voltou a funcionar. Corrija a estrutura do farol para revelar a passagem.":api.questProgress()===0?"Encontre Ana. A clareira está viva, mas as gosmas rondam os recursos.":api.questProgress()===1?"Encontre Beto. A bancada transforma madeira e pedra em ferramentas.":"A programação está alterando o Vale: cada etapa concluída modifica uma estrutura real do mapa.";
   }
 }
 function nearStation(){
