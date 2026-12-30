@@ -29,7 +29,7 @@ function createGame(memoryRestored = true) {
   const ids = ["engineeringModal","engineeringClose","engineeringTitle","engineeringStage","engineeringMode","engineeringConnections",
     "engineeringSubtitle","engineeringStory","engineeringTask","engineeringProgress",
     "engineeringPalette","engineeringInputs","engineeringGateName","engineeringOutput",
-    "engineeringTruthTable","engineeringFeedback","engineeringRun","engineeringVerify",
+    "engineeringTruthTable","engineeringFeedback","engineeringDebug","engineeringStep","engineeringRun","engineeringVerify",
     "engineeringNext","engineeringRecords","engineeringBoard"];
   const elements = Object.fromEntries(ids.map(id => [id, new ElementMock(id)]));
   const document = {
@@ -113,4 +113,12 @@ test("migra circuito em andamento do schema 2 para uma rede editável",()=>{
 test("editor limita componentes e persiste nós e conexões",()=>{
  const game=createGame();game.window.EngineeringWorkshop.open();buildCircuit(game,"NOT",1);
  const saved=game.api.system.serialize().circuits.lamp;assert.equal(saved.graph.nodes.length,1);assert.equal(saved.graph.edges.length,2);assert.equal(game.api.report().schema,3);assert.equal(game.api.report().placedComponents,1);
+});
+
+test("depurador percorre nós da rede e informa estado de cada etapa",()=>{
+ const game=createGame();game.window.EngineeringWorkshop.open();buildCircuit(game,"NOT",1);game.elements.engineeringRun.click();
+ game.elements.engineeringStep.click();assert.match(game.elements.engineeringDebug.textContent,/PASSO 1\/3/);
+ game.elements.engineeringStep.click();assert.match(game.elements.engineeringDebug.textContent,/NOT/);
+ game.elements.engineeringStep.click();assert.match(game.elements.engineeringDebug.textContent,/SAÍDA/);
+ game.elements.engineeringStep.click();assert.match(game.elements.engineeringDebug.textContent,/Fim da trilha/);
 });
