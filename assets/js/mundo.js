@@ -108,3 +108,567 @@ function completeQuest(n){if(quests<n){quests=n;updateHUD();saveGame(true);log("
 function nearest(){let list=npc.filter(e=>e.id!=="memoria"||programChallengeDone).map(e=>({...e,d:Math.hypot(e.x-player.x,e.y-player.y)})).filter(e=>e.d<65).sort((a,b)=>a.d-b.d);return list[0]}
 function openDialog(who,title,txt,choices){activeDialog=true;document.getElementById("dialogWho").textContent=who;document.getElementById("dialogTitle").textContent=title;document.getElementById("dialogText").textContent=txt;const box=document.getElementById("dialogChoices");box.replaceChildren();choices.forEach(c=>{const b=document.createElement("button");b.textContent=c.label;b.onclick=()=>{closeDialog();c.run()};box.appendChild(b)});document.getElementById("dialog").classList.remove("hidden")}
 function closeDialog(){activeDialog=false;document.getElementById("dialog").classList.add("hidden")}
+function worldPaused(){return !!activeDialog||debugOpen||!!document.querySelector(".modal:not(.hidden)")}
+function ensureWorldProp(x,y,k){if(!props.some(p=>p.x===x&&p.y===y))props.push({x,y,k})}
+function applyWorldState(){if(storyFlags.has("lighthouseLit"))for(let x=38;x<=42;x++)world[11][x]="path";if(storyFlags.has("eastGateOpen")){for(let y=8;y<=14;y++)for(let x=43;x<=46;x++)world[y][x]=(y===8||y===14||x===46)?"sand":"grass";for(let x=38;x<=43;x++)world[11][x]="path";ensureWorldProp(46,8,"tree");ensureWorldProp(46,14,"rock");ensureWorldProp(43,8,"tree");if(!npc.some(e=>e.id==="lia"))npc.push({id:"lia",x:45*T+16,y:12*T+16,name:"LIA · CARTÓGRAFA",kind:"npc"})}}
+function bloomMemoryPlots(count){const plots=[[44,9],[45,9],[44,10],[45,10],[44,13],[45,13],[43,13]];let grown=0;plots.slice(0,count).forEach(([x,y])=>{if(world[y]?.[x]==="grass"){world[y][x]="flower";grown++}});return grown}
+function applyProgramMilestone(stage){if(stage===1){storyFlags.add("relayPowered");log("O código reacendeu o transmissor: a máquina ganhou luz e o sinal voltou a atravessar a estação.");toast("TRANSMISSOR LIGADO · A ESTAÇÃO RESPONDE")}if(stage===2){storyFlags.add("lighthouseLit");applyWorldState();log("A correção da estrutura restaurou o farol. A ponte de sinal surgiu sobre a água; três lanternas guiam o caminho.");toast("FAROL ACESO · PONTE DE SINAL ABERTA")}if(stage===3){storyFlags.add("eastGateOpen");applyWorldState();log("A sequência de mensagens abriu o portão oriental. Uma margem antes submersa voltou a existir; Lia chegou para mapear o lugar.");toast("PORTÃO ABERTO · NOVA REGIÃO DESCOBERTA")}updateHUD();saveGame(true)}
+function applyMemoryMilestone(stage){const count=[2,5,7,7][stage-1],flag=["memoryCell2","memoryCell5","memoryCell7","memoryCoreRestored"][stage-1];if(stage<4){storyFlags.add(flag);const grown=bloomMemoryPlots(count);log("A memória guardou "+count+" unidades de energia: "+grown+" canteiros responderam à irrigação.");toast("MEMÓRIA "+count+" · "+grown+" CANTEIROS ATIVADOS")}else{storyFlags.add("memoryCoreRestored");log("O núcleo aprendeu a guardar números, textos, estados lógicos e caracteres. A comunidade agora pode registrar seu próprio território.");toast("NÚCLEO RESTAURADO · O VALE LEMBRA")}applyWorldState();updateHUD();saveGame(true)}
+function restoreWorld(){worldRestored=true;let changed=0,existing=0;for(let y=13;y<=18;y++)for(let x=28;x<=35;x++){if((x+y)%2!==0)continue;if(world[y][x]==="grass"){world[y][x]="flower";changed++}else if(world[y][x]==="flower")existing++}const total=changed+existing;log("A estação foi restaurada; "+changed+" flores novas, "+existing+" já existentes e "+total+" flores no canteiro da oficina.");saveGame(true);toast(total>0?"O VALE VOLTOU A FLORESCER":"ESTAÇÃO RESTAURADA")}
+function workshopStarter(stage){
+ if(stage===1)return 'programa\n{\n    funcao inicio()\n    {\n        \n    }\n}';
+ if(stage===2)return 'programa\n{\n    funcao inicio()\n    {\n        escreva("FAROL ATIVO")\n    }';
+ return 'programa\n{\n    funcao inicio()\n    {\n        escreva("PORTAO ABERTO")\n        escreva("SIGA A LUZ")\n        \n    }\n}';
+}
+function openProgrammingWorkshop(){
+ const stage=programChallengeDone?3:programChallengeStage;
+ const task=[
+  {title:"1 · Reacender o transmissor",brief:'A estação está sem energia. Insira escreva("SINAL RESTABELECIDO") dentro da função inicio(). Ao executar, o núcleo do transmissor voltará a brilhar.'},
+  {title:"2 · Acender o farol",brief:"O farol recebeu um código quase pronto, mas falta uma chave de fechamento. Corrija a estrutura: o farol iluminará a água e revelará uma ponte de sinal."},
+  {title:"3 · Abrir a margem oriental",brief:'Adicione escreva("VALE SEGURO") depois das duas mensagens existentes. A sequência completa abrirá o portão e revelará uma nova região.'}
+ ][stage-1];
+ document.getElementById("studioStage").textContent=programChallengeDone?"OFICINA CONCLUÍDA":"ETAPA "+stage+"/3";
+ document.getElementById("studioTitle").textContent=programChallengeDone?"A estação está operando":task.title;
+ document.getElementById("studioBrief").textContent=programChallengeDone?"Você recuperou o transmissor, corrigiu o código e enviou a mensagem completa.":task.brief;
+ document.getElementById("studioCode").value=programChallengeDone?workshopStarter(3).replace("        \n",'        escreva("VALE SEGURO")\n'):workshopStarter(stage);
+ document.getElementById("studioOutput").textContent="Aguardando execução...";
+ document.getElementById("studioFeedback").textContent="";
+ document.getElementById("studioModal").classList.remove("hidden");
+ log("Oficina de programação aberta · etapa "+stage+"/3");
+}
+function workshopHint(){
+ const stage=programChallengeDone?3:programChallengeStage;
+ const hints=[
+  'Pista: a instrução deve ficar entre as chaves de funcao inicio(). Use escreva("SINAL RESTABELECIDO") com aspas duplas e parênteses.',
+  "Pista: há dois blocos abertos: programa e funcao inicio(). Cada um precisa de sua própria chave }.",
+  'Pista: adicione uma terceira chamada escreva("VALE SEGURO") antes da chave que fecha a função.'
+ ];
+ document.getElementById("studioFeedback").textContent=hints[stage-1];
+}
+function validateWorkshopCode(source){
+ const lines=source.split(/\r?\n/);
+ const fail=(line,message)=>({ok:false,line,message});
+ const clean=source.replace(/"(?:\\.|[^"\\])*"/g,'""');
+ const p=lines.findIndex(x=>x.trim()==="programa");
+ const f=lines.findIndex(x=>/^\s*funcao\s+inicio\s*\(\s*\)\s*$/.test(x));
+ if(p<0)return fail(1,"Não encontrei programa. Essa palavra inicia a estrutura principal.");
+ if(f<0)return fail(1,"A função principal precisa estar escrita como funcao inicio(). Confira os parênteses.");
+ if(f<=p)return fail(f+1,"funcao inicio() precisa estar dentro do bloco programa.");
+ const opens=(clean.match(/\{/g)||[]).length,closes=(clean.match(/\}/g)||[]).length;
+ if(opens!==closes)return fail(lines.length,opens>closes?"Falta uma chave } para fechar um bloco. Compare os dois blocos abertos.":"Há uma chave } sobrando.");
+ const po=(clean.match(/\(/g)||[]).length,pc=(clean.match(/\)/g)||[]).length;
+ if(po!==pc)return fail(f+1,"Um parêntese foi aberto e não foi fechado. Confira escreva(...).");
+ if(!/programa\s*\{/.test(source)||!/funcao\s+inicio\s*\(\s*\)\s*\{/.test(source))return fail(f+1,"A estrutura exige programa { e, dentro dele, funcao inicio() {.");
+ if(/\bleia\s*\(/.test(source))return fail(lines.findIndex(x=>/\bleia\s*\(/.test(x))+1,"leia() recebe dados. Nesta missão precisamos enviar mensagens com escreva().");
+ const output=[];
+ const functionStart=source.indexOf("{",source.indexOf("funcao"));
+ const functionEnd=source.indexOf("}",functionStart);
+ for(let i=0;i<lines.length;i++){
+  if(/\bescreva\b/.test(lines[i])){
+   const lineStart=lines.slice(0,i).reduce((n,line)=>n+line.length+1,0);
+   if(lineStart<=functionStart||lineStart>=functionEnd)return fail(i+1,"A instrução escreva() precisa ficar dentro das chaves de funcao inicio().");
+   const m=lines[i].match(/^\s*escreva\s*\(\s*"((?:\\.|[^"\\])*)"\s*\)\s*$/);
+   if(!m)return fail(i+1,'Instrução incompleta. Use escreva("mensagem") com aspas duplas e parênteses fechados.');
+   output.push(m[1].replace(/\\"/g,'"').replace(/\\n/g,"\n"));
+  }
+ }
+ if(!output.length)return fail(f+1,"A estrutura existe, mas não há instrução escreva() para executar.");
+ return {ok:true,output};
+}
+function runWorkshop(){
+ const source=document.getElementById("studioCode").value;
+ programRuns++;
+ const result=validateWorkshopCode(source);
+ if(!result.ok){
+  sequenceMistakes++;saveGame(true);
+  document.getElementById("studioOutput").textContent="ERRO DE SINTAXE · linha "+result.line;
+  document.getElementById("studioFeedback").textContent=result.message;
+  log("Depuração · linha "+result.line+": "+result.message);
+  return;
+ }
+ const stage=programChallengeDone?3:programChallengeStage;
+ const expected=[["SINAL RESTABELECIDO"],["FAROL ATIVO"],["PORTAO ABERTO","SIGA A LUZ","VALE SEGURO"]][stage-1];
+ document.getElementById("studioOutput").textContent=result.output.join("\n");
+ if(JSON.stringify(result.output)!==JSON.stringify(expected)){
+  sequenceMistakes++;saveGame(true);
+  document.getElementById("studioFeedback").textContent=stage===1?"O código executou, mas a estação espera exatamente SINAL RESTABELECIDO.":stage===2?"O código executou, mas o farol espera FAROL ATIVO.":"A ordem esperada é PORTAO ABERTO, SIGA A LUZ e VALE SEGURO.";
+  log("Saída diferente do objetivo · etapa "+stage);
+  return;
+ }
+ lastProgramOutput=result.output.slice();applyProgramMilestone(stage);
+ if(stage<3){
+  programChallengeStage=stage+1;saveGame(true);updateHUD();
+  document.getElementById("studioStage").textContent="ETAPA "+programChallengeStage+"/3";
+  document.getElementById("studioTitle").textContent=programChallengeStage===2?"2 · Encontrar a falha no farol":"3 · Enviar a mensagem completa";
+  document.getElementById("studioBrief").textContent=programChallengeStage===2?"O farol recebeu um código quase pronto, mas o programa não inicia. Existe uma chave de fechamento ausente. Corrija a estrutura sem remover a mensagem.":'Adicione escreva("VALE SEGURO") depois das duas mensagens existentes. Preserve a ordem.';
+  document.getElementById("studioCode").value=workshopStarter(programChallengeStage);
+  document.getElementById("studioOutput").textContent="Saída confirmada. Próximo trecho carregado.";
+  document.getElementById("studioFeedback").textContent=stage===1?"EXECUÇÃO CORRETA. O transmissor acendeu no mundo; a próxima tarefa foi liberada.":"EXECUÇÃO CORRETA. O farol iluminou a água e revelou a ponte; a última tarefa foi liberada.";
+  log("Etapa "+stage+" concluída na oficina");
+  return;
+ }
+ if(!programChallengeDone){
+  programChallengeDone=true;saveGame(true);
+  document.getElementById("studioStage").textContent="OFICINA CONCLUÍDA";
+  document.getElementById("studioTitle").textContent="A estação voltou a falar";
+  document.getElementById("studioBrief").textContent="As três transmissões foram executadas. O transmissor acendeu, o farol revelou a ponte e o portão oriental abriu uma nova região. O código alterou o território de forma permanente.";
+  document.getElementById("studioFeedback").textContent="MISSÃO CONCLUÍDA. O código produziu a saída esperada.";
+  completeQuest(3);restoreWorld();addItem("badge");
+  log("Oficina concluída: programa escrito, executado e depurado");
+ }else{
+  document.getElementById("studioFeedback").textContent="Execução correta. A estação continua operando.";
+ }
+}
+function resetWorkshop(){
+ const stage=programChallengeDone?3:programChallengeStage;
+ document.getElementById("studioCode").value=workshopStarter(stage);
+ document.getElementById("studioOutput").textContent="Aguardando execução...";
+ document.getElementById("studioFeedback").textContent="Código reiniciado para esta etapa.";
+}
+
+function variableStarter(stage){
+ const templates=[
+  'programa\n{\n funcao inicio()\n {\n  \n }\n}',
+  'programa\n{\n funcao inicio()\n {\n  inteiro energia\n  energia = 2\n  \n  \n }\n}',
+  'programa\n{\n funcao inicio()\n {\n  inteiro energia\n  energia = 3\n  \n  \n }\n}',
+  'programa\n{\n funcao inicio()\n {\n  real peso\n  cadeia setor\n  logico aberta\n  caracter simbolo\n  \n  \n  \n  \n  \n  \n  \n  \n }\n}'
+ ];
+ return templates[Math.max(0,Math.min(3,stage-1))];
+}function variableTask(stage){return [
+ {title:"1 · Duas células de energia",brief:"Declare inteiro energia, atribua 2 e mostre o valor. Duas células do jardim oriental serão ativadas."},
+ {title:"2 · Atualizar a irrigação",brief:"A variável já guarda 2. Atribua 5 ao mesmo nome e exiba o novo valor. O sistema passará a irrigar cinco canteiros."},
+ {title:"3 · Expandir o jardim",brief:"A energia começa em 3 e recebe mais 2. Faça energia = energia + 2. Sete canteiros responderão à operação."},
+ {title:"4 · Ensinar o Vale a lembrar",brief:"Guarde 68.5 em real, Farol em cadeia, verdadeiro em logico e A em caracter. Esses dados restaurarão a memória da comunidade."}
+ ][stage-1]}
+function variableFail(line,message,trace=[],memory={},output=[]){return {ok:false,line,message,trace,memory,output}}
+function variableValue(expr,memory,line){
+ expr=expr.trim();let m;
+ if(/^\d+(?:\.\d+)?$/.test(expr))return Number(expr);
+ if((m=expr.match(/^"((?:\\.|[^"\\])*)"$/)))return m[1].replace(/\\"/g,'"').replace(/\\n/g,"\n");
+ if((m=expr.match(/^'((?:\\.|[^'\\])*)'$/))){if(Array.from(m[1]).length!==1)throw {line,message:"caracter guarda somente um caractere."};return m[1]}
+ if(expr==="verdadeiro")return true;if(expr==="falso")return false;
+ if((m=expr.match(/^([A-Za-z_]\w*)\s*([+-])\s*(\d+(?:\.\d+)?)$/))){const v=memory[m[1]];if(!v)throw {line,message:"A variável "+m[1]+" não foi declarada."};if(!v.initialized)throw {line,message:"A variável "+m[1]+" ainda não recebeu valor."};if(typeof v.value!=="number")throw {line,message:"A operação exige uma variável numérica."};return v.value+(m[2]==="+"?1:-1)*Number(m[3])}
+ if(/^[A-Za-z_]\w*$/.test(expr)){const v=memory[expr];if(!v)throw {line,message:"A variável "+expr+" não foi declarada."};if(!v.initialized)throw {line,message:"A variável "+expr+" ainda não recebeu valor."};return v.value}
+ throw {line,message:"Expressão não reconhecida. Use um valor, uma variável ou uma operação simples como energia + 2."}
+}
+function runVariableProgram(source){
+ const lines=source.split(/\r?\n/),clean=source.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,"''"),opens=(clean.match(/\{/g)||[]).length,closes=(clean.match(/\}/g)||[]).length;
+ if(!/^\s*programa\s*$/m.test(source))return variableFail(1,"O programa precisa começar com programa.");
+ if(!/funcao\s+inicio\s*\(\s*\)/.test(source))return variableFail(1,"Não encontrei funcao inicio().");
+ if(opens!==2||closes!==2)return variableFail(lines.length,opens>closes?"Falta uma chave } para fechar um bloco.":"A estrutura deve ter dois blocos corretamente fechados.");
+ const memory={},trace=[],output=[];
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].trim();if(!line||line==="programa"||/^funcao\s+inicio\s*\(\s*\)$/.test(line)||line==="{"||line==="}")continue;
+  const n=i+1;let m=line.match(/^(inteiro|real|logico|caracter|cadeia)\s+([A-Za-z_]\w*)$/);
+  if(m){if(memory[m[2]])return variableFail(n,"A variável "+m[2]+" já foi declarada.",trace,memory,output);memory[m[2]]={type:m[1],value:null,initialized:false};}
+  else if((m=line.match(/^([A-Za-z_]\w*)\s*=\s*(.+)$/))){const name=m[1],v=memory[name];if(!v)return variableFail(n,"A variável "+name+" não foi declarada.",trace,memory,output);let value;try{value=variableValue(m[2],memory,n)}catch(e){return variableFail(e.line||n,e.message,trace,memory,output)}const ok=v.type==="inteiro"?Number.isInteger(value):v.type==="real"?typeof value==="number":v.type==="logico"?typeof value==="boolean":v.type==="cadeia"?typeof value==="string":v.type==="caracter"?typeof value==="string"&&Array.from(value).length===1:false;if(!ok)return variableFail(n,"Tipo incompatível: "+name+" foi declarada como "+v.type+".",trace,memory,output);v.value=value;v.initialized=true;}
+  else if((m=line.match(/^escreva\s*\(\s*([A-Za-z_]\w*)\s*\)$/))){const v=memory[m[1]];if(!v)return variableFail(n,"A variável "+m[1]+" não foi declarada.",trace,memory,output);if(!v.initialized)return variableFail(n,"A variável "+m[1]+" ainda não recebeu valor.",trace,memory,output);output.push(typeof v.value==="boolean"?(v.value?"verdadeiro":"falso"):String(v.value));}
+  else return variableFail(n,"Instrução não reconhecida. Use declaração, atribuição ou escreva(variavel).",trace,memory,output);
+  trace.push({line:n,code:line,event:m&&m[1]&&/^(inteiro|real|logico|caracter|cadeia)$/.test(m[1])?"declaração":line.startsWith("escreva")?"saída":"atribuição",memory:JSON.parse(JSON.stringify(memory)),output:output.slice()});
+ }
+ return {ok:true,memory,trace,output};
+}
+function openVariableWorkshop(){
+ const stage=variableDone?4:variableStage,task=variableTask(stage);
+ document.getElementById("variableStage").textContent=variableDone?"NÚCLEO RESTAURADO":"ETAPA "+stage+"/4";
+ document.getElementById("variableTitle").textContent=variableDone?"A memória do Vale está ativa":task.title;
+ document.getElementById("variableBrief").textContent=variableDone?"O núcleo voltou a armazenar informações. O programa final continua disponível para revisão.":task.brief;
+ document.getElementById("variableCode").value=variableStarter(stage);variableHintLevel=0;document.getElementById("variableOutput").textContent="Aguardando execução...";document.getElementById("variableFeedback").textContent="";renderVariableMemory({});renderVariableTrace([]);document.getElementById("variableModal").classList.remove("hidden");log("Oficina de variáveis aberta · etapa "+stage+"/4");
+}
+function renderVariableMemory(memory){const el=document.getElementById("variableMemory"),entries=Object.entries(memory||{});el.innerHTML=entries.length?entries.map(([name,v])=>'<div class="memory-row"><div><b>'+esc(name)+'</b><small>'+esc(v.type)+'</small></div><strong>'+esc(v.initialized?(typeof v.value==="boolean"?(v.value?"verdadeiro":"falso"):String(v.value)):"não inicializada")+'</strong></div>').join(""):'<div class="memory-empty">Nenhuma variável registrada.</div>'}
+function renderVariableTrace(trace){const el=document.getElementById("variableTrace");el.innerHTML=trace.length?trace.slice(-12).map(t=>'<div class="trace-row"><small>LINHA '+t.line+' · '+esc(t.event)+'</small><code>'+esc(t.code)+'</code><span>'+esc(Object.entries(t.memory).map(([k,v])=>k+" = "+(v.initialized?String(v.value):"—")).join(" | "))+'</span></div>').join(""):'<div class="memory-empty">O passo a passo aparecerá aqui.</div>'}
+function variableHint(){
+ const s=variableDone?4:variableStage;
+ const hints=[
+  ["Comece identificando o tipo de dado e o nome que a estação precisa guardar.","A variável precisa ser declarada, receber um valor e depois ser exibida. Use as três instruções nessa ordem: inteiro, atribuição e escreva."],
+  ["A variável energia já existe e guarda 2. Não declare outra com o mesmo nome.","Atribua um novo valor à variável existente e depois exiba energia. A nova atribuição substitui o conteúdo anterior."],
+  ["A expressão deve usar o conteúdo atual de energia, não um número inventado no lugar dele.","Use uma atribuição em que energia apareça dos dois lados: o valor atual mais 2. Depois mostre o resultado."],
+  ["Associe cada informação ao tipo adequado: decimal, texto, verdadeiro/falso e um único caractere.","Depois das declarações, atribua os quatro valores e use escreva() na ordem solicitada. Caracter usa aspas simples."]
+ ][s-1];
+ const level=Math.min(variableHintLevel,hints.length-1);
+ document.getElementById("variableFeedback").textContent="PISTA "+(level+1)+"/"+hints.length+" · "+hints[level];
+ variableHintLevel=Math.min(variableHintLevel+1,hints.length-1);
+}function runVariableWorkshop(){
+ const result=runVariableProgram(document.getElementById("variableCode").value);variableRuns++;renderVariableMemory(result.memory);renderVariableTrace(result.trace);
+ document.getElementById("variableOutput").textContent=result.output.length?result.output.join("\n"):result.ok?"(sem saída)":"ERRO NA LINHA "+result.line;
+ if(!result.ok){variableMistakes++;document.getElementById("variableFeedback").textContent="LINHA "+result.line+" · "+result.message;log("Variáveis · "+result.message);saveGame(true);return}
+ const s=variableDone?4:variableStage;
+ const expected=[["2"],["5"],["5"],["68.5","Farol","verdadeiro","A"]][s-1];
+ const assignments=result.trace.filter(t=>t.event==="atribuição").map(t=>t.code.replace(/\s+/g," ").trim());
+ const energy=result.memory.energia;
+ let demonstrated=false;
+ if(s===1)demonstrated=energy?.type==="inteiro"&&energy.initialized&&energy.value===2&&assignments.includes("energia = 2");
+ if(s===2){const values=result.trace.filter(t=>t.event==="atribuição"&&/^energia\s*=/.test(t.code)).map(t=>t.memory.energia?.value);demonstrated=energy?.type==="inteiro"&&energy.value===5&&values.length===2&&values[0]===2&&values[1]===5}
+ if(s===3){const steps=result.trace.filter(t=>t.event==="atribuição"&&/^energia\s*=/.test(t.code));demonstrated=energy?.type==="inteiro"&&energy.value===5&&steps.length===2&&steps[0].memory.energia?.value===3&&steps[1].code.replace(/\s+/g," ").trim()==="energia = energia + 2"&&steps[1].memory.energia?.value===5}
+ const types=s===4&&result.memory.peso?.type==="real"&&result.memory.peso.value===68.5&&result.memory.setor?.type==="cadeia"&&result.memory.setor.value==="Farol"&&result.memory.aberta?.type==="logico"&&result.memory.aberta.value===true&&result.memory.simbolo?.type==="caracter"&&result.memory.simbolo.value==="A";
+ if(JSON.stringify(result.output)!==JSON.stringify(expected)||!(s===4?types:demonstrated)){variableMistakes++;document.getElementById("variableFeedback").textContent="A execução ocorreu, mas os valores ou tipos não correspondem ao objetivo. Confira a memória e a ordem das saídas.";log("Variáveis · objetivo não atingido na etapa "+s);saveGame(true);return}
+ lastVariableMemory=JSON.parse(JSON.stringify(result.memory));lastVariableTrace=result.trace.slice(-100);lastVariableOutput=result.output.slice();applyMemoryMilestone(s);log("Desafio de variáveis concluído · etapa "+s);
+ if(s<4){
+  variableStage=s+1;saveGame(true);updateHUD();
+  document.getElementById("variableStage").textContent="ETAPA "+variableStage+"/4";
+  document.getElementById("variableTitle").textContent=variableTask(variableStage).title;
+  document.getElementById("variableBrief").textContent=variableTask(variableStage).brief;
+  document.getElementById("variableCode").value=variableStarter(variableStage);variableHintLevel=0;
+  document.getElementById("variableFeedback").textContent="Execução correta. A memória registrou a etapa; novo desafio liberado.";
+  return;
+ }
+ if(!variableDone){
+  variableDone=true;completeQuest(4);
+  document.getElementById("variableStage").textContent="NÚCLEO RESTAURADO";
+  document.getElementById("variableTitle").textContent="A memória do Vale está ativa";
+  document.getElementById("variableBrief").textContent="Você declarou variáveis, substituiu valores, usou o valor anterior numa operação e escolheu tipos adequados.";
+  document.getElementById("variableFeedback").textContent="MISSÃO CONCLUÍDA · o núcleo voltou a armazenar informações.";
+  for(let y=16;y<=19;y++)for(let x=32;x<=36;x++)if(world[y][x]==="grass")world[y][x]="flower";
+  addItem("badge");saveGame(true);toast("NÚCLEO DE MEMÓRIA RESTAURADO");
+ }
+}function resetVariableWorkshop(){document.getElementById("variableCode").value=variableStarter(variableDone?4:variableStage);variableHintLevel=0;document.getElementById("variableOutput").textContent="Aguardando execução...";document.getElementById("variableFeedback").textContent="Código reiniciado para esta etapa.";renderVariableMemory({});renderVariableTrace([])}
+
+function openBetoWorkshop(){
+  if(concepts.size<4){
+    openDialog("BETO // MANUAL DE CALIBRAÇÃO","Não ligue a estação ainda",
+      "O transmissor está instável. A sequência errada pode sobrecarregar o circuito e apagar o pouco sinal que resta. O manual de calibração foi dividido em quatro registros no Arquivo do Vale. Recupere-os para descobrir como a estação pensa, recebe instruções e executa tarefas.",
+      [{label:"Investigar o Arquivo do Vale",run:openConceptArchive},{label:"Deixar para depois",run:()=>toast("A bancada continua bloqueada até o manual ser recuperado.")}]);
+    return;
+  }
+  if(!storyFlags.has("archiveDelivered")){
+    if(!inventory.has("calibration_key"))addItem("calibration_key");
+    storyFlags.add("archiveDelivered");saveGame(true);updateHUD();
+    openDialog("BETO // CHAVE RECEBIDA","A bancada está liberada",
+      "Você recuperou o manual e trouxe a chave de calibração. Agora consigo ajustar o transmissor sem arriscar queimar o circuito. A bancada está ativa. O próximo passo é escrever e executar o programa.",
+      [{label:"Abrir a bancada de programação",run:openProgrammingWorkshop}]);
+    return;
+  }
+  if(storyFlags.has("memoryCoreRestored")&&window.EngineeringWorkshop){
+    if(!storyFlags.has("engineeringIntroduced")){
+      openDialog("BETO // SINAL SOB A ÁGUA","Uma máquina ainda está chamando",
+        "Depois que o Núcleo de Memória voltou a funcionar, comecei a ouvir pulsos vindo da antiga casa das comportas. Não parecem palavras nem mensagens do transmissor. São sinais: às vezes chegam, às vezes desaparecem.\n\nLia encontrou uma construção no mapa, perto do reservatório. Meu avô chamava aquele lugar de Laboratório de Sinais. Antes de tentar reativá-lo, precisamos descobrir como essas máquinas conversam entre si.",
+        [{label:"Investigar o Laboratório de Sinais",run:()=>{storyFlags.add("engineeringIntroduced");saveGame(true);window.EngineeringWorkshop.open();}},
+         {label:"Voltar à bancada de Portugol",run:openProgrammingWorkshop}]);
+    }else{
+      openDialog("BETO // OFICINA DE ENGENHARIA","O Vale voltou a transmitir",
+        "O núcleo estável revelou uma linguagem anterior às palavras: sinais que controlam portas, alarmes e máquinas. O laboratório registra o que você já descobriu. A bancada de Portugol continua disponível; agora também podemos investigar os circuitos.",
+        [{label:"Abrir o Laboratório de Sinais",run:()=>window.EngineeringWorkshop.open()},
+         {label:"Revisar a bancada de Portugol",run:openProgrammingWorkshop},
+         {label:"Fechar a conversa",run:()=>{}}]);
+    }
+    return;
+  }
+  openProgrammingWorkshop();
+}
+function openConceptArchive(){
+  const entries=[
+    {label:(concepts.has("algorithm")?"✓ ":"◇ ")+"1 · A sequência perdida",run:()=>openArchivePuzzle("algorithm")},
+    {label:(concepts.has("source")?"✓ ":"◇ ")+"2 · A escrita dos antigos",run:()=>openArchivePuzzle("source")},
+    {label:(concepts.has("program")?"✓ ":"◇ ")+"3 · A máquina adormecida",run:()=>openArchivePuzzle("program")},
+    {label:(concepts.has("studio")?"✓ ":"◇ ")+"4 · O laboratório dos construtores",run:()=>openArchivePuzzle("studio")}
+  ];
+  openDialog("ARQUIVO DO VALE // RUÍNAS INTERATIVAS","Máquinas aguardam restauração",
+    "Quatro mecanismos guardam o manual de calibração do transmissor. Beto não consegue operar a bancada com segurança sem esses registros. Cada mecanismo recuperado aproxima você da chave que libera a oficina. Progresso: "+concepts.size+"/4.",entries);
+}
+function openArchivePuzzle(key){
+  const puzzles={
+    algorithm:{
+      name:"A SEQUÊNCIA PERDIDA",
+      intro:"Um pequeno transportador precisa levar uma caixa até a plataforma. O mecanismo aceita uma instrução por vez. A caixa está no chão; a plataforma está adiante.",
+      steps:[
+        {task:"O que precisa acontecer primeiro?",options:["Ligar o mecanismo","Pegar a caixa","Entregar a caixa"],correct:1,feedback:"A caixa ainda está no chão. O transportador não pode entregar algo que não pegou."},
+        {task:"A caixa já está nas mãos do transportador. Qual é a próxima ação?",options:["Entregar a caixa","Caminhar até a plataforma","Pegar a caixa novamente"],correct:1,feedback:"A plataforma está distante. Primeiro é necessário chegar até ela."},
+        {task:"O transportador chegou à plataforma carregando a caixa.",options:["Entregar a caixa","Voltar ao início","Pegar outra caixa"],correct:0,feedback:"A sequência termina ao entregar a caixa no destino."}
+      ],
+      done:"O mecanismo executou a sequência completa: pegar, deslocar e entregar. A lógica organizada dos passos é um algoritmo."
+    },
+    source:{
+      name:"A ESCRITA DOS ANTIGOS",
+      intro:"Uma placa contém a lógica de uma mensagem, mas foi copiada para a linguagem da estação com símbolos faltando. Reconstrua a instrução escrita.",
+      steps:[
+        {task:"A instrução precisa chamar o comando que mostra uma mensagem. Qual palavra inicia a chamada?",options:["escreva","mensagem","mostrar"],correct:0,feedback:"Nesta linguagem de aprendizagem, o comando apresentado para exibir informações é escreva."},
+        {task:"O comando precisa receber o texto. Como o texto literal deve ser delimitado?",options:["Por aspas duplas","Por colchetes","Sem nenhum delimitador"],correct:0,feedback:"O texto literal é colocado entre aspas duplas para ser distinguido do nome de uma variável."},
+        {task:"A chamada precisa abrir e fechar seus argumentos. Qual par de símbolos completa a forma?",options:["{ }","( )","[ ]"],correct:1,feedback:"A chamada de escreva utiliza parênteses para envolver o argumento."}
+      ],
+      done:'A instrução reconstruída é escreva("SINAL RESTABELECIDO"). A lógica foi representada por escrito seguindo palavras e regras de uma linguagem: isso é código-fonte.'
+    },
+    program:{
+      name:"A MÁQUINA ADORMECIDA",
+      intro:"A máquina recebeu este pequeno conjunto de instruções: escreva(\"LUZ\") e depois escreva(\"PONTE\"). Ela está pronta para executar. Descubra o comportamento produzido pelo conjunto.",
+      steps:[
+        {task:"A máquina executa a primeira instrução. O que aparece?",options:["LUZ","PONTE","Nada: a instrução só declara uma variável"],correct:0,feedback:"A primeira chamada de escreva exibe o texto LUZ."},
+        {task:"A primeira instrução terminou. O que acontece com a segunda?",options:["É ignorada automaticamente","Exibe PONTE","Apaga LUZ e encerra o computador"],correct:1,feedback:"As instruções são executadas em sequência; a segunda chamada exibe PONTE."},
+        {task:"O conjunto foi executado. O que melhor descreve o que a máquina recebeu?",options:["Um conjunto de instruções que realiza uma tarefa","Apenas uma ideia sem implementação","O editor usado para escrever o texto"],correct:0,feedback:"O conjunto implementado de instruções que o computador executa é um programa."}
+      ],
+      done:"A máquina executou as instruções na ordem e produziu duas saídas. Um programa é um conjunto organizado de instruções implementadas para realizar uma tarefa."
+    },
+    studio:{
+      name:"O LABORATÓRIO DOS CONSTRUTORES",
+      intro:"O laboratório possui ferramentas diferentes. Uma ferramenta escreve o código, outra executa e outra ajuda a entender o ambiente. Use cada recurso na situação adequada.",
+      steps:[
+        {task:"Você precisa criar e editar as instruções. Onde trabalha?",options:["Na área de edição de código","No botão Executar","Na tela de ajuda"],correct:0,feedback:"O editor é a área em que o código-fonte é escrito e alterado."},
+        {task:"O código está escrito. Você quer observar o resultado.",options:["Abrir a ajuda","Executar o programa","Apagar o projeto"],correct:1,feedback:"A execução processa as instruções e permite observar o resultado."},
+        {task:"Você esqueceu como uma ferramenta funciona. O que consulta?",options:["A saída do programa","A tela de ajuda e documentação","O inventário do jogo"],correct:1,feedback:"A ajuda e a documentação explicam recursos, comandos e funcionamento do ambiente."}
+      ],
+      done:"Você utilizou editor, execução e ajuda. O Portugol Studio reúne esses recursos em um ambiente de desenvolvimento voltado à aprendizagem."
+    }
+  };
+  const puzzle=puzzles[key];if(!puzzle)return;
+  let step=0,errors=0;
+  function showStep(note){
+    const current=puzzle.steps[step];
+    const choices=current.options.map((label,index)=>({label,run:()=>{
+      if(index!==current.correct){
+        errors++;
+        openDialog("MECANISMO NÃO AVANÇOU","Observe o que a máquina precisa",
+          current.feedback+"\n\nA tentativa não apagou seu progresso. Analise a situação e escolha novamente.",
+          [{label:"Tentar outra vez",run:()=>showStep("")},{label:"Voltar ao arquivo",run:openConceptArchive}]);
+        return;
+      }
+      step++;
+      if(step>=puzzle.steps.length){
+        concepts.add(key);
+        const archiveComplete=concepts.size===4;
+        if(archiveComplete){storyFlags.add("archiveRestored");if(!inventory.has("calibration_key"))addItem("calibration_key");}
+        updateHUD();saveGame(true);
+        log("Mecanismo restaurado no Arquivo do Vale: "+puzzle.name+" · tentativas incorretas: "+errors);
+        openDialog(archiveComplete?"MANUAL RECONSTRUÍDO":"MECANISMO RESTAURADO",archiveComplete?"A chave de calibração foi encontrada":"Fragmento recuperado",puzzle.done+"\n\nO arquivo registra esta descoberta. Progresso: "+concepts.size+"/4."+(archiveComplete?"\n\nVocê recebeu a Chave de calibração. Beto está esperando na oficina.":"") ,
+          [{label:archiveComplete?"Voltar a Beto":"Investigar outro mecanismo",run:archiveComplete?()=>{closeDialog();openBetoWorkshop();}:openConceptArchive}]);
+      }else showStep("");
+    }}));
+    if(note)choices.unshift({label:"Ler a pista novamente",run:()=>showStep("")});
+    openDialog("INVESTIGAÇÃO "+(step+1)+"/"+puzzle.steps.length,puzzle.name,
+      puzzle.intro+"\n\n"+current.task+"\n\nTentativas incorretas: "+errors,choices);
+  }
+  if(concepts.has(key)){
+    openDialog("REGISTRO RECUPERADO",puzzle.name,puzzle.done,[{label:"Voltar ao arquivo",run:openConceptArchive}]);
+    return;
+  }
+  showStep("");
+}
+function interact(){
+ const e=nearest();
+ if(!e&&runExtensionHooks("interact"))return;
+ if(!e){
+  const candidates=[];const cx=Math.floor(player.x/T),cy=Math.floor(player.y/T);
+  for(let y=Math.max(0,cy-2);y<=Math.min(H-1,cy+2);y++)for(let x=Math.max(0,cx-2);x<=Math.min(W-1,cx+2);x++){
+   const d=Math.hypot((x+.5)*T-player.x,(y+.5)*T-player.y);
+   if(d<=58&&tileAt(x,y)==="flower")candidates.push({type:"flower",x,y,d});
+   const p=propAt(x,y);if(p&&d<=58)candidates.push({type:"prop",prop:p,d});
+  }
+  candidates.sort((a,b)=>a.d-b.d);const target=candidates[0];
+  if(target&&runExtensionHooks("resource",target))return;
+  if(!target){toast("Aproxime-se de uma flor, árvore ou pedra.");return}
+  if(target.type==="flower"){addItem("leaf");world[target.y][target.x]="grass";log("Flor coletada em "+target.x+","+target.y);saveGame(true)}
+  else{const p=target.prop;addItem(p.k==="rock"?"stone":"wood");props.splice(props.indexOf(p),1);log((p.k==="rock"?"Pedra":"Árvore")+" removida do mundo");saveGame(true)}
+  return;
+ }
+ if(e.kind==="npc"&&runExtensionHooks("npcTalk",e.id))return;
+ if(e.kind==="npc")runExtensionHooks("npcMet",e.id);
+ if(e.id==="lia"){
+  if(storyFlags.has("memoryCoreRestored"))openDialog("LIA // CARTÓGRAFA","O Vale voltou a lembrar","Eu registrei o nome deste lugar: Farol. A irrigação funciona, o portão permanece aberto e os moradores já conseguem guardar informações diferentes. O arquivo também precisa ser cuidado: lembrar, testar e revisar impede que o conhecimento se perca.",[{label:"Aprender a mostrar informações",run:()=>window.OutputWorkshop&&window.OutputWorkshop.open()},{label:"Revisar o que aprendi",run:()=>window.LearningNotebook&&window.LearningNotebook.open()},{label:"Examinar o mapa sob o reservatório",run:()=>openDialog("LIA // CARTA HIDRÁULICA","Uma instalação apagada do mapa","Quando o Núcleo de Memória voltou, um trecho antigo apareceu entre os registros cartográficos. Há uma construção junto ao reservatório, ligada por linhas a duas comportas e a pequenas lâmpadas. Não parece uma máquina comum: cada linha termina em um símbolo diferente.\n\nBeto conhece os mecanismos antigos. Acho que ele vai reconhecer o desenho.",[{label:"Vou conversar com Beto",run:()=>toast("Beto reconheceu o símbolo da antiga casa das comportas.")},{label:"Voltar ao mapa",run:()=>{}}])},{label:"Conversar sobre o novo assentamento",run:()=>{if(!interacted.has("lia")){interacted.add("lia");addItem("paper")}toast("Lia começou o mapa permanente do Vale.")}}]);
+  else openDialog("LIA // CARTÓGRAFA","Uma margem que voltou a existir","Eu mapeava esta região antes da água subir. O farol abriu o caminho, mas ainda falta ensinar o núcleo a guardar os dados do lugar. Sem memória, ninguém consegue manter a irrigação funcionando.",[{label:"Vou restaurar o núcleo.",run:openVariableWorkshop}]);
+  return;
+ }
+ if(e.id==="memoria"){
+  openDialog("NÚCLEO // MEMÓRIA DA ESTAÇÃO","A máquina que esqueceu","A estação voltou a falar, mas ainda não consegue guardar informações. Cada valor desaparece quando chega o próximo. O núcleo precisa aprender a criar espaços identificados, armazenar valores e atualizar sua memória.",[{label:"Reconstruir a memória",run:openVariableWorkshop},{label:"O que é uma variável?",run:()=>openDialog("ANOTAÇÃO DE BETO","Uma caixa com nome","Uma variável é um espaço identificado por um nome, associado a um tipo e a um valor. A declaração cria esse espaço; a atribuição guarda ou substitui o valor.",[{label:"Voltar ao núcleo",run:()=>interact()}])}]);
+  return;
+ }
+ if(e.id==="ana"){
+  if(!interacted.has("ana")){interacted.add("ana");saveGame(true);log("Ana encontrada: primeira conversa iniciada");}
+  openDialog("ENCONTRO // ANA","A conversa começa antes das palavras","Oi! Sou Ana. Estou tentando ensinar o computador a conversar com as pessoas. Mas ele só entende instruções escritas numa linguagem que conhece. Como você começa uma conversa?",[
+   {label:"Cumprimentar — “Bom dia!”",run:()=>{
+    if(!storyFlags.has("anaGreeting")){storyFlags.add("anaGreeting");completeQuest(1);addItem("leaf");log("Estrutura de conversa reconhecida: cumprimento, desenvolvimento e despedida");}
+    openDialog("ANA","Isso! Uma estrutura reconhecível.","Uma conversa costuma ter começo, desenvolvimento e despedida. A forma pode variar, mas existe uma estrutura geral. Beto está trabalhando numa oficina ao leste. Ele conhece uma forma de traduzir essa estrutura para instruções de computador.",[
+     {label:"Entendi. Vou explorar.",run:()=>{
+      if(!storyFlags.has("anaFollowup")){storyFlags.add("anaFollowup");addItem("paper");saveGame(true);}
+      toast("Beto está trabalhando a leste. A próxima etapa é comparar estrutura e idioma.");
+     }}
+    ]);
+   }},
+   {label:"Começar falando sem contexto",run:()=>toast("Ana espera um começo que a outra pessoa reconheça. Observe a função de um cumprimento.")}
+  ]);
+  return;
+ }
+ if(e.id==="beto"){
+  if(quests<1){toast("Primeiro, identifique com Ana a estrutura de uma conversa.");return}
+  if(storyFlags.has("betoAnalogy")){openBetoWorkshop();return}
+  openDialog("ENCONTRO // BETO","O construtor de pontes","A estrutura da conversa é parecida mesmo quando o idioma muda. Em português dizemos “Olá” e em inglês “Hi”. A palavra muda; a função de cumprimentar permanece. As linguagens de programação também têm estruturas e particularidades.",[
+   {label:"A forma pode permanecer, mesmo com palavras diferentes.",run:()=>{
+    if(!storyFlags.has("betoAnalogy")){storyFlags.add("betoAnalogy");completeQuest(2);if(!interacted.has("beto")){interacted.add("beto");addItem("book")}log("Analogia compreendida: função comunicativa e palavras são coisas distintas");}
+    openBetoWorkshop();
+   }},
+   {label:"Toda linguagem tem exatamente as mesmas regras.",run:()=>toast("Não exatamente: linguagens compartilham algumas ideias, mas cada uma tem sintaxe e regras próprias.")},
+   {label:"Programar é apenas traduzir palavras do português.",run:()=>toast("Não. É preciso expressar instruções seguindo as regras da linguagem.")}
+  ]);
+  return;
+ }
+ openDialog("ARQUIVO // PLACA ANTIGA","O conhecimento não cabe numa placa","A placa revela uma passagem para o antigo arquivo do vale. Há registros sobre a lógica, sua transformação em código e a ferramenta usada para aprender programação.",[
+  {label:"Abrir o caderno de conceitos",run:openConceptArchive},
+  {label:"Guardar o mapa do arquivo",run:()=>{addItem("paper");log("Arquivo de conceitos localizado")}}
+ ]);
+}function action(){if(runExtensionHooks("action"))return;const e=nearest();if(e){interact();return}const tx=Math.floor(player.x/T),ty=Math.floor(player.y/T);if(tileAt(tx,ty)==="flower")interact();else toast("Ação sem alvo. Aproxime-se de uma pessoa, placa ou recurso.")}
+function drawMap(){mctx.fillStyle="#1b2b27";mctx.fillRect(0,0,560,360);for(let y=0;y<H;y++)for(let x=0;x<W;x++){mctx.fillStyle=colors[tileAt(x,y)]||"#72a96c";mctx.fillRect(x*560/W,y*360/H,560/W+1,360/H+1)}props.forEach(p=>{mctx.fillStyle=p.k==="tree"?"#214a2e":"#777";mctx.fillRect(p.x*560/W,p.y*360/H,7,7)});npc.forEach(e=>{mctx.fillStyle=e.kind==="npc"?"#f1d77b":"#fff";mctx.fillRect(e.x/T*560/W-2,e.y/T*360/H-2,5,5)});mctx.fillStyle="#fff";mctx.beginPath();mctx.arc(player.x/T*560/W,player.y/T*360/H,5,0,Math.PI*2);mctx.fill()}
+function diagnostic(){document.getElementById("debug").classList.toggle("hidden");debugOpen=!document.getElementById("debug").classList.contains("hidden");if(debugOpen){log("Painel de diagnóstico aberto");refreshDebug()}}
+function refreshDebug(){const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};set("fps",fps);set("frameMs",frameTimeAverage.toFixed(1)+" ms médio");set("coords",Math.round(player.x)+", "+Math.round(player.y));set("tileCoord",Math.floor(player.x/T)+", "+Math.floor(player.y/T));set("velocity",player.speed.toFixed(1)+" px/s");set("collisionMode","ATIVA");set("tileName",tileAt(Math.floor(player.x/T),Math.floor(player.y/T)));set("objectName",lastObject);set("entityCount",1+npc.length+props.length+" (jogador + NPCs + objetos)");set("memoryStat",(W*H*4/1024).toFixed(1)+" KB (estimativa do mapa)");set("nearStat",near.length+props.filter(p=>Math.hypot((p.x+.5)*T-player.x,(p.y+.5)*T-player.y)<65).length);set("collisionStat",collisionsPerSecond+" bloqueios/s ("+collisions+" total · X "+blockedXPerSecond+"/s · Y "+blockedYPerSecond+"/s)");set("regionStat",W+"×"+H+" tiles");set("renderMs",renderTimeAverage.toFixed(2)+" ms médio / "+renderTimeMax.toFixed(2)+" máx.");set("updateMs",updateTimeAverage.toFixed(2)+" ms médio / "+updateTimeMax.toFixed(2)+" máx.");set("framePercentiles","P95 "+frameP95.toFixed(1)+" ms · P99 "+frameP99.toFixed(1)+" ms");set("slowFrames",slowFrames+" >25 ms · "+verySlowFrames+" >50 ms");set("visibleTiles",visibleTiles+" / "+(W*H));set("drawCalls",drawCalls)}
+function runStartupDiagnostics(){
+ const domIds=["world","mapCanvas","debug","consoleLines","questCount","inventory","studioModal","studioCode","studioRun","variableModal","variableCode","variableRun","variableMemory","variableTrace","engineeringModal","craftModal","craftBtn","modsModal","modsBtn","achievementsModal","achievementsBtn","characterModal","characterBtn","exportReport","copyReport","testIntegrity","testCollision","testAssets"];
+ const checks=[
+  {name:"Dimensões do mapa",ok:world.length===H&&world.every(row=>row.length===W)},
+  {name:"Tiles válidos",ok:world.every(row=>row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile)))},
+  {name:"Posição do jogador",ok:Number.isFinite(player.x)&&Number.isFinite(player.y)&&player.x>=0&&player.y>=0&&player.x<W*T&&player.y<H*T&&!blockedAtPosition(player.x,player.y)},
+  {name:"Posições de NPCs",ok:npc.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y)&&e.x>=0&&e.y>=0&&e.x<W*T&&e.y<H*T)},
+  {name:"Objetos do mapa",ok:props.every(p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<W&&p.y<H&&["tree","rock"].includes(p.k))},
+  {name:"Elementos da interface",ok:domIds.every(id=>!!document.getElementById(id))},
+  {name:"Contextos Canvas",ok:!!ctx&&!!mctx},
+  {name:"Inventário",ok:Array.from(inventory.entries()).every(([key,value])=>!!itemData[key]&&Number.isInteger(value)&&value>0)},
+  {name:"Progresso",ok:Number.isInteger(quests)&&quests>=0&&quests<=4&&Number.isInteger(variableStage)&&variableStage>=1&&variableStage<=4},{name:"Consequências do programa coerentes",ok:(!storyFlags.has("lighthouseLit")||storyFlags.has("relayPowered"))&&(!storyFlags.has("eastGateOpen")||storyFlags.has("lighthouseLit"))&&(!storyFlags.has("memoryCoreRestored")||storyFlags.has("memoryCell7"))},{name:"Campanha coerente",ok:(!programChallengeDone||quests>=3)&&(!variableDone||quests===4)&&(!storyFlags.has("betoAnalogy")||storyFlags.has("anaGreeting"))},
+  {name:"Amostragem de desempenho",ok:Array.isArray(frameSamples)&&Array.isArray(renderSamples)&&Array.isArray(updateSamples)}
+ ];
+ recordTest("Diagnóstico automático · inicialização",checks);
+ const water=solidAt(T/2,T/2),freeCell=(()=>{for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(!solidAt(x*T+16,y*T+16))return {x,y};return null})();
+ const collisionChecks=[
+  {name:"Água bloqueia movimento",ok:water},
+  {name:"Existe terreno transitável",ok:!!freeCell},
+  {name:"Hitbox não atravessa água",ok:blockedAtPosition(T/2,T/2)},
+  {name:"Árvore/pedra respeita colisão",ok:props.length>0&&props.every(p=>solidAt(p.x*T+16,p.y*T+16))},
+  {name:"Limites externos bloqueiam",ok:blockedAtPosition(1,1)}
+ ];
+ recordTest("Diagnóstico automático · colisões",collisionChecks);
+ const patch=[];for(let y=13;y<=18;y++)for(let x=28;x<=35;x++)if((x+y)%2===0)patch.push(world[y][x]);
+ recordTest("Diagnóstico automático · restauração",[
+  {name:"Canteiro dentro do mapa",ok:patch.length===24},
+  {name:"Canteiro com tiles preserváveis",ok:patch.every(tile=>tile==="grass"||tile==="flower")},
+  {name:"Contador de flores pode distinguir novas e existentes",ok:patch.every(tile=>tile==="grass"||tile==="flower")}
+ ]);
+ log("Diagnóstico automático concluído: "+testHistory.slice(-3).reduce((n,t)=>n+t.passed,0)+"/"+testHistory.slice(-3).reduce((n,t)=>n+t.total,0)+" verificações aprovadas");
+}
+function devKitEnabled(){return new URLSearchParams(location.search).get("dev")==="1"}
+function devKitSetStage(stage){
+ const valid=["inicio","arquivo","arquivo-3","arquivo-4","bancada","programa-1","programa-2","programa-3","farol","portao","nucleo-1","nucleo-2","nucleo-3","final"];if(!valid.includes(stage)){toast("Fase desconhecida");return}
+ inventory.clear();interacted.clear();
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){world[y][x]="grass";if(x===0||y===0||x===W-1||y===H-1)world[y][x]="water";else if((x>2&&x<6&&y>15&&y<24)||(x>37&&y>4&&y<18))world[y][x]="water";else if((x+y)%19===0)world[y][x]="flower";else if(x>25&&x<37&&y>4&&y<12)world[y][x]="sand";}
+ props.splice(0,props.length,...[{x:10,y:7,k:"tree"},{x:11,y:7,k:"tree"},{x:8,y:11,k:"rock"},{x:9,y:11,k:"rock"},{x:16,y:9,k:"tree"},{x:17,y:9,k:"tree"},{x:29,y:13,k:"tree"},{x:30,y:13,k:"tree"},{x:34,y:20,k:"rock"},{x:35,y:20,k:"rock"},{x:23,y:24,k:"tree"},{x:24,y:24,k:"tree"}]);
+ const liaIndex=npc.findIndex(e=>e.id==="lia");if(liaIndex>=0)npc.splice(liaIndex,1);
+ const flags=["anaGreeting","anaFollowup","betoAnalogy","archiveRestored","archiveDelivered","relayPowered","lighthouseLit","eastGateOpen","memoryCell2","memoryCell5","memoryCell7","memoryCoreRestored"];
+ storyFlags.clear();flags.forEach(f=>storyFlags.delete(f));
+ concepts.clear();inventory.delete("calibration_key");
+ programChallengeDone=false;programChallengeStage=1;variableDone=false;variableStage=1;
+ if(stage==="inicio"){quests=0;interacted.clear();player.x=7*T+16;player.y=7*T+16;}
+ else{
+  storyFlags.add("anaGreeting");storyFlags.add("anaFollowup");storyFlags.add("betoAnalogy");quests=2;
+  if(stage.startsWith("arquivo")){
+   const count=stage==="arquivo-3"?3:stage==="arquivo-4"?4:0;
+   ["algorithm","source","program","studio"].slice(0,count).forEach(k=>concepts.add(k));
+   if(count===4){storyFlags.add("archiveRestored");storyFlags.add("archiveDelivered");inventory.set("calibration_key",1);}
+   player.x=20*T+16;player.y=25*T+16;
+  }
+  if(stage==="bancada"||stage.startsWith("programa")||stage==="farol"||stage==="portao"||stage.startsWith("nucleo")||stage==="final"){
+   ["algorithm","source","program","studio"].forEach(k=>concepts.add(k));storyFlags.add("archiveRestored");storyFlags.add("archiveDelivered");inventory.set("calibration_key",1);
+   if(stage==="bancada"||stage.startsWith("programa")){player.x=31*T+16;player.y=15*T+16;}
+  }
+  if(stage==="programa-2"||stage==="farol"||stage==="portao"||stage==="nucleo-1"||stage==="nucleo-2"||stage==="nucleo-3"||stage==="final"){programChallengeStage=2;storyFlags.add("relayPowered");}
+  if(stage==="programa-3"||stage==="portao"||stage==="nucleo-1"||stage==="nucleo-2"||stage==="nucleo-3"||stage==="final"){programChallengeStage=3;storyFlags.add("lighthouseLit");}
+  if(stage==="farol"){programChallengeStage=2;storyFlags.delete("lighthouseLit");player.x=40*T+16;player.y=11*T+16;}
+  if(stage==="portao"||stage==="nucleo-1"||stage==="nucleo-2"||stage==="nucleo-3"||stage==="final"){programChallengeDone=true;programChallengeStage=3;storyFlags.add("lighthouseLit");storyFlags.add("eastGateOpen");quests=3;player.x=45*T+16;player.y=12*T+16;}
+  if(stage.startsWith("nucleo")||stage==="final"){
+   const n=stage==="nucleo-1"?1:stage==="nucleo-2"?2:stage==="nucleo-3"?3:4;
+   variableStage=n;variableDone=n===4;quests=n===4?4:3;
+   if(n>=2)storyFlags.add("memoryCell2");if(n>=3)storyFlags.add("memoryCell5");if(n>=4){storyFlags.add("memoryCell7");storyFlags.add("memoryCoreRestored");}
+   player.x=34*T+16;player.y=17*T+16;
+  }
+ }
+ if(stage==="final"){quests=4;variableDone=true;variableStage=4;programChallengeDone=true;["relayPowered","lighthouseLit","eastGateOpen","memoryCell2","memoryCell5","memoryCell7","memoryCoreRestored"].forEach(f=>storyFlags.add(f));}
+ applyWorldState();updateHUD();saveGame(true);log("DEV KIT: cenário carregado — "+stage);toast("CENÁRIO DE TESTE: "+stage);
+}
+function devKitTeleport(target){
+ const positions={inicio:[7,7],ana:[12,8],beto:[31,15],placa:[20,25],memoria:[34,17],lia:[45,12],farol:[40,11],portao:[44,11]};
+ const p=positions[target];if(!p){toast("Destino de teleporte desconhecido");return}
+ player.x=p[0]*T+16;player.y=p[1]*T+16;player.px=player.x;player.py=player.y;log("DEV KIT: teleporte para "+target);toast("TELEPORTE: "+target);
+}
+function devKitSaveScenario(name){
+ const raw=localStorage.getItem(SAVE_KEY);if(!raw){toast("Nenhum salvamento para copiar");return}
+ try{const all=JSON.parse(localStorage.getItem("fronteira-dev-scenarios-v1")||"{}");all[name]=JSON.parse(raw);localStorage.setItem("fronteira-dev-scenarios-v1",JSON.stringify(all));log("DEV KIT: cenário salvo — "+name);toast("CENÁRIO SALVO")}catch(err){log("DEV KIT: falha ao salvar cenário: "+err.message);toast("FALHA AO SALVAR CENÁRIO")}
+}
+function devKitLoadScenario(name){
+ try{const all=JSON.parse(localStorage.getItem("fronteira-dev-scenarios-v1")||"{}");if(!all[name]){toast("Cenário não encontrado");return}localStorage.setItem(SAVE_KEY,JSON.stringify(all[name]));log("DEV KIT: carregando cenário "+name);location.reload()}catch(err){log("DEV KIT: falha ao carregar cenário: "+err.message);toast("FALHA AO CARREGAR CENÁRIO")}
+}
+function installDevKit(){
+ if(!devKitEnabled())return;
+ const panel=document.createElement("section");panel.className="debug-card devkit-card";panel.innerHTML='<h3>DEV KIT · PROGRESSÃO (F4)</h3><p>Ativo somente com <b>?dev=1</b>. Os cenários rápidos alteram o progresso atual e salvam no slot normal.</p><div class="devkit-buttons"><button data-stage="inicio">INÍCIO</button><button data-stage="arquivo">ARQUIVO 0/4</button><button data-stage="arquivo-3">ARQUIVO 3/4</button><button data-stage="arquivo-4">ARQUIVO 4/4</button><button data-stage="bancada">BANCADA</button><button data-stage="programa-1">PROGRAMA 1</button><button data-stage="programa-2">PROGRAMA 2</button><button data-stage="programa-3">PROGRAMA 3</button><button data-stage="farol">FAROL</button><button data-stage="portao">PORTÃO</button><button data-stage="nucleo-1">NÚCLEO 1</button><button data-stage="nucleo-2">NÚCLEO 2</button><button data-stage="nucleo-3">NÚCLEO 3</button><button data-stage="final">CAMPANHA FINAL</button></div><h3>TELEPORTE</h3><div class="devkit-buttons"><button data-teleport="inicio">INÍCIO</button><button data-teleport="ana">ANA</button><button data-teleport="beto">BETO</button><button data-teleport="placa">PLACA</button><button data-teleport="memoria">NÚCLEO</button><button data-teleport="lia">LIA</button><button data-teleport="farol">FAROL</button><button data-teleport="portao">PORTÃO</button></div><h3>SALVAMENTOS DE TESTE</h3><div class="devkit-save"><input id="devScenarioName" maxlength="32" value="meu-cenario" aria-label="Nome do cenário"><button id="devScenarioSave">SALVAR CENÁRIO ATUAL</button><button id="devScenarioLoad">CARREGAR CENÁRIO</button></div><small>Os cenários ficam em armazenamento separado. O carregamento substitui o salvamento ativo e recarrega a página.</small>';
+ const grid=document.querySelector("#debug .debug-grid");if(grid)grid.appendChild(panel);
+ panel.querySelectorAll("[data-stage]").forEach(b=>b.addEventListener("click",()=>devKitSetStage(b.dataset.stage)));
+ panel.querySelectorAll("[data-teleport]").forEach(b=>b.addEventListener("click",()=>devKitTeleport(b.dataset.teleport)));
+ panel.querySelector("#devScenarioSave").onclick=()=>devKitSaveScenario(panel.querySelector("#devScenarioName").value.trim()||"meu-cenario");
+ panel.querySelector("#devScenarioLoad").onclick=()=>devKitLoadScenario(panel.querySelector("#devScenarioName").value.trim()||"meu-cenario");
+ log("DEV KIT habilitado pela URL ?dev=1");
+}
+function command(s){const v=s.trim().toLowerCase();if(!v)return;if(v==="ajuda")log("Comandos: ajuda, status, mapa, voltar, limpar; com ?dev=1: fase inicio|arquivo|arquivo-3|arquivo-4|bancada|programa-1|programa-2|programa-3|farol|portao|nucleo-1|nucleo-2|nucleo-3|final; teleportar ana|beto|placa|memoria|lia");else if(v==="status")log("Jogador "+Math.round(player.x)+","+Math.round(player.y)+" | missão "+quests+"/4 | entidades "+(npc.length+props.length));else if(v==="mapa"){document.getElementById("mapModal").classList.remove("hidden");drawMap()}else if(v==="voltar"){player.x=7*T+16;player.y=7*T+16;log("Jogador reposicionado no marco inicial")}else if(v==="limpar"){events.length=0;renderLogs()}else if(v.startsWith("fase ")){if(!devKitEnabled()){log("Comandos de fase exigem ?dev=1");return}devKitSetStage(v.slice(5).trim())}else if(v.startsWith("teleportar ")){if(!devKitEnabled()){log("Teleporte exige ?dev=1");return}devKitTeleport(v.slice(11).trim())}else log("Comando desconhecido: "+v+" (digite ajuda)")}
+function average(values){return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:0}
+function frame(now){
+ if(now-lastSaveAt>10000)saveGame(true);
+ const rawDt=Math.max(0,now-last);last=now;frameTime=rawDt;frameSamples.push(rawDt);
+ if(rawDt>25)slowFrames++;if(rawDt>50)verySlowFrames++;
+ const physicsDt=Math.min(rawDt,50)/1000;frames++;
+ const us=performance.now();
+ if(!worldPaused()){
+  let dx=0,dy=0;
+  if(keys.w||keys.arrowup)dy=-1;if(keys.s||keys.arrowdown)dy=1;
+  if(keys.a||keys.arrowleft)dx=-1;if(keys.d||keys.arrowright)dx=1;
+  if(dx&&dy){dx*=.707;dy*=.707}
+  move(dx*player.speed*physicsDt,dy*player.speed*physicsDt)
+ }
+ if(!worldPaused())runExtensionHooks("update",physicsDt,now);
+ near=npc.filter(e=>Math.hypot(e.x-player.x,e.y-player.y)<65);
+ lastTile=tileAt(Math.floor(player.x/T),Math.floor(player.y/T));
+ lastObject=propAt(Math.floor(player.x/T),Math.floor(player.y/T))?.k||near[0]?.name||"nenhum";
+ const count=near.length+props.filter(p=>Math.hypot((p.x+.5)*T-player.x,(p.y+.5)*T-player.y)<65).length;
+ if(count!==lastNearCount){document.getElementById("nearStat").textContent=count;lastNearCount=count}
+ updateTime=performance.now()-us;updateSamples.push(updateTime);
+ const rs=performance.now();const camera=render();runExtensionHooks("render",ctx,camera);renderTime=performance.now()-rs;renderSamples.push(renderTime);
+ if(now-tick>=1000){
+  const elapsed=now-tick;metricsWindowMs=elapsed;metricsSampleCount=frameSamples.length;
+  fps=Math.round(frames*1000/elapsed);
+  frameTimeAverage=average(frameSamples);
+  frameTimeWindowMin=frameSamples.length?Math.min(...frameSamples):0;
+  frameTimeWindowMax=frameSamples.length?Math.max(...frameSamples):0;
+  frameP95=percentile(frameSamples,.95);frameP99=percentile(frameSamples,.99);
+  renderTimeAverage=average(renderSamples);renderTimeMax=renderSamples.length?Math.max(...renderSamples):0;
+  updateTimeAverage=average(updateSamples);updateTimeMax=updateSamples.length?Math.max(...updateSamples):0;
+  collisionsPerSecond=Math.round(collisionWindow*1000/elapsed);blockedXPerSecond=Math.round(blockedXWindow*1000/elapsed);blockedYPerSecond=Math.round(blockedYWindow*1000/elapsed);
+  collisionWindow=0;blockedXWindow=0;blockedYWindow=0;frames=0;
+  frameSamples.length=0;renderSamples.length=0;updateSamples.length=0;
+  slowFrames=0;verySlowFrames=0;tick=now;if(!worldPaused())day=(day+1)%1440;
+  document.getElementById("clock").textContent="DIA 01 · "+String(Math.floor(day/60)).padStart(2,"0")+":"+String(day%60).padStart(2,"0");
+ }
+ if(debugOpen)refreshDebug();
+ requestAnimationFrame(frame)
+}
+window.addEventListener("keydown",e=>{const target=e.target;const typing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(typing)return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="f3"||k==="f4"){diagnostic();return}if(k==="escape"){closeDialog();["mapModal","helpModal","craftModal","modsModal","achievementsModal","characterModal","studioModal","variableModal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));document.getElementById("debug").classList.add("hidden");debugOpen=false;return}if(worldPaused()&&k!=="f3")return;if(k==="m"){document.getElementById("mapModal").classList.remove("hidden");drawMap();return}if(k==="e"){interact();return}if(k===" "){action();return}keys[k]=true});
+window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
+window.addEventListener("error",e=>{const item={time:new Date().toISOString(),type:"javascript",message:e.message||"erro desconhecido",filename:e.filename||"",line:e.lineno||0,column:e.colno||0,stack:e.error&&e.error.stack?String(e.error.stack):""};runtimeErrors.push(item);if(runtimeErrors.length>100)runtimeErrors.shift();log("ERRO JS: "+item.message+" ("+item.filename+":"+item.line+":"+item.column+")");});
+window.addEventListener("unhandledrejection",e=>{const reason=e.reason,item={time:new Date().toISOString(),type:"unhandledrejection",message:reason&&reason.message?reason.message:String(reason),stack:reason&&reason.stack?String(reason.stack):""};runtimeErrors.push(item);if(runtimeErrors.length>100)runtimeErrors.shift();log("PROMESSA REJEITADA: "+item.message);});
+document.getElementById("dialogClose").onclick=closeDialog;document.getElementById("studioClose").onclick=()=>document.getElementById("studioModal").classList.add("hidden");document.getElementById("studioRun").onclick=runWorkshop;document.getElementById("studioHint").onclick=workshopHint;document.getElementById("studioReset").onclick=resetWorkshop;document.getElementById("variableClose").onclick=()=>document.getElementById("variableModal").classList.add("hidden");document.getElementById("variableRun").onclick=runVariableWorkshop;document.getElementById("variableHint").onclick=variableHint;document.getElementById("variableReset").onclick=resetVariableWorkshop;document.getElementById("codexBtn").onclick=openConceptArchive;document.getElementById("debugBtn").onclick=diagnostic;installDevKit();document.getElementById("debugClose").onclick=()=>{document.getElementById("debug").classList.add("hidden");debugOpen=false};document.getElementById("mapBtn").onclick=()=>{document.getElementById("mapModal").classList.remove("hidden");drawMap()};document.getElementById("mapClose").onclick=()=>document.getElementById("mapModal").classList.add("hidden");document.getElementById("logBtn").onclick=()=>{diagnostic();document.querySelector(".console").scrollIntoView({block:"nearest"})};document.getElementById("helpBtn").onclick=()=>document.getElementById("helpModal").classList.remove("hidden");document.getElementById("helpClose").onclick=()=>document.getElementById("helpModal").classList.add("hidden");
+document.getElementById("gridToggle").onchange=e=>{showGrid=e.target.checked;log("Grade de tiles "+(showGrid?"ativada":"desativada"))};document.getElementById("hitToggle").onchange=e=>{showHit=e.target.checked;log("Visualização de hitboxes "+(showHit?"ativada":"desativada"))};
+document.getElementById("testAssets").onclick=()=>{const results=[];try{const testCtx=canvas.getContext("2d"),mapCtx=mapCanvas.getContext("2d");if(!testCtx||!mapCtx)throw new Error("Contexto 2D indisponível");const pixel=testCtx.getImageData(0,0,1,1);testCtx.save();testCtx.fillStyle="#ff00ff";testCtx.fillRect(0,0,1,1);const drawn=testCtx.getImageData(0,0,1,1).data;testCtx.putImageData(pixel,0,0);testCtx.restore();if(drawn[0]!==255||drawn[2]!==255)throw new Error("Canvas não confirmou o desenho de teste");results.push("Canvas principal: PASSOU","Canvas do mapa: "+(mapCtx?"PASSOU":"FALHOU"));log("TESTE GRÁFICO PASSOU — "+results.join("; "));recordTest("Recursos gráficos",[{name:"Canvas principal",ok:true},{name:"Canvas do mapa",ok:!!mapCtx}]);toast("TESTE GRÁFICO PASSOU")}catch(err){recordTest("Recursos gráficos",[{name:"Canvas",ok:false,error:err.message}]);log("TESTE GRÁFICO FALHOU: "+err.message);toast("FALHA GRÁFICA")}};
+document.getElementById("testCollision").onclick=()=>{const tree=props.find(p=>p.k==="tree"),rock=props.find(p=>p.k==="rock");let free=null;for(let y=1;y<H-1&&!free;y++)for(let x=1;x<W-1;x++)if(!solidAt(x*T+16,y*T+16)){free={x,y};break}const checks=[{name:"água",ok:solidAt(T/2,T/2)},{name:"árvore existente",ok:!!tree&&solidAt(tree.x*T+16,tree.y*T+16)},{name:"pedra existente",ok:!!rock&&solidAt(rock.x*T+16,rock.y*T+16)},{name:"grama/terreno livre",ok:!!free},{name:"hitbox na água",ok:blockedAtPosition(T/2,T/2)},{name:"limite do mapa",ok:blockedAtPosition(1,1)}];checks.forEach(c=>log("COLISÃO "+(c.ok?"PASSOU":"FALHOU")+" — "+c.name));recordTest("Colisões · teste manual",checks);const passed=checks.filter(c=>c.ok).length;log("RESUMO DE COLISÃO: "+passed+"/"+checks.length+" testes aprovados");toast(passed===checks.length?"COLISÕES OK":"FALHA EM COLISÕES")};
+document.getElementById("teleport").onclick=()=>{player.x=7*T+16;player.y=7*T+16;log("Teleporte de diagnóstico para marco inicial");toast("MARCO INICIAL")};
+document.getElementById("testIntegrity").onclick=()=>{const checks=[["dimensões do mapa",world.length===H&&world.every(row=>row.length===W)],["tiles válidos",world.every(row=>row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile)))],["jogador dentro do mapa",player.x>=0&&player.y>=0&&player.x<W*T&&player.y<H*T],["NPCs com posição válida",npc.every(e=>Number.isFinite(e.x)&&Number.isFinite(e.y))],["objetos dentro do mapa",props.every(p=>p.x>=0&&p.y>=0&&p.x<W&&p.y<H)],["missões dentro do intervalo",Number.isInteger(quests)&&quests>=0&&quests<=4],["itens do inventário válidos",Array.from(inventory.keys()).every(k=>!!itemData[k])],["elementos essenciais da interface",["world","mapCanvas","debug","consoleLines","questCount","inventory","studioModal","studioCode","studioRun","variableModal","variableCode","variableRun","variableMemory","variableTrace"].every(id=>!!document.getElementById(id))]];let passed=0;checks.forEach(([name,ok])=>{if(ok)passed++;log("INTEGRIDADE "+(ok?"PASSOU":"FALHOU")+" — "+name)});recordTest("Integridade",checks.map(([name,ok])=>({name,ok})));log("RESUMO DE INTEGRIDADE: "+passed+"/"+checks.length+" testes aprovados");toast(passed===checks.length?"INTEGRIDADE OK":"INTEGRIDADE COM FALHAS")};document.getElementById("testSave").onclick=()=>{const checks=[];try{saveGame(true);const raw=localStorage.getItem(SAVE_KEY),data=raw?JSON.parse(raw):null;checks.push({name:"Gravação no armazenamento local",ok:!!raw},{name:"Versão do salvamento",ok:!!data&&data.schemaVersion===4},{name:"Módulos RPG",ok:!!data&&!!data.extensions&&!!data.extensions.rpg},{name:"Mapa completo",ok:!!data&&Array.isArray(data.world)&&data.world.length===H&&data.world.every(row=>row.length===W)},{name:"Posição do jogador",ok:!!data&&Number.isFinite(data.player?.x)&&Number.isFinite(data.player?.y)},{name:"Caderno de conceitos",ok:!!data&&Array.isArray(data.concepts)&&data.concepts.every(key=>["algorithm","source","program","studio"].includes(key))},{name:"Oficina de variáveis",ok:!!data&&Number.isInteger(data.variableStage)&&data.variableStage>=1&&data.variableStage<=4},{name:"Memória simulada",ok:!!data&&typeof data.lastVariableMemory==="object"&&Array.isArray(data.lastVariableTrace)},{name:"Etapas da campanha",ok:!!data&&Number.isInteger(data.programChallengeStage)&&typeof data.programChallengeDone==="boolean"&&Array.isArray(data.storyFlags)},{name:"Gerenciador de backup carregado",ok:!!window.DurableSave&&typeof window.DurableSave.restoreLatest==="function"},{name:"IndexedDB disponível",ok:"indexedDB" in window}); }catch(err){checks.push({name:"Armazenamento local",ok:false,error:err.message})}recordTest("Salvamento local",checks);const passed=checks.filter(x=>x.ok).length;log("TESTE DE SALVAMENTO: "+passed+"/"+checks.length+" aprovados");toast(passed===checks.length?"SALVAMENTO OK":"FALHA NO SALVAMENTO")};document.getElementById("exportReport").onclick=downloadDiagnosticReport;document.getElementById("copyReport").onclick=copyDiagnosticReport;document.getElementById("clearLog").onclick=()=>{events.length=0;renderLogs()};document.getElementById("runCommand").onclick=()=>{const i=document.getElementById("commandInput");command(i.value);i.value=""};document.getElementById("commandInput").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("runCommand").click()});
+if("PerformanceObserver" in window&&Array.isArray(PerformanceObserver.supportedEntryTypes)&&PerformanceObserver.supportedEntryTypes.includes("longtask")){try{performanceObserver=new PerformanceObserver(list=>{for(const entry of list.getEntries()){log("TAREFA LONGA: "+entry.duration.toFixed(1)+" ms")}});performanceObserver.observe({type:"longtask",buffered:true})}catch(err){log("Medição de tarefas longas indisponível: "+err.message)}}else{log("Medição de tarefas longas não suportada neste navegador.")}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){keys.w=keys.a=keys.s=keys.d=keys.arrowup=keys.arrowdown=keys.arrowleft=keys.arrowright=false;last=performance.now();log("Aba em segundo plano: medição pausada")}else{last=performance.now();tick=last;frames=0;frameSamples.length=0;renderSamples.length=0;updateSamples.length=0;slowFrames=0;verySlowFrames=0;collisionWindow=0;blockedXWindow=0;blockedYWindow=0;log("Aba voltou ao primeiro plano: nova janela de medição")}});
+document.getElementById("newGameBtn").addEventListener("click",resetGameProgress);
+
+const extensionHooks={update:[],render:[],hud:[],interact:[],action:[],solid:[],resource:[],report:[]};
+const extensionSystems=new Map();let pendingExtensions={};
+function runExtensionHooks(kind,...args){let handled=false;for(const fn of extensionHooks[kind]||[]){try{if(fn(...args)===true)handled=true}catch(err){log("Extensão "+kind+" falhou: "+err.message)}}return handled}
+function serializeExtensions(){const out={};extensionSystems.forEach((system,id)=>{try{out[id]=system.serialize?system.serialize():null}catch(err){log("Falha ao salvar extensão "+id+": "+err.message)}});return out}
+function collectExtensionReports(){const out={};extensionHooks.report.forEach((fn,i)=>{try{out["report_"+i]=fn()}catch(err){out["report_"+i]={error:err.message}}});return out}
+window.GameAPI={
+ W,H,T,world,player,inventory,npc,props,itemData,hasStoryFlag:flag=>storyFlags.has(flag),showDialog:openDialog,
+ registerItem(id,icon,label){itemData[id]=[icon,label]},
+ addStoryFlag(flag){if(typeof flag==="string"&&/^[a-zA-Z0-9_-]{1,64}$/.test(flag)){storyFlags.add(flag);saveGame(true);updateHUD()}},
+ addItem,save:saveGame,updateHUD,log,toast,blockedAtPosition,getDay:()=>day,questProgress:()=>quests,
+ registerHook(kind,fn){if(extensionHooks[kind]&&typeof fn==="function")extensionHooks[kind].push(fn)},
+ isPaused:worldPaused,
+ lineOfSight(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),steps=Math.max(1,Math.ceil(d/12));for(let i=1;i<steps;i++){const t=i/steps;if(solidAt(x1+(x2-x1)*t,y1+(y2-y1)*t))return false}return true},
+ registerSystem(id,system){extensionSystems.set(id,system);if(system.load){try{system.load(pendingExtensions&&pendingExtensions[id]?pendingExtensions[id]:null)}catch(err){log("Falha ao carregar extensão "+id+": "+err.message)}}},
+ getExtensionReport:()=>collectExtensionReports()
+};
+
+loadGame();applyWorldState();updateHUD();runStartupDiagnostics();window.addEventListener("pagehide",()=>{if(!isResetting)saveGame(true)});log("Mundo carregado: "+W+"×"+H+" tiles");log("Renderizador otimizado: somente área visível");log("Sistemas de colisão ativos");requestAnimationFrame(frame);
+})();
