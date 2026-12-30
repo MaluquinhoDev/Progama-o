@@ -539,3 +539,18 @@ A interação usa o mesmo hook do comando de interação do mundo e abre os mód
 **Validação automatizada:** workflow [52760772604](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52760772604) — 66 testes aprovados, zero falhas; publicação do Pages ainda em andamento na atualização desta seção.
 
 **Limite:** o ponto do computador é por enquanto um marco de acesso no mapa, não uma sala subterrânea explorável. A validação de toque e legibilidade em dispositivos reais continua pendente.
+
+
+### 10.14 Sétima entrega — irrigação persistente dos canteiros
+
+A irrigação deixou de depender de valores manuais da bancada:
+
+- O sensor de reservatório consulta `sluiceRepaired`; a comporta restaurada indica disponibilidade de água.
+- A umidade dos canteiros é persistida. Perde cinco pontos a cada 120 minutos do relógio do jogo.
+- A regra `solo seco AND água disponível` recupera 45 pontos de umidade, com teto de 100.
+- Quando a região oriental está aberta, a execução transforma tiles de grama em flores nos sete canteiros do mapa.
+- As coordenadas regadas são persistidas e o F3 registra umidade, ciclos e parcelas.
+- O efeito visual de gotas foi reposicionado sobre os canteiros reais.
+- O modelo de solo foi separado em módulo puro e ganhou testes determinísticos de tempo, virada do dia, irrigação e mudança de tiles.
+
+**Limites:** a comporta informa disponibilidade binária, não volume ou vazão. A rega é executada sob demanda; não há hidráulica contínua, estágios de crescimento ou colheita. O alarme ainda não está conectado a eventos reais de invasão.
