@@ -62,7 +62,7 @@ function createGame(blockedAtPosition = () => false) {
   };
   vm.runInNewContext(source, { window, document, console, Math, JSON, Number, Array, Object, Map, Set, Date });
   return {
-    api, hooks, listeners, flags, inventory, toasts, elements,
+    api, hooks, listeners, flags, inventory, toasts, elements, window,
     get dialog() { return dialog; },
     setMinute(value) { minute = value; }
   };
@@ -184,3 +184,5 @@ test("Ana e Beto produzem uma cena contextual sem interromper o controle", () =>
   assert.ok(saved.npcScenes.includes("relay"));
   assert.ok(game.toasts.some(message => message.includes("ANA E BETO")));
 });
+
+test("sensor de ameaças recebe inimigos vivos próximos e ignora distância",()=>{const game=createGame();const near=game.window.RPGWorld.threatsNear(39*32+16,22*32+16,100);assert.ok(near.some(enemy=>enemy.id==="wolf-01"));assert.equal(game.window.RPGWorld.threatsNear(2*32,2*32,100).length,0);});
