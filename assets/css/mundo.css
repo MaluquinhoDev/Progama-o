@@ -312,3 +312,37 @@ body{min-height:100vh;min-height:100dvh}
  .logic-transfer-card .lt-row{grid-template-columns:repeat(var(--lt-input-count,1),minmax(52px,1fr)) minmax(150px,2fr)}
  .logic-transfer-card .lt-case select{width:100%;min-height:44px}
 }
+
+/* Missão A Voz que Vem de Longe — leitura e edição móvel. */
+.input-card{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+.input-card textarea{box-sizing:border-box;width:100%;min-width:0;min-height:clamp(230px,34dvh,390px);max-height:46dvh;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;overflow:auto;overflow-wrap:normal;-webkit-overflow-scrolling:touch;tab-size:4}
+.iw-concept{display:grid;gap:6px;margin:12px 0;padding:11px;border:1px solid #536b4d;border-radius:7px;background:#14231c}
+.iw-concept b{color:#c8e879;font:10px ui-monospace,monospace;letter-spacing:1px}
+.iw-concept span{color:#e3e9d8;font:11px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.iw-panels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:9px;margin:12px 0}
+.iw-panel{min-width:0;padding:10px;border:1px solid #42584a;border-radius:7px;background:#14201c}
+.iw-panel h3{margin:0 0 8px;color:#c8e879;font:10px ui-monospace,monospace;letter-spacing:.7px}
+.iw-memory-row,.iw-trace-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #30443a;color:#d4e0d1;font:11px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.iw-memory-row:last-child,.iw-trace-row:last-child{border-bottom:0}
+.iw-memory-row{justify-content:space-between;flex-wrap:wrap}
+.iw-memory-row b{color:#a9d18b}
+.iw-memory-row span{color:#f2e7bd}
+.iw-trace-row b{flex:0 0 22px;color:#c8e879}
+.iw-trace-row span{min-width:0}
+.input-lab input{box-sizing:border-box;width:100%;min-height:48px;font-size:16px;touch-action:manipulation}
+.input-card .studio-actions button{min-height:46px;touch-action:manipulation}
+.input-card .studio-console pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:560px){
+ .input-card{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);padding:12px;border-radius:10px}
+ .input-card .studio-head h2{font-size:20px}
+ .input-card textarea{min-height:34dvh;max-height:40dvh;padding:12px;font-size:16px;line-height:1.55}
+ .input-card .studio-actions{display:grid;grid-template-columns:1fr;gap:7px}
+ .input-card .studio-actions button{width:100%;min-width:0;min-height:48px}
+ .iw-panels{grid-template-columns:1fr}
+ .iw-concept span{font-size:10px}
+}
+@media(max-height:560px) and (orientation:landscape) and (pointer:coarse){
+ .input-card{max-height:calc(100dvh - 8px);width:min(100%,900px);padding:10px 14px}
+ .input-card textarea{min-height:180px;max-height:34dvh}
+ .iw-panels{grid-template-columns:1fr 1fr}
+}
