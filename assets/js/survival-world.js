@@ -64,7 +64,7 @@ function takeNode(target){
   if(window.EchoMystery?.canShutdown()){
    api.showDialog("ALTAR DO RESERVATÓRIO","As três inscrições formam uma regra","Você reuniu os registros da água, do Núcleo e do protocolo. O Vigia não precisa ser destruído à força: a própria condição lógica que o mantém ativo pode ser corrigida.",[
     {label:"Reconstruir o protocolo com as pistas",run:()=>window.EchoMystery.startBossShutdown()},
-    {label:"Enfrentar o guardião",run:()=>api.toast("O combate continua disponível. Prepare-se antes de despertar o Vigia.")}
+    {label:"Despertar o Vigia e lutar",run:()=>awakenBoss()}
    ]);
    return true;
   }
