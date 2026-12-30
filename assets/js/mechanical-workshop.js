@@ -3,7 +3,7 @@
 const game=window.GameAPI,engine=window.MechanicalEngine;
 if(!game||!engine)return;
 game.registerItem("iron_plate","▰","Placa de ferro");
-const state={schema:1,nodes:[],edges:[],active:{},processed:0};
+const state={schema:1,nodes:[],edges:[],active:{},processed:0,overloadSeen:false};
 let selectedType="shaft",mode="place",source=null,nextId=1,lastResult=null;
 const parts=[{id:"shaft",label:"EIXO"},{id:"gear",label:"ENGRENAGEM"},{id:"belt",label:"CORREIA"},{id:"press",label:"PRENSA"},{id:"mill",label:"MOINHO"}];
 const modal=document.createElement("div");modal.id="mechanicalWorkshopModal";modal.className="modal hidden";
@@ -21,7 +21,7 @@ function load(raw){
  const valid=new Set(["wheel",...state.nodes.map(n=>n.id)]);
  state.edges=Array.isArray(raw.edges)?raw.edges.slice(0,40).filter(e=>e&&valid.has(e.from)&&valid.has(e.to)&&e.from!==e.to).map(e=>({from:e.from,to:e.to})):[];
  state.active={};state.nodes.filter(n=>n.type==="press"||n.type==="mill").forEach(n=>state.active[n.id]=raw.active?.[n.id]!==false);
- state.processed=Number.isInteger(raw.processed)?Math.max(0,Math.min(9999,raw.processed)):0;
+ state.processed=Number.isInteger(raw.processed)?Math.max(0,Math.min(9999,raw.processed)):0;state.overloadSeen=!!raw.overloadSeen;
 }
 function nodeType(id){if(id==="wheel")return "wheel";return state.nodes.find(n=>n.id===id)?.type||null}
 function nodeLabel(id){if(id==="wheel")return "RODA D'ÁGUA";const n=state.nodes.find(x=>x.id===id);return n?(parts.find(p=>p.id===n.type)?.label||n.type).toUpperCase()+" "+n.id:"?";}
@@ -70,17 +70,22 @@ function renderMachines(result){
  machines.forEach(n=>{const info=result.machines[n.id]||{connected:false,powered:false,consumption:n.type==="press"?6:5};const row=document.createElement("div");row.className="mechanical-machine";const label=document.createElement("span");label.textContent=nodeLabel(n.id)+" · "+info.consumption+" unidades · "+(info.speedRatio?"×"+info.speedRatio+" velocidade · ":"")+(info.powered?"ENERGIZADA":info.connected?"SEM ENERGIA":"DESCONECTADA");const toggle=document.createElement("button");toggle.textContent=state.active[n.id]===false?"DESLIGADA":"LIGADA";toggle.addEventListener("click",()=>{state.active[n.id]=state.active[n.id]===false;save();render();});row.append(label,toggle);box.append(row);});
 }
 function render(){
- const result=report();const palette=$("mwPalette");palette.replaceChildren();
+ const result=report();if(result.overload&&!state.overloadSeen){state.overloadSeen=true;save();}const palette=$("mwPalette");palette.replaceChildren();
  parts.forEach(part=>{const b=document.createElement("button");b.textContent=part.label;b.className=selectedType===part.id?"selected":"";b.disabled=mode!=="place";b.addEventListener("click",()=>{selectedType=part.id;render();});palette.append(b);});
  const modes=$("mwModes");modes.replaceChildren();
  [{id:"place",label:"POSICIONAR"},{id:"connect",label:"CONECTAR"},{id:"erase",label:"APAGAR PEÇA"}].forEach(m=>{const b=document.createElement("button");b.textContent=m.label;b.className=mode===m.id?"selected":"";b.addEventListener("click",()=>{mode=m.id;source=null;render();});modes.append(b);});
  renderBoard();renderConnections();renderMachines(result);
  $("mwStatus").textContent=result.errors.length?result.errors[0].message:result.overload?"SOBRECARGA · "+result.demand+" / "+result.capacity+" unidades":result.status==="powered"?"TRANSMISSÃO ESTÁVEL · "+result.demand+" / "+result.capacity+" unidades":"SEM TRANSMISSÃO COMPLETA · conecte eixo, engrenagem e correia.";
  $("mwInventory").textContent="Minério de ferro: "+inventory().iron_ore+" · Madeira: "+inventory().wood+" · Placas produzidas: "+state.processed;
- $("mwProcess").disabled=!result.canProcess;
+ const mill=state.nodes.find(n=>n.type==="mill"),millReady=!!mill&&!!result.machines[mill.id]?.connected&&state.active[mill.id]===false;
+ $("mwProcess").disabled=!result.canProcess||!state.overloadSeen||!millReady;
 }
 function process(){
- const result=report();if(!result.canProcess){$("mwFeedback").textContent=result.warnings[0]?.message||"A prensa precisa de transmissão estável e materiais.";return;}
+ const result=report(),mill=state.nodes.find(n=>n.type==="mill");
+ if(!mill||!result.machines[mill.id]?.connected){$("mwFeedback").textContent="Instale e conecte o moinho para observar a demanda combinada.";return;}
+ if(!state.overloadSeen){$("mwFeedback").textContent="Ative a prensa e o moinho conectados para observar a sobrecarga de 11 unidades.";return;}
+ if(state.active[mill.id]!==false){$("mwFeedback").textContent="A demanda excede a fonte. Desligue o moinho para liberar energia à prensa.";return;}
+ if(!result.canProcess){$("mwFeedback").textContent=result.warnings[0]?.message||"A prensa precisa de transmissão estável e materiais.";return;}
  const ore=inventory().iron_ore-2,wood=inventory().wood-1;
  if(ore>0)game.inventory.set("iron_ore",ore);else game.inventory.delete("iron_ore");
  if(wood>0)game.inventory.set("wood",wood);else game.inventory.delete("wood");
@@ -93,7 +98,7 @@ $("mwAnalyze").addEventListener("click",()=>{const r=report();$("mwFeedback").te
 $("mwProcess").addEventListener("click",process);
 game.registerSystem("mechanical-workshop",{serialize(){return JSON.parse(JSON.stringify(state));},load});
 game.registerHook("hud",updateAvailability);
-game.registerHook("report",()=>{const r=report();return {system:"mechanical-workshop",schema:1,components:state.nodes.length,connections:state.edges.length,machinesActive:Object.values(r.machines||{}).filter(m=>m.active).length,capacity:r.capacity||10,demand:r.demand||0,overload:!!r.overload,itemsProcessed:state.processed,complete:game.hasStoryFlag("mechanicalWorkshopComplete")};});
+game.registerHook("report",()=>{const r=report();return {system:"mechanical-workshop",schema:1,components:state.nodes.length,connections:state.edges.length,machinesActive:Object.values(r.machines||{}).filter(m=>m.active).length,capacity:r.capacity||10,demand:r.demand||0,overload:!!r.overload,itemsProcessed:state.processed,overloadObserved:state.overloadSeen,complete:game.hasStoryFlag("mechanicalWorkshopComplete")};});
 const button=document.getElementById("mechanicalWorkshopBtn");if(button)button.addEventListener("click",open);
 window.MechanicalWorkshop={open,report:()=>report()};
 updateAvailability();game.log("Oficina Mecânica inicializada · transmissão discreta disponível após a tradução lógica.");
