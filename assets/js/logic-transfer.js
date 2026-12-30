@@ -87,7 +87,7 @@ if(typeof window==="undefined")return;
 const game=window.GameAPI;if(!game)return;
 const state={schema:1,completed:[],attempts:0,mistakes:0};
 const modal=document.createElement("div");modal.id="logicTransferModal";modal.className="modal hidden";
-modal.innerHTML='<div class="modal-card logic-transfer-card"><div class="studio-head"><div><div class="modal-kicker" id="ltStage">TRADUÇÃO DE CIRCUITOS</div><h2 id="ltTitle">Da grade ao Portugol</h2></div><button class="close" id="ltClose">FECHAR</button></div><p id="ltBrief"></p><div class="lt-case"><b id="ltCaseLabel"></b><label for="ltPrediction">PREVISÃO DA SAÍDA</label><select id="ltPrediction"><option value="">Escolha antes de executar</option></select></div><label class="studio-label" for="ltCode">PROGRAMA · SUBCONJUNTO LÓGICO DIDÁTICO</label><textarea id="ltCode" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><div class="studio-actions"><button id="ltRun">▶ TESTAR TODAS AS COMBINAÇÕES</button><button id="ltHint">? PISTA</button><button id="ltReset">REINICIAR CÓDIGO</button></div><div id="ltTable" class="lt-table"></div><p id="ltFeedback" class="studio-feedback" aria-live="polite"></p><p class="studio-footnote">Avaliador didático limitado a variáveis logicas, operadores e/ou/nao, se/senao e escreva() com texto. Não é o interpretador completo do Portugol e não executa código externo.</p></div>';
+modal.innerHTML='<div class="modal-card logic-transfer-card"><div class="studio-head"><div><div class="modal-kicker" id="ltStage">TRADUÇÃO DE CIRCUITOS</div><h2 id="ltTitle">Da grade ao Portugol</h2></div><button class="close" id="ltClose" type="button">FECHAR</button></div><p id="ltBrief"></p><div class="lt-case"><b id="ltCaseLabel"></b><label for="ltPrediction">PREVISÃO DA SAÍDA</label><select id="ltPrediction"><option value="">Escolha antes de executar</option></select></div><label class="studio-label" for="ltCode">PROGRAMA · SUBCONJUNTO LÓGICO DIDÁTICO</label><div class="lt-editor-tools" role="toolbar" aria-label="Inserir elementos de Portugol"><button type="button" data-insert=" se () ">SE ( )</button><button type="button" data-insert=" senao ">SENÃO</button><button type="button" data-insert=" e ">E</button><button type="button" data-insert=" ou ">OU</button><button type="button" data-insert="nao ">NÃO</button><button type="button" data-insert="()"> ( ) </button><button type="button" data-insert="    ">↹ RECUO</button></div><textarea id="ltCode" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" aria-label="Código Portugol da atividade"></textarea><div class="lt-editor-status"><span id="ltPosition">LIN 1 · COL 1</span><span id="ltChars">0 CARACTERES</span><span>TAB = 4 ESPAÇOS</span></div><div class="studio-actions"><button id="ltRun" type="button">▶ TESTAR TODAS AS COMBINAÇÕES</button><button id="ltHint" type="button">? PISTA</button><button id="ltReset" type="button">REINICIAR CÓDIGO</button></div><div id="ltTable" class="lt-table"></div><p id="ltFeedback" class="studio-feedback" aria-live="polite"></p><p class="studio-footnote">Avaliador didático limitado a variáveis logicas, operadores e/ou/nao, se/senao e escreva() com texto. Não é o interpretador completo do Portugol e não executa código externo.</p></div>';
 document.body.appendChild(modal);
 const $=id=>document.getElementById(id);
 function save(){game.save(true)}
@@ -97,21 +97,43 @@ function render(){
  const task=currentTask(),done=state.completed.length===tasks.length;
  $("ltStage").textContent=done?"TRANSFERÊNCIA CONCLUÍDA":"ETAPA "+(state.completed.length+1)+"/"+tasks.length;
  $("ltTitle").textContent=done?"Circuitos traduzidos em Portugol":task.title;
- $("ltBrief").textContent=done?"As quatro regras lógicas agora têm uma representação equivalente em código.":"Problema: "+task.brief+"\n\nA condição deve produzir a mesma saída do circuito em todas as combinações.";
- $("ltCaseLabel").textContent=done?"Quatro traduções validadas.":task.caseLabel;
+ $("ltBrief").textContent=done?"As cinco regras lógicas agora têm uma representação equivalente em código.":"Problema: "+task.brief+"\n\nA condição deve produzir a mesma saída do circuito em todas as combinações.";
+ $("ltCaseLabel").textContent=done?"Cinco traduções validadas.":task.caseLabel;
  const select=$("ltPrediction");select.replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Escolha antes de executar";select.append(placeholder);
  [task.trueOutput,task.falseOutput].forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.append(option);});
  select.value="";
  $("ltCode").value=task.starter;$("ltCode").disabled=done;$("ltPrediction").disabled=done;
  $("ltRun").disabled=done;$("ltHint").disabled=done;$("ltReset").disabled=done;
+ modal.querySelectorAll(".lt-editor-tools button").forEach(button=>button.disabled=done);updateEditorStatus();
  $("ltTable").replaceChildren();$("ltFeedback").textContent=done?"MISSÃO CONCLUÍDA · a lógica visual e o código representam as mesmas regras.":"Registre uma previsão para o caso apresentado antes de executar.";
 }
 function renderRows(task,rows){
- const box=$("ltTable");box.replaceChildren();
+ const box=$("ltTable");box.replaceChildren();box.style.setProperty("--lt-input-count",task.inputs.length);
  const head=document.createElement("div");head.className="lt-row head";task.inputs.forEach(input=>{const cell=document.createElement("span");cell.textContent=input.label;head.append(cell);});
  const resultHead=document.createElement("b");resultHead.textContent="ESPERADO / CÓDIGO";head.append(resultHead);box.append(head);
  rows.forEach(row=>{const line=document.createElement("div");line.className="lt-row"+(row.pass?"":" wrong");task.inputs.forEach(input=>{const cell=document.createElement("span");cell.textContent=row.values[input.name]?"1":"0";line.append(cell);});const result=document.createElement("b");result.textContent=row.expected+" / "+row.actual;line.append(result);box.append(line);});
 }
+function updateEditorStatus(){
+ const editor=$("ltCode"),before=editor.value.slice(0,editor.selectionStart),line=before.split("\n").length,column=before.length-(before.lastIndexOf("\n")+1)+1;
+ $("ltPosition").textContent="LIN "+line+" · COL "+column;
+ $("ltChars").textContent=editor.value.length+" CARACTERES";
+}
+function insertAtCursor(value){
+ const editor=$("ltCode");if(editor.disabled)return;
+ const start=editor.selectionStart,end=editor.selectionEnd;
+ editor.setRangeText(value,start,end,"end");editor.focus();updateEditorStatus();
+}
+modal.querySelectorAll("[data-insert]").forEach(button=>button.addEventListener("click",()=>insertAtCursor(button.dataset.insert)));
+$("ltCode").addEventListener("input",updateEditorStatus);
+["keyup","click","select"].forEach(type=>$("ltCode").addEventListener(type,updateEditorStatus));
+$("ltCode").addEventListener("keydown",event=>{
+ const editor=event.currentTarget;
+ if(event.key==="Tab"){event.preventDefault();insertAtCursor("    ");return;}
+ if(event.key==="Enter"){
+  const before=editor.value.slice(0,editor.selectionStart),line=before.split("\n").pop(),indent=(line.match(/^\\s*/)||[""])[0];
+  if(indent){event.preventDefault();insertAtCursor("\n"+indent);}
+ }
+});
 function run(){
  const task=currentTask();if(!task)return;
  const prediction=$("ltPrediction").value,expectedPrediction=task.compute(task.caseValues)?task.trueOutput:task.falseOutput;
@@ -122,7 +144,7 @@ function run(){
  if(!result.correct){state.mistakes++;const wrong=result.rows.find(row=>!row.pass);$("ltFeedback").textContent="A expressão executou, mas não reproduziu a regra em todas as entradas. Divergência: "+task.inputs.map(input=>input.label+"="+(wrong.values[input.name]?1:0)).join(" · ")+". Esperado: "+wrong.expected+"; obtido: "+wrong.actual+".";save();return;}
  if(!state.completed.includes(task.id))state.completed.push(task.id);
  game.log("Transferência circuito → Portugol validada: "+task.id+".");game.toast("REGRA TRADUZIDA · "+state.completed.length+"/"+tasks.length);
- if(state.completed.length===tasks.length){game.addStoryFlag("logicTransferComplete");game.log("As quatro regras do Laboratório foram representadas em Portugol.");game.toast("TRANSFERÊNCIA PARA PORTUGOL CONCLUÍDA");}
+ if(state.completed.length===tasks.length){game.addStoryFlag("logicTransferComplete");game.log("As cinco regras do Laboratório foram representadas em Portugol.");game.toast("TRANSFERÊNCIA PARA PORTUGOL CONCLUÍDA");}
  save();game.updateHUD();render();
 }
 $("ltClose").addEventListener("click",()=>modal.classList.add("hidden"));
