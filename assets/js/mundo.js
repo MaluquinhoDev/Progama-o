@@ -98,6 +98,7 @@ function completeQuest(n){if(quests<n){quests=n;updateHUD();saveGame(true);log("
 function nearest(){let list=npc.filter(e=>e.id!=="memoria"||programChallengeDone).map(e=>({...e,d:Math.hypot(e.x-player.x,e.y-player.y)})).filter(e=>e.d<65).sort((a,b)=>a.d-b.d);return list[0]}
 function openDialog(who,title,txt,choices){activeDialog=true;document.getElementById("dialogWho").textContent=who;document.getElementById("dialogTitle").textContent=title;document.getElementById("dialogText").textContent=txt;const box=document.getElementById("dialogChoices");box.replaceChildren();choices.forEach(c=>{const b=document.createElement("button");b.textContent=c.label;b.onclick=()=>{closeDialog();c.run()};box.appendChild(b)});document.getElementById("dialog").classList.remove("hidden")}
 function closeDialog(){activeDialog=false;document.getElementById("dialog").classList.add("hidden")}
+function worldPaused(){return !!activeDialog||debugOpen||!!document.querySelector(".modal:not(.hidden)")}
 function restoreWorld(){worldRestored=true;let changed=0,existing=0;for(let y=13;y<=18;y++)for(let x=28;x<=35;x++){if((x+y)%2!==0)continue;if(world[y][x]==="grass"){world[y][x]="flower";changed++}else if(world[y][x]==="flower")existing++}const total=changed+existing;log("A estação foi restaurada; "+changed+" flores novas, "+existing+" já existentes e "+total+" flores no canteiro da oficina.");saveGame(true);toast(total>0?"O VALE VOLTOU A FLORESCER":"ESTAÇÃO RESTAURADA")}
 function workshopStarter(stage){
  if(stage===1)return 'programa\n{\n    funcao inicio()\n    {\n        \n    }\n}';
@@ -276,9 +277,16 @@ function variableHint(){
  const result=runVariableProgram(document.getElementById("variableCode").value);variableRuns++;renderVariableMemory(result.memory);renderVariableTrace(result.trace);
  document.getElementById("variableOutput").textContent=result.output.length?result.output.join("\n"):result.ok?"(sem saída)":"ERRO NA LINHA "+result.line;
  if(!result.ok){variableMistakes++;document.getElementById("variableFeedback").textContent="LINHA "+result.line+" · "+result.message;log("Variáveis · "+result.message);saveGame(true);return}
- const s=variableDone?4:variableStage,expected=[["2"],["5"],["5"],["Farol","68.5","verdadeiro","A"]][s-1];
- const types=s===4?result.memory.peso?.type==="real"&&result.memory.setor?.type==="cadeia"&&result.memory.aberta?.type==="logico"&&result.memory.simbolo?.type==="caracter":true;
- if(JSON.stringify(result.output)!==JSON.stringify(expected)||!types){variableMistakes++;document.getElementById("variableFeedback").textContent="A execução ocorreu, mas os valores ou tipos não correspondem ao objetivo. Confira a memória e a ordem das saídas.";log("Variáveis · objetivo não atingido na etapa "+s);saveGame(true);return}
+ const s=variableDone?4:variableStage;
+ const expected=[["2"],["5"],["5"],["68.5","Farol","verdadeiro","A"]][s-1];
+ const assignments=result.trace.filter(t=>t.event==="atribuição").map(t=>t.code.replace(/\s+/g," ").trim());
+ const energy=result.memory.energia;
+ let demonstrated=false;
+ if(s===1)demonstrated=energy?.type==="inteiro"&&energy.initialized&&energy.value===2&&assignments.includes("energia = 2");
+ if(s===2){const values=result.trace.filter(t=>t.event==="atribuição"&&/^energia\s*=/.test(t.code)).map(t=>t.memory.energia?.value);demonstrated=energy?.type==="inteiro"&&energy.value===5&&values.length===2&&values[0]===2&&values[1]===5}
+ if(s===3){const steps=result.trace.filter(t=>t.event==="atribuição"&&/^energia\s*=/.test(t.code));demonstrated=energy?.type==="inteiro"&&energy.value===5&&steps.length===2&&steps[0].memory.energia?.value===3&&steps[1].code.replace(/\s+/g," ").trim()==="energia = energia + 2"&&steps[1].memory.energia?.value===5}
+ const types=s===4&&result.memory.peso?.type==="real"&&result.memory.peso.value===68.5&&result.memory.setor?.type==="cadeia"&&result.memory.setor.value==="Farol"&&result.memory.aberta?.type==="logico"&&result.memory.aberta.value===true&&result.memory.simbolo?.type==="caracter"&&result.memory.simbolo.value==="A";
+ if(JSON.stringify(result.output)!==JSON.stringify(expected)||!(s===4?types:demonstrated)){variableMistakes++;document.getElementById("variableFeedback").textContent="A execução ocorreu, mas os valores ou tipos não correspondem ao objetivo. Confira a memória e a ordem das saídas.";log("Variáveis · objetivo não atingido na etapa "+s);saveGame(true);return}
  lastVariableMemory=JSON.parse(JSON.stringify(result.memory));lastVariableTrace=result.trace.slice(-100);lastVariableOutput=result.output.slice();log("Desafio de variáveis concluído · etapa "+s);
  if(s<4){
   variableStage=s+1;saveGame(true);updateHUD();
@@ -335,8 +343,8 @@ function openWebDesk(){
   openDialog("BANCADA ONLINE // WEBSTUDIO","Programar pelo navegador","A aula informa que o Portugol Webstudio foi lançado em 2024 e pode ser acessado pela internet. É uma alternativa online ao ambiente instalado, apresentada no próprio material do curso.",[{label:"Voltar ao arquivo",run:openConceptArchive}]);
 }
 function interact(){
- if(runExtensionHooks("interact"))return;
  const e=nearest();
+ if(!e&&runExtensionHooks("interact"))return;
  if(!e){
   const candidates=[];const cx=Math.floor(player.x/T),cy=Math.floor(player.y/T);
   for(let y=Math.max(0,cy-2);y<=Math.min(H-1,cy+2);y++)for(let x=Math.max(0,cx-2);x<=Math.min(W-1,cx+2);x++){
@@ -431,14 +439,14 @@ function frame(now){
  if(rawDt>25)slowFrames++;if(rawDt>50)verySlowFrames++;
  const physicsDt=Math.min(rawDt,50)/1000;frames++;
  const us=performance.now();
- if(!activeDialog){
+ if(!worldPaused()){
   let dx=0,dy=0;
   if(keys.w||keys.arrowup)dy=-1;if(keys.s||keys.arrowdown)dy=1;
   if(keys.a||keys.arrowleft)dx=-1;if(keys.d||keys.arrowright)dx=1;
   if(dx&&dy){dx*=.707;dy*=.707}
   move(dx*player.speed*physicsDt,dy*player.speed*physicsDt)
  }
- runExtensionHooks("update",physicsDt,now);
+ if(!worldPaused())runExtensionHooks("update",physicsDt,now);
  near=npc.filter(e=>Math.hypot(e.x-player.x,e.y-player.y)<65);
  lastTile=tileAt(Math.floor(player.x/T),Math.floor(player.y/T));
  lastObject=propAt(Math.floor(player.x/T),Math.floor(player.y/T))?.k||near[0]?.name||"nenhum";
@@ -458,7 +466,7 @@ function frame(now){
   collisionsPerSecond=Math.round(collisionWindow*1000/elapsed);blockedXPerSecond=Math.round(blockedXWindow*1000/elapsed);blockedYPerSecond=Math.round(blockedYWindow*1000/elapsed);
   collisionWindow=0;blockedXWindow=0;blockedYWindow=0;frames=0;
   frameSamples.length=0;renderSamples.length=0;updateSamples.length=0;
-  slowFrames=0;verySlowFrames=0;tick=now;day=(day+1)%1440;
+  slowFrames=0;verySlowFrames=0;tick=now;if(!worldPaused())day=(day+1)%1440;
   document.getElementById("clock").textContent="DIA 01 · "+String(Math.floor(day/60)).padStart(2,"0")+":"+String(day%60).padStart(2,"0");
  }
  if(debugOpen)refreshDebug();
@@ -488,6 +496,8 @@ window.GameAPI={
  registerItem(id,icon,label){itemData[id]=[icon,label]},
  addItem,save:saveGame,updateHUD,log,toast,blockedAtPosition,getDay:()=>day,questProgress:()=>quests,
  registerHook(kind,fn){if(extensionHooks[kind]&&typeof fn==="function")extensionHooks[kind].push(fn)},
+ isPaused:worldPaused,
+ lineOfSight(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),steps=Math.max(1,Math.ceil(d/12));for(let i=1;i<steps;i++){const t=i/steps;if(solidAt(x1+(x2-x1)*t,y1+(y2-y1)*t))return false}return true},
  registerSystem(id,system){extensionSystems.set(id,system);if(system.load){try{system.load(pendingExtensions&&pendingExtensions[id]?pendingExtensions[id]:null)}catch(err){log("Falha ao carregar extensão "+id+": "+err.message)}}},
  getExtensionReport:()=>{const out={};runExtensionHooks("report").forEach((v,i)=>out[i]=v);return out}
 };
