@@ -128,7 +128,7 @@ function restAtCamp(){
  state.hunger=Math.max(0,state.hunger-8);
  api.healPlayer?.(10);
  api.setDay?.(6*60+30);
- state.starveTimer=0;
+ state.lastMinute=api.getDay();state.starveTimer=0;
  api.log("Você passou a noite no acampamento. A manhã chegou, mas a comida consumida não volta.");
  api.toast("AMANHECEU · VIDA +10 · FOME -8");api.save(true);renderHUD();
 }
