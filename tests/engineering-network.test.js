@@ -65,7 +65,7 @@ test("não valida um circuito com fio ausente", () => {
 });
 test("não valida uma porta lógica incompatível mesmo com os fios instalados", () => {
   const game = createGame(); game.window.EngineeringWorkshop.open();
-  buildCircuit(game,"AND",1);verify(game);
+  buildCircuit(game,"NOT",1);verify(game);
   assert.equal(game.api.system.serialize().completed.length, 0);
   assert.match(game.elements.engineeringFeedback.textContent,/divergência|componente isolado|entrada sem caminho/i);
 });
@@ -80,7 +80,7 @@ test("valida os quatro circuitos, registra reparos no mundo e entrega o manual",
   for (const flag of ["signalLampFixed","sluiceRepaired","nightLightingRestored","stationAlarmRestored","signalLabComplete"])
     assert.ok(game.flags.has(flag), "flag persistente: " + flag);
   assert.equal(game.inventory.get("signal_manual"), 1);
-  assert.equal(game.api.system.serialize().schema, 2);
+  assert.equal(game.api.system.serialize().schema, 3);
   assert.equal(game.api.report().complete, true);
 });
 test("migra progresso antigo sem aceitar IDs de desafio desconhecidos", () => {
