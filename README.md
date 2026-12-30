@@ -25,6 +25,7 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Oficina narrativa da aula 1.4 com editor de código-fonte, reconstrução de instrução, correção de erro de sintaxe, execução simulada e comparação da saída com o objetivo.
 - Aula 1.6: oficina do Núcleo de Memória, com declaração, atribuição, reatribuição, operações aritméticas simples e tipos `inteiro`, `real`, `logico`, `caracter` e `cadeia`.
 - Aula 1.7: oficina de saída de dados com texto literal, exibição do conteúdo de variável e observação da mudança de valor; simulador restrito a `cadeia`, atribuição textual e `escreva()`.
+- Aula 1.7: oficina de saída de dados com texto literal, exibição do conteúdo de variável e observação da mudança de valor; simulador restrito a `cadeia`, atribuição textual e `escreva()`.
 - Interpretador didático restrito, sem `eval()`, com tabela de memória, rastreamento por instrução, saída, validação de tipos e erros explicados.
 - Quatro desafios progressivos: guardar um valor, substituir um valor, usar o valor anterior numa operação e combinar tipos.
 - Desafios progressivos: inserir `escreva()` dentro de `funcao inicio()`, corrigir uma chave ausente e completar um programa com múltiplas mensagens.
@@ -58,6 +59,7 @@ As oficinas agora alteram o território de forma persistente, em vez de apenas e
 - A nova região também participa do RPG: contém recursos coletáveis, uma personagem com diálogo próprio e fauna que retorna após a restauração da memória.
 - As missões permanecem ligadas aos conceitos: saída de programa aciona sistemas, estrutura sintática permite o funcionamento do farol, sequência controla o portão, variáveis controlam a irrigação e tipos de dados restauram o registro da comunidade.
 - **Saída de dados (Moodle 1.7):** a primeira mensagem acende o painel público; a saída de uma variável apresenta Azul; a reatribuição da mesma variável para Verde atualiza o painel. A oficina diferencia texto literal (entre aspas) de identificador de variável (sem aspas), concatena argumentos por vírgula e interpreta `\n` como quebra de linha.
+- **Saída de dados (Moodle 1.7):** a primeira mensagem acende o painel público; a saída de uma variável apresenta Azul; a reatribuição da mesma variável para Verde atualiza o painel. A oficina diferencia texto literal (entre aspas) de identificador de variável (sem aspas), concatena argumentos por vírgula e interpreta `\n` como quebra de linha.
 
 ## Executar
 
@@ -72,7 +74,9 @@ Abra `index.html` no navegador. O jogo usa Canvas 2D e JavaScript nativo.
 │   │   ├── style.css
 │   │   └── mundo.css
 │   └── js/
-│       └── mundo.js
+│       ├── mundo.js
+│       ├── rpg.js
+│       └── output.js
 ├── games/
 │   └── a-fronteira-das-linguagens.html
 ├── .nojekyll
