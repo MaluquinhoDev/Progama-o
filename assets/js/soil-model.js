@@ -9,9 +9,9 @@ function advanceMoisture(moisture,lastMinute,currentMinute,remainder=0){
 }
 function waterSoil(moisture,amount=45){return Math.max(0,Math.min(100,Number(moisture)||0)+amount);}
 function irrigatePlots(world,plots){
- const grown=[];
- for(const [x,y] of plots){if(world?.[y]?.[x]==="grass"){world[y][x]="flower";grown.push({x,y});}}
- return grown;
+ const grown=[],watered=[];
+ for(const [x,y] of plots){const tile=world?.[y]?.[x];if(tile==="grass"||tile==="flower"){if(tile==="grass"){world[y][x]="flower";grown.push({x,y});}watered.push({x,y});}}
+ return {grown,watered};
 }
 const api={advanceMoisture,waterSoil,irrigatePlots};
 if(typeof module==="object"&&module.exports)module.exports=api;
