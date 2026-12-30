@@ -129,3 +129,5 @@ test("desenha conexões direcionadas na própria grade",()=>{
  const layer=game.elements.engineeringBoard.children.find(node=>node.className==="engineering-wires");
  assert.ok(layer,"camada SVG de conexões presente");assert.equal(layer.children.length,3,"defs mais duas conexões");
 });
+
+test("descarta nós inválidos e conexões ausentes de save corrompido",()=>{const game=createGame();game.api.system.load({schema:3,completed:["lamp","desafio-inventado"],circuits:{lamp:{gate:"wire",inputs:[false],graph:{nodes:[{id:"bad",type:"magic",x:2,y:1},{id:"part1",type:"wire",x:2,y:1}],edges:[{from:"input0",to:"part1",toPort:0},{from:"missing",to:"part1",toPort:0}]}}}});const saved=game.api.system.serialize();assert.deepEqual(saved.completed,["lamp"]);assert.equal(saved.circuits.lamp.graph.nodes.length,1);assert.equal(saved.circuits.lamp.graph.edges.length,1);});
