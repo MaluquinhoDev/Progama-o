@@ -64,6 +64,13 @@ function loadGame(){
     lastProgramOutput=Array.isArray(data.lastProgramOutput)?data.lastProgramOutput.filter(x=>typeof x==="string").slice(0,10):[];
     variableStage=Number.isInteger(data.variableStage)?Math.max(1,Math.min(4,data.variableStage)):1;
     variableDone=!!data.variableDone;variableRuns=Number.isInteger(data.variableRuns)?Math.max(0,data.variableRuns):0;variableMistakes=Number.isInteger(data.variableMistakes)?Math.max(0,data.variableMistakes):0;
+    if(programChallengeStage>=2||programChallengeDone)storyFlags.add("relayPowered");
+    if(programChallengeStage>=3||programChallengeDone)storyFlags.add("lighthouseLit");
+    if(programChallengeDone)storyFlags.add("eastGateOpen");
+    if(variableStage>=2||variableDone)storyFlags.add("memoryCell2");
+    if(variableStage>=3||variableDone)storyFlags.add("memoryCell5");
+    if(variableStage>=4||variableDone)storyFlags.add("memoryCell7");
+    if(variableDone){storyFlags.add("memoryCoreRestored");if(data.schemaVersion<4)bloomMemoryPlots(7)}
     lastVariableMemory=data.lastVariableMemory&&typeof data.lastVariableMemory==="object"?data.lastVariableMemory:{};
     lastVariableTrace=Array.isArray(data.lastVariableTrace)?data.lastVariableTrace.slice(0,100):[];
     lastVariableOutput=Array.isArray(data.lastVariableOutput)?data.lastVariableOutput.filter(x=>typeof x==="string").slice(0,20):[];
