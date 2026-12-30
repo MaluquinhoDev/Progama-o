@@ -19,13 +19,37 @@ const gates=[
  {id:"not",label:"NOT",desc:"Inverte o sinal"},
  {id:"or",label:"OR",desc:"Qualquer entrada"}
 ];
-const emptyCircuit=()=>({gate:"wire",wires:[],inputs:[]});
-let state={schema:2,completed:[],attempts:0,simulations:0,circuits:{}},current=0,lastEvaluation=null;
+const emptyCircuit=()=>({gate:"wire",wires:[],inputs:[],graph:{nodes:[],edges:[]}});
+let state={schema:3,completed:[],attempts:0,simulations:0,circuits:{}},current=0,lastEvaluation=null;
+let selectedComponent="wire",interactionMode="place",connectionSource=null,nextPartId=1;
+const componentTypes=[{id:"wire",label:"FIO"},{id:"not",label:"NOT"},{id:"and",label:"AND"},{id:"or",label:"OR"}];
+const portCount={wire:1,not:1,and:2,or:2,output:1};
 function validState(raw){
- const clean={schema:2,completed:Array.isArray(raw?.completed)?raw.completed.filter(id=>challenges.some(c=>c.id===id)).slice(0,4):[],attempts:Number.isInteger(raw?.attempts)?Math.max(0,Math.min(9999,raw.attempts)):0,simulations:Number.isInteger(raw?.simulations)?Math.max(0,Math.min(9999,raw.simulations)):0,circuits:{}};
+ const clean={schema:3,completed:Array.isArray(raw?.completed)?raw.completed.filter(id=>challenges.some(c=>c.id===id)).slice(0,4):[],attempts:Number.isInteger(raw?.attempts)?Math.max(0,Math.min(9999,raw.attempts)):0,simulations:Number.isInteger(raw?.simulations)?Math.max(0,Math.min(9999,raw.simulations)):0,circuits:{}};
+ nextPartId=1;
  challenges.forEach(c=>{
-  const old=raw?.circuits?.[c.id];
-  clean.circuits[c.id]={gate:gates.some(g=>g.id===old?.gate)?old.gate:"wire",wires:Array.isArray(old?.wires)?old.wires.filter(w=>c.wires.includes(w)).slice(0,c.wires.length):[],inputs:Array.isArray(old?.inputs)?c.inputs.map((_,i)=>!!old.inputs[i]):c.inputs.map(()=>false)};
+  const old=raw?.circuits?.[c.id]||{};
+  const legacyGate=gates.some(g=>g.id===old.gate)?old.gate:"wire";
+  let graph=old.graph&&Array.isArray(old.graph.nodes)&&Array.isArray(old.graph.edges)?old.graph:null;
+  if(!graph){
+   const nodes=[{id:"part1",type:legacyGate,x:2,y:1}],edges=[];
+   c.inputRows.forEach((row,i)=>{if(Array.isArray(old.wires)&&old.wires.includes("1,"+row))edges.push({from:"input"+i,to:"part1",toPort:i});});
+   if(Array.isArray(old.wires)&&old.wires.includes("3,1"))edges.push({from:"part1",to:"output",toPort:0});
+   graph={nodes,edges};
+  }
+  const ids=new Set(),nodes=[];
+  graph.nodes.slice(0,12).forEach(node=>{
+   if(!node||typeof node.id!=="string"||!/^part[0-9]{1,4}$/.test(node.id)||ids.has(node.id)||!portCount[node.type]||!Number.isInteger(node.x)||!Number.isInteger(node.y)||node.x<1||node.x>3||node.y<0||node.y>2)return;
+   ids.add(node.id);nodes.push({id:node.id,type:node.type,x:node.x,y:node.y});
+   nextPartId=Math.max(nextPartId,Number(node.id.slice(4))+1);
+  });
+  const validIds=new Set(["output",...c.inputs.map((_,i)=>"input"+i),...nodes.map(n=>n.id)]);
+  const edges=[];
+  graph.edges.slice(0,40).forEach(edge=>{
+   if(!edge||!validIds.has(edge.from)||!validIds.has(edge.to)||edge.from===edge.to||!Number.isInteger(edge.toPort)||edge.toPort<0||edge.toPort>1)return;
+   edges.push({from:edge.from,to:edge.to,toPort:edge.toPort});
+  });
+  clean.circuits[c.id]={gate:legacyGate,wires:[],inputs:Array.isArray(old.inputs)?c.inputs.map((_,i)=>!!old.inputs[i]):c.inputs.map(()=>false),graph:{nodes,edges}};
  });
  return clean;
 }
@@ -44,25 +68,44 @@ function evaluate(gate,values){
 }
 function combinations(n){const rows=[];for(let mask=0;mask<(1<<n);mask++)rows.push(Array.from({length:n},(_,i)=>!!(mask&(1<<(n-1-i)))));return rows}
 function el(tag,cls,txt){const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node}
-function topologyComplete(c,wireState){return c.wires.every(w=>wireState.includes(w))}
+function nodeType(c,cs,id){if(id==="output")return "output";const inputIndex=Number(id.slice(5));if(id.startsWith("input")&&Number.isInteger(inputIndex)&&inputIndex>=0&&inputIndex<c.inputs.length)return "input";return cs.graph.nodes.find(n=>n.id===id)?.type||null;}
+function nodeLabel(c,cs,id){if(id==="output")return "SAÍDA";if(id.startsWith("input")){const i=Number(id.slice(5));return c.inputs[i]||id;}const node=cs.graph.nodes.find(n=>n.id===id);return node?(componentTypes.find(t=>t.id===node.type)?.label||node.type.toUpperCase())+" "+node.id:"?";}
+function addConnection(c,cs,from,to){const fromType=nodeType(c,cs,from),toType=nodeType(c,cs,to);if(!fromType||!toType||fromType==="output"||toType==="input"||from===to)return "Direção inválida: conecte uma fonte a um componente ou à saída.";if(cs.graph.edges.some(e=>e.from===from&&e.to===to))return "Essa conexão já existe.";const count=portCount[toType];const used=new Set(cs.graph.edges.filter(e=>e.to===to).map(e=>e.toPort));let port=0;while(port<count&&used.has(port))port++;if(port>=count)return "Todos os pinos de entrada desse componente já estão ocupados.";cs.graph.edges.push({from,to,toPort:port});return null;}
 function renderBoard(c,cs){
  const board=$("engineeringBoard");board.replaceChildren();
  board.style.setProperty("--board-cols","5");
  const inputMap=new Map(c.inputRows.map((row,i)=>[row,i]));
- const pins=new Set(c.inputs.length===2?["2,0","2,2"]:[]);
- const wireSet=new Set(cs.wires);
+ const occupied=new Map(cs.graph.nodes.map(node=>[node.x+","+node.y,node]));
  for(let y=0;y<3;y++)for(let x=0;x<5;x++){
-  const key=x+","+y;let cls="engineering-cell",label="·",disabled=true,action=null;
-  if(x===0&&inputMap.has(y)){const i=inputMap.get(y);cls+=" source";label=(i===0?"A":"B")+"\n"+(cs.inputs[i]?"1":"0");}
-  else if(x===2&&y===1){cls+=" gate-node";label=(gates.find(g=>g.id===cs.gate)?.label||"FIO");}
-  else if(pins.has(key)){cls+=" gate-pin";label=key==="2,0"?"A →":"B →";}
-  else if(x===4&&y===1){cls+=" output-node";label="SAÍDA";}
-  else if(c.wires.includes(key)){cls+=" wire-slot";disabled=isComplete(c);label=wireSet.has(key)?"━━━━":"＋ FIO";action=()=>{const i=cs.wires.indexOf(key);if(i>=0)cs.wires.splice(i,1);else cs.wires.push(key);save();renderBoard(c,cs);simulate(false)};}
-  const b=el("button",cls,label);b.type="button";b.disabled=disabled;b.style.gridColumn=String(x+1);b.style.gridRow=String(y+1);
-  b.setAttribute("aria-label",key+": "+label.replace("\n"," "));
-  if(action)b.addEventListener("click",action);
+  const key=x+","+y;let cls="engineering-cell",label="·",nodeId=null,disabled=false,action=null;
+  if(x===0&&inputMap.has(y)){
+   const i=inputMap.get(y);nodeId="input"+i;cls+=" source";label=String.fromCharCode(65+i)+" · "+(cs.inputs[i]?"1":"0");
+  }else if(x===4&&y===1){nodeId="output";cls+=" output-node";label="SAÍDA";}
+  else if(occupied.has(key)){
+   const node=occupied.get(key);nodeId=node.id;cls+=" gate-node";label=(componentTypes.find(t=>t.id===node.type)?.label||node.type.toUpperCase())+"\n"+node.id;
+   if(interactionMode==="erase")cls+=" erase-target";
+  }else{
+   cls+=" empty-cell";label=interactionMode==="place"?"+":interactionMode==="connect"?"··":"×";
+   if(x===0||x===4)disabled=true;
+   action=()=>{if(interactionMode==="place"){if(cs.graph.nodes.length>=12){$("engineeringFeedback").textContent="Limite de 12 componentes por circuito.";return;}const id="part"+nextPartId++;cs.graph.nodes.push({id,type:selectedComponent,x,y});save();render();$("engineeringFeedback").textContent=componentTypes.find(t=>t.id===selectedComponent).label+" instalado em "+key+".";}else if(interactionMode==="connect")$("engineeringFeedback").textContent="Escolha um componente de origem e depois o destino.";};
+  }
+  const b=el("button",cls,label);b.type="button";b.style.gridColumn=String(x+1);b.style.gridRow=String(y+1);b.setAttribute("aria-label",key+": "+label.replace("\n"," "));b.setAttribute("data-cell",key);
+  if(nodeId){b.setAttribute("data-node-id",nodeId);action=()=>{if(interactionMode==="connect"){if(!connectionSource){if(nodeType(c,cs,nodeId)==="output"){$("engineeringFeedback").textContent="A saída não pode iniciar uma conexão.";return;}connectionSource=nodeId;$("engineeringFeedback").textContent="Origem: "+nodeLabel(c,cs,nodeId)+". Agora escolha o destino.";renderBoard(c,cs);return;}const error=addConnection(c,cs,connectionSource,nodeId);connectionSource=null;if(error){$("engineeringFeedback").textContent=error;}else{$("engineeringFeedback").textContent="Conexão instalada.";save();renderConnections(c,cs);}renderBoard(c,cs);}else if(interactionMode==="erase"){const node=cs.graph.nodes.find(n=>n.id===nodeId);if(node){cs.graph.nodes=cs.graph.nodes.filter(n=>n.id!==nodeId);cs.graph.edges=cs.graph.edges.filter(e=>e.from!==nodeId&&e.to!==nodeId);save();render();$("engineeringFeedback").textContent="Componente e conexões removidos.";}}};}
+  if(action)b.addEventListener("click",action);else b.disabled=disabled;
+  if(connectionSource===nodeId)b.classList.add("selected-source");
   board.append(b);
  }
+}
+function renderConnections(c,cs){
+ const list=$("engineeringConnections");if(!list)return;list.replaceChildren();
+ if(!cs.graph.edges.length){list.append(el("p","engineering-empty","Nenhuma conexão instalada."));return;}
+ cs.graph.edges.forEach((edge,index)=>{
+  const row=el("div","engineering-connection");
+  row.append(el("span","",nodeLabel(c,cs,edge.from)+" → "+nodeLabel(c,cs,edge.to)+" · pino "+(edge.toPort+1)));
+  const remove=el("button","engineering-remove","REMOVER");remove.type="button";remove.disabled=isComplete(c);
+  remove.addEventListener("click",()=>{cs.graph.edges.splice(index,1);save();renderConnections(c,cs);renderBoard(c,cs);$("engineeringFeedback").textContent="Conexão removida.";});
+  row.append(remove);list.append(row);
+ });
 }
 function render(){
  const c=challenges[current],cs=circuit(),done=state.completed.length;
@@ -73,11 +116,16 @@ function render(){
  $("engineeringTask").textContent=c.task;
  $("engineeringProgress").style.width=(done/4*100)+"%";
  const palette=$("engineeringPalette");palette.replaceChildren();
- gates.forEach(g=>{
-  const b=el("button","engineering-gate"+(cs.gate===g.id?" selected":""),g.label);
-  b.type="button";b.title=g.desc;b.disabled=isComplete(c);
-  b.onclick=()=>{cs.gate=g.id;save();render();$("engineeringFeedback").textContent="Componente instalado: "+g.label+". "+g.desc+".";};
+ componentTypes.forEach(g=>{
+  const b=el("button","engineering-gate"+(selectedComponent===g.id?" selected":""),g.label);
+  b.type="button";b.disabled=isComplete(c)||interactionMode!=="place";
+  b.onclick=()=>{selectedComponent=g.id;render();$("engineeringFeedback").textContent="Peça selecionada: "+g.label+". Toque em uma célula vazia para posicionar.";};
   palette.append(b);
+ });
+ const modeBox=$("engineeringMode");modeBox.replaceChildren();
+ [{id:"place",label:"POSICIONAR"},{id:"connect",label:"CONECTAR"},{id:"erase",label:"APAGAR PEÇA"}].forEach(mode=>{
+  const b=el("button","engineering-mode"+(interactionMode===mode.id?" selected":""),mode.label);b.type="button";b.disabled=isComplete(c);
+  b.onclick=()=>{interactionMode=mode.id;connectionSource=null;render();$("engineeringFeedback").textContent=mode.id==="connect"?"Toque na origem e depois no destino.":"Modo "+mode.label.toLowerCase()+" ativado.";};modeBox.append(b);
  });
  const inputBox=$("engineeringInputs");inputBox.replaceChildren();
  c.inputs.forEach((label,i)=>{
@@ -86,7 +134,7 @@ function render(){
   b.onclick=()=>{cs.inputs[i]=!cs.inputs[i];save();render();simulate(false)};
   inputBox.append(b);
  });
- $("engineeringGateName").textContent=gates.find(g=>g.id===cs.gate)?.label||"FIO";
+ $("engineeringGateName").textContent=cs.graph.nodes.length+" COMPONENTE(S)";
  $("engineeringOutput").textContent="AGUARDANDO SIMULAÇÃO";
  $("engineeringOutput").className="engineering-output";
  $("engineeringTruthTable").replaceChildren();
@@ -95,7 +143,8 @@ function render(){
  $("engineeringVerify").disabled=isComplete(c);
  $("engineeringNext").classList.toggle("hidden",!isComplete(c));
  $("engineeringNext").textContent=current===3?"ENCERRAR INVESTIGAÇÃO":"PRÓXIMO REGISTRO";
- renderBoard(c,cs);renderHistory();
+ interactionMode="place";connectionSource=null;
+ renderBoard(c,cs);renderConnections(c,cs);renderHistory();
 }
 function renderHistory(){
  const list=$("engineeringRecords");list.replaceChildren();
@@ -109,16 +158,13 @@ function renderHistory(){
 function readValues(c,cs){return c.inputs.map((_,i)=>!!cs.inputs[i])}
 function evaluateCircuit(c,cs,values){
  const nodes=c.inputs.map((_,i)=>({id:"input"+i,type:"input",value:!!values[i]}));
- nodes.push({id:"gate",type:cs.gate},{id:"output",type:"output"});
- const edges=[];
- c.inputRows.forEach((row,i)=>{if(cs.wires.includes("1,"+row))edges.push({from:"input"+i,to:"gate",toPort:i});});
- if(cs.wires.includes("3,1"))edges.push({from:"gate",to:"output",toPort:0});
- return signalEngine.evaluate({nodes,edges});
+ nodes.push(...cs.graph.nodes.map(node=>({id:node.id,type:node.type})),{id:"output",type:"output"});
+ return signalEngine.evaluate({nodes,edges:cs.graph.edges});
 }
 function simulate(showMessage=true){
  const c=challenges[current],cs=circuit(),values=readValues(c,cs);
  lastEvaluation=evaluateCircuit(c,cs,values);
- const out=lastEvaluation.outputs.output,connected=lastEvaluation.status==="ok"&&typeof out==="boolean";
+ const out=lastEvaluation.outputs.output,connected=lastEvaluation.status==="ok"&&lastEvaluation.warnings.length===0&&typeof out==="boolean";
  $("engineeringOutput").textContent=!connected?"CIRCUITO ABERTO · "+(lastEvaluation.errors[0]?.message||lastEvaluation.warnings[0]?.message||"FALTA SINAL"):out?"SINAL ATIVO · SAÍDA LIGADA":"SEM SINAL · SAÍDA DESLIGADA";
  $("engineeringOutput").className=connected&&out?"engineering-output active":"engineering-output";
  state.simulations++;save();
@@ -126,10 +172,12 @@ function simulate(showMessage=true){
 }
 function verify(){
  const c=challenges[current],cs=circuit();state.attempts++;
- const connected=topologyComplete(c,cs.wires),rows=combinations(c.inputs.length);
+ const rows=combinations(c.inputs.length);
  const expected=rows.map(values=>evaluate(c.gate,values));
- const actual=rows.map(values=>{const result=evaluateCircuit(c,cs,values);return connected&&result.status==="ok"&&typeof result.outputs.output==="boolean"?result.outputs.output:false;});
- const correct=connected&&cs.gate===c.gate&&actual.every((v,i)=>v===expected[i]);
+ const evaluations=rows.map(values=>evaluateCircuit(c,cs,values));
+ const actual=evaluations.map(result=>result.status==="ok"&&result.warnings.length===0&&typeof result.outputs.output==="boolean"?result.outputs.output:null);
+ const connected=cs.graph.nodes.length>0&&evaluations.every(result=>result.status==="ok"&&result.warnings.length===0);
+ const correct=connected&&actual.every((v,i)=>v===expected[i]);
  const table=$("engineeringTruthTable");table.replaceChildren();
  const head=el("div","engineering-truth-row head");
  c.inputs.forEach((label,i)=>head.append(el("span","",String.fromCharCode(65+i)+" · "+label)));
@@ -137,7 +185,7 @@ function verify(){
  rows.forEach((values,i)=>{
   const row=el("div","engineering-truth-row"+(actual[i]===expected[i]?"":" wrong"));
   values.forEach(v=>row.append(el("span","",v?"1":"0")));
-  row.append(el("b","",connected?(actual[i]?"1":"0"):"—"));table.append(row);
+  row.append(el("b","",actual[i]===null?"—":actual[i]?"1":"0"));table.append(row);
  });
  save();
  if(correct){
@@ -154,7 +202,7 @@ function verify(){
   save();api.updateHUD();$("engineeringRun").disabled=true;$("engineeringVerify").disabled=true;$("engineeringNext").classList.remove("hidden");renderBoard(c,cs);renderHistory();
  }else{
   const wrong=rows.findIndex((v,i)=>actual[i]!==expected[i]);
-  $("engineeringFeedback").textContent=!connected?"A rede está interrompida. Complete todos os encaixes de fio antes de testar a tabela.":cs.gate!==c.gate?"A rede está conectada, mas a porta instalada não corresponde ao comportamento exigido.":"A tabela apresentou uma divergência na linha "+(wrong+1)+".";
+  $("engineeringFeedback").textContent=!connected?"A rede tem componente isolado, entrada sem caminho ou saída sem sinal. Revise as conexões listadas.":"A tabela apresentou uma divergência na linha "+(wrong+1)+".";
   $("engineeringOutput").textContent=!connected?"CIRCUITO INCOMPLETO":"SINAL INCONSISTENTE · LINHA "+(wrong+1);
   $("engineeringOutput").className="engineering-output";api.toast("CIRCUITO NÃO VALIDADO · REVISE A MONTAGEM");
  }
@@ -175,7 +223,7 @@ $("engineeringVerify").addEventListener("click",verify);
 $("engineeringNext").addEventListener("click",next);
 modal.addEventListener("click",e=>{if(e.target===modal)close()});
 api.registerSystem("engineering",{serialize,load});
-api.registerHook("report",()=>({system:"engineering-signal-network",schema:2,completed:state.completed.length,total:4,stage:current+1,attempts:state.attempts,simulations:state.simulations,nodes:challenges.reduce((n,c)=>n+2+c.inputs.length,0),wireSlots:challenges.reduce((n,c)=>n+c.wires.length,0),installedWires:Object.values(state.circuits).reduce((n,c)=>n+c.wires.length,0),complete:state.completed.length===4,engineEvaluations:lastEvaluation?.evaluations||0,engineErrors:lastEvaluation?.errors.length||0,engineWarnings:lastEvaluation?.warnings.length||0,engineStatus:lastEvaluation?.status||"not-run"}));
+api.registerHook("report",()=>({system:"engineering-signal-network",schema:3,completed:state.completed.length,total:4,stage:current+1,attempts:state.attempts,simulations:state.simulations,nodes:challenges.reduce((n,c)=>n+1+c.inputs.length+state.circuits[c.id].graph.nodes.length,0),connections:Object.values(state.circuits).reduce((n,c)=>n+c.graph.edges.length,0),placedComponents:Object.values(state.circuits).reduce((n,c)=>n+c.graph.nodes.length,0),complete:state.completed.length===4,engineEvaluations:lastEvaluation?.evaluations||0,engineErrors:lastEvaluation?.errors.length||0,engineWarnings:lastEvaluation?.warnings.length||0,engineStatus:lastEvaluation?.status||"not-run"}));
 window.EngineeringWorkshop={open,close,summary:()=>({completed:state.completed.length,total:4,complete:state.completed.length===4})};
-api.log("Engenharia Viva carregada: rede de sinais em grade disponível após a restauração do Núcleo de Memória.");
+api.log("Engenharia Viva carregada: editor de circuitos em grade com componentes posicionáveis e conexões direcionadas.");
 })();
