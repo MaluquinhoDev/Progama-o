@@ -11,3 +11,5 @@ test("expressões respeitam precedência e parênteses",()=>{const task=tasks.fi
 
 test("desafio novo combina AND e OR em uma regra composta",()=>{const task=tasks.find(t=>t.id==="combined");const result=evaluateCode(task.starter,task);assert.equal(result.ok,true,result.error);assert.equal(result.correct,true);assert.equal(result.rows.length,8);assert.equal(task.compute(task.caseValues),true);});
 test("operador E tem precedência sobre OU",()=>{const parsed=parseExpression("a ou b e c",new Set(["a","b","c"]));assert.equal(evaluateAst(parsed.ast,{a:true,b:false,c:false}),true);assert.equal(evaluateAst(parsed.ast,{a:false,b:true,c:false}),false);assert.equal(evaluateAst(parsed.ast,{a:false,b:true,c:true}),true);});
+
+test("rejeita código maior que 6.000 caracteres",()=>{const task=tasks[0];const r=evaluateCode(task.starter+" ".repeat(6001),task);assert.equal(r.ok,false);assert.match(r.error,/6.000 caracteres/);});
