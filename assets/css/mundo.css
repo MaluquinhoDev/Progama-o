@@ -371,7 +371,7 @@ body{min-height:100vh;min-height:100dvh}
 body.dev-panel-open .dev-quick-open{display:none!important}
 @media(max-width:760px){
  body.dev-mode .dev-quick-open{display:flex}
- body.dev-mode .debug{inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);width:100%;height:100dvh;max-height:100dvh;box-sizing:border-box;padding:10px 10px 14px;border:0;border-radius:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+ body.dev-mode .debug{inset:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);width:100%;height:auto;max-height:none;box-sizing:border-box;padding:10px 10px 14px;border:0;border-radius:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
  body.dev-mode .debug-top{position:sticky;top:-10px;z-index:3;margin:-10px -10px 10px;padding:12px 10px;background:#09120ff5;border-bottom:1px solid #526b51}
  body.dev-mode .debug-top b{font-size:11px}
  body.dev-mode .debug-top button{min-width:72px;min-height:44px;font-size:11px}
