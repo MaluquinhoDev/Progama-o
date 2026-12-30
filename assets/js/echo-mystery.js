@@ -9,12 +9,12 @@ const clues=[
  {id:"protocol",x:29,y:26,title:"A regra de contenção",body:"O último registro contém a regra original do Vigia:\n\n“Fechar a comporta somente quando a água estiver contaminada E o sinal autorizado estiver ausente.”\n\nREGRA: aguaContaminada E NAO sinalDoNucleo.\n\nAbaixo, há uma sequência de três símbolos: RAIZ → MARÉ → ECO. O desenho parece indicar a ordem das plataformas ao sul."}
 ];
 const pads=[
- {id:"root",x:29,y:28,label:"RAIZ",glyph:"Y",step:1},
+ {id:"root",x:29,y:27,label:"RAIZ",glyph:"Y",step:1},
  {id:"tide",x:32,y:29,label:"MARÉ",glyph:"≈",step:2},
  {id:"echo",x:35,y:28,label:"ECO",glyph:"◎",step:3},
- {id:"decoy-tide",x:29,y:30,label:"MARÉ",glyph:"≈",step:1},
- {id:"decoy-echo",x:32,y:30,label:"ECO",glyph:"◎",step:2},
- {id:"decoy-root",x:35,y:30,label:"RAIZ",glyph:"Y",step:3}
+ {id:"decoy-tide",x:27,y:30,label:"MARÉ",glyph:"≈",step:1},
+ {id:"decoy-echo",x:29,y:30,label:"ECO",glyph:"◎",step:2},
+ {id:"decoy-root",x:32,y:30,label:"RAIZ",glyph:"Y",step:3}
 ];
 const state={version:1,clues:{water:false,core:false,protocol:false},bridgeSolved:false,bridgeStep:0,bridgeInstalled:false,archiveRead:false,jump:null};
 const center=(p)=>({x:(p.x+.5)*api.T,y:(p.y+.5)*api.T});
@@ -92,15 +92,6 @@ function openClueNotebook(){
  api.showDialog("CADERNO DE INVESTIGAÇÃO","Pistas do Brejo das Raízes",text,[{label:"Voltar à exploração",run:()=>{}}]);
 }
 function canShutdown(){return allClues()&&!api.hasStoryFlag("rootWardenDefeated")}
-function bridgeOptions(){
- const step=state.bridgeStep;
- const options=[
-  [{id:"root",label:"Saltar para a plataforma RAIZ"},{id:"decoy-tide",label:"Saltar para a plataforma MARÉ"}],
-  [{id:"tide",label:"Saltar para a plataforma MARÉ"},{id:"decoy-echo",label:"Saltar para a plataforma ECO"}],
-  [{id:"echo",label:"Saltar para a plataforma ECO"},{id:"decoy-root",label:"Saltar para a plataforma RAIZ"}]
- ];
- return options[step]||[];
-}
 function jumpTo(id){
  const chosen=pads.find(p=>p.id===id);if(!chosen)return;
  const correct=["root","tide","echo"][state.bridgeStep];
@@ -108,9 +99,9 @@ function jumpTo(id){
  if(id!==correct){
   state.bridgeStep=0;
   const start=center({x:26,y:29});api.player.x=start.x;api.player.y=start.y;
-  state.jump={from,to:start,time:.32};
+  state.jump={from,to:start,time:.32,duration:.32};
   api.log("A plataforma afundou sob o peso. A sequência foi reiniciada.");
-  api.toast("SEQUÊNCIA INCORRETA · VOLTE AO INÍCIO");
+  api.toast("SEQUÊNCIA INCORRETA · VOLTE À MARCA VERDE");
   api.save(true);return;
  }
  const to=center(chosen);api.player.x=to.x;api.player.y=to.y;
@@ -138,12 +129,13 @@ function interactBridge(){
    {label:"Procurar as inscrições",run:()=>api.toast("Investigue as três placas antigas no Brejo das Raízes.")}
   ]);return true;
  }
- const options=bridgeOptions();
- api.showDialog("TRAVESSIA // PLATAFORMAS","Escolha o próximo apoio","A inscrição indica RAIZ → MARÉ → ECO. Observe os símbolos antes de saltar. Uma escolha errada reinicia a travessia, mas não causa dano.",[
-  ...options.map(o=>({label:o.label,run:()=>jumpTo(o.id)})),
-  {label:"Reexaminar a sequência",run:()=>api.toast("RAIZ → MARÉ → ECO.")}
- ]);
- return true;
+ const direction=api.player.dir;
+ const choice=state.bridgeStep===0?(direction==="up"?"root":direction==="down"?"decoy-tide":null):direction==="right"?["","tide","echo"][state.bridgeStep]:direction==="down"?["","decoy-echo","decoy-root"][state.bridgeStep]:null;
+ if(!choice){
+  api.toast(state.bridgeStep===0?"VIRE PARA CIMA PARA A RAIZ OU PARA BAIXO PARA A MARÉ.":"VIRE PARA A DIREITA PARA SEGUIR A SEQUÊNCIA OU PARA BAIXO PARA TESTAR OUTRO APOIO.");
+  return true;
+ }
+ jumpTo(choice);return true;
 }
 function takeTablet(target){
  if(target?.type!=="prop")return false;
@@ -163,6 +155,7 @@ function render(ctx,camera){
    ctx.fillStyle="#7db6b2";ctx.fillRect(px+7,py+9,18,3);
    ctx.fillStyle="#b6d8c5";ctx.fillRect(px+13,py+15,5,5);
   }
+  const startX=26.5*api.T,startY=29.5*api.T;ctx.fillStyle="#274b3b";ctx.beginPath();ctx.arc(startX,startY,13,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#b6e8a4";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle="#e4f0ce";ctx.font="bold 8px monospace";ctx.textAlign="center";ctx.fillText("INÍCIO",startX,startY-18);ctx.textAlign="left";
   pads.forEach(p=>{
    const x=(p.x+.5)*api.T,y=(p.y+.5)*api.T;
    ctx.fillStyle="#213a3a";ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fill();
