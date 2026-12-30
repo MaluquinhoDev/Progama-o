@@ -523,6 +523,9 @@ function runStartupDiagnostics(){
 }
 function devKitEnabled(){return new URLSearchParams(location.search).get("dev")==="1"}
 function devKitSetStage(stage){
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){world[y][x]="grass";if(x===0||y===0||x===W-1||y===H-1)world[y][x]="water";else if((x>2&&x<6&&y>15&&y<24)||(x>37&&y>4&&y<18))world[y][x]="water";else if((x+y)%19===0)world[y][x]="flower";else if(x>25&&x<37&&y>4&&y<12)world[y][x]="sand";}
+ props.splice(0,props.length,...[{x:10,y:7,k:"tree"},{x:11,y:7,k:"tree"},{x:8,y:11,k:"rock"},{x:9,y:11,k:"rock"},{x:16,y:9,k:"tree"},{x:17,y:9,k:"tree"},{x:29,y:13,k:"tree"},{x:30,y:13,k:"tree"},{x:34,y:20,k:"rock"},{x:35,y:20,k:"rock"},{x:23,y:24,k:"tree"},{x:24,y:24,k:"tree"}]);
+ const liaIndex=npc.findIndex(e=>e.id==="lia");if(liaIndex>=0)npc.splice(liaIndex,1);
  const flags=["anaGreeting","anaFollowup","betoAnalogy","archiveRestored","archiveDelivered","relayPowered","lighthouseLit","eastGateOpen","memoryCell2","memoryCell5","memoryCell7","memoryCoreRestored"];
  storyFlags.clear();flags.forEach(f=>storyFlags.delete(f));
  concepts.clear();inventory.delete("calibration_key");
@@ -617,7 +620,7 @@ function frame(now){
  if(debugOpen)refreshDebug();
  requestAnimationFrame(frame)
 }
-window.addEventListener("keydown",e=>{const target=e.target;const typing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(typing)return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="f3"){diagnostic();return}if(k==="escape"){closeDialog();["mapModal","helpModal","craftModal","modsModal","achievementsModal","characterModal","studioModal","variableModal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));document.getElementById("debug").classList.add("hidden");debugOpen=false;return}if(worldPaused()&&k!=="f3")return;if(k==="m"){document.getElementById("mapModal").classList.remove("hidden");drawMap();return}if(k==="e"){interact();return}if(k===" "){action();return}keys[k]=true});
+window.addEventListener("keydown",e=>{const target=e.target;const typing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(typing)return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="f3"||k==="f4"){diagnostic();return}if(k==="escape"){closeDialog();["mapModal","helpModal","craftModal","modsModal","achievementsModal","characterModal","studioModal","variableModal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));document.getElementById("debug").classList.add("hidden");debugOpen=false;return}if(worldPaused()&&k!=="f3")return;if(k==="m"){document.getElementById("mapModal").classList.remove("hidden");drawMap();return}if(k==="e"){interact();return}if(k===" "){action();return}keys[k]=true});
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
 window.addEventListener("error",e=>{const item={time:new Date().toISOString(),type:"javascript",message:e.message||"erro desconhecido",filename:e.filename||"",line:e.lineno||0,column:e.colno||0,stack:e.error&&e.error.stack?String(e.error.stack):""};runtimeErrors.push(item);if(runtimeErrors.length>100)runtimeErrors.shift();log("ERRO JS: "+item.message+" ("+item.filename+":"+item.line+":"+item.column+")");});
 window.addEventListener("unhandledrejection",e=>{const reason=e.reason,item={time:new Date().toISOString(),type:"unhandledrejection",message:reason&&reason.message?reason.message:String(reason),stack:reason&&reason.stack?String(reason.stack):""};runtimeErrors.push(item);if(runtimeErrors.length>100)runtimeErrors.shift();log("PROMESSA REJEITADA: "+item.message);});
