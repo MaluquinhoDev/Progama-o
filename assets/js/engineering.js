@@ -116,7 +116,7 @@ function renderBoard(c,cs){
   const x1=(from.x+.5)*100,y1=(from.y+.5)*100,x2=(to.x+.5)*100,y2=(to.y+.5)*100,dx=x2-x1,dy=y2-y1,len=Math.max(1,Math.hypot(dx,dy)),ux=dx/len,uy=dy/len;
   const path=document.createElementNS("http://www.w3.org/2000/svg","path");
   path.setAttribute("d","M "+(x1+ux*29)+" "+(y1+uy*29)+" L "+(x2-ux*34)+" "+(y2-uy*34));
-  path.setAttribute("fill","none");path.setAttribute("stroke",debugTrace.includes(edge.from)&&debugTrace.includes(edge.to)?"#f2d36d":"#c8e879");path.setAttribute("stroke-width","4");path.setAttribute("stroke-linecap","round");path.setAttribute("marker-end","url(#engineeringArrow)");
+  path.setAttribute("fill","none");path.setAttribute("stroke",debugTrace.slice(0,debugIndex+1).includes(edge.from)&&debugTrace.slice(0,debugIndex+1).includes(edge.to)?"#f2d36d":"#c8e879");path.setAttribute("stroke-width","4");path.setAttribute("stroke-linecap","round");path.setAttribute("marker-end","url(#engineeringArrow)");
   wireLayer.append(path);
  });
  board.append(wireLayer);
