@@ -1,6 +1,8 @@
 (() => {
 "use strict";
 const api=window.GameAPI;
+const signalEngine=window.SignalEngine;
+if(!signalEngine)throw new Error("Motor de sinais indisponível");
 if(!api)throw new Error("GameAPI indisponível para Engenharia Viva");
 const modal=document.getElementById("engineeringModal");
 if(!modal)throw new Error("Modal do Laboratório de Sinais não encontrado");
@@ -18,7 +20,7 @@ const gates=[
  {id:"or",label:"OR",desc:"Qualquer entrada"}
 ];
 const emptyCircuit=()=>({gate:"wire",wires:[],inputs:[]});
-let state={schema:2,completed:[],attempts:0,simulations:0,circuits:{}},current=0;
+let state={schema:2,completed:[],attempts:0,simulations:0,circuits:{}},current=0,lastEvaluation=null;
 function validState(raw){
  const clean={schema:2,completed:Array.isArray(raw?.completed)?raw.completed.filter(id=>challenges.some(c=>c.id===id)).slice(0,4):[],attempts:Number.isInteger(raw?.attempts)?Math.max(0,Math.min(9999,raw.attempts)):0,simulations:Number.isInteger(raw?.simulations)?Math.max(0,Math.min(9999,raw.simulations)):0,circuits:{}};
  challenges.forEach(c=>{
@@ -105,19 +107,28 @@ function renderHistory(){
  });
 }
 function readValues(c,cs){return c.inputs.map((_,i)=>!!cs.inputs[i])}
+function evaluateCircuit(c,cs,values){
+ const nodes=c.inputs.map((_,i)=>({id:"input"+i,type:"input",value:!!values[i]}));
+ nodes.push({id:"gate",type:cs.gate},{id:"output",type:"output"});
+ const edges=[];
+ c.inputRows.forEach((row,i)=>{if(cs.wires.includes("1,"+row))edges.push({from:"input"+i,to:"gate",toPort:i});});
+ if(cs.wires.includes("3,1"))edges.push({from:"gate",to:"output",toPort:0});
+ return signalEngine.evaluate({nodes,edges});
+}
 function simulate(showMessage=true){
- const c=challenges[current],cs=circuit(),values=readValues(c,cs),connected=topologyComplete(c,cs.wires);
- const out=connected?evaluate(cs.gate,values):false;
- $("engineeringOutput").textContent=!connected?"CIRCUITO ABERTO · FALTA FIO":out?"SINAL ATIVO · SAÍDA LIGADA":"SEM SINAL · SAÍDA DESLIGADA";
+ const c=challenges[current],cs=circuit(),values=readValues(c,cs);
+ lastEvaluation=evaluateCircuit(c,cs,values);
+ const out=lastEvaluation.outputs.output,connected=lastEvaluation.status==="ok"&&typeof out==="boolean";
+ $("engineeringOutput").textContent=!connected?"CIRCUITO ABERTO · "+(lastEvaluation.errors[0]?.message||lastEvaluation.warnings[0]?.message||"FALTA SINAL"):out?"SINAL ATIVO · SAÍDA LIGADA":"SEM SINAL · SAÍDA DESLIGADA";
  $("engineeringOutput").className=connected&&out?"engineering-output active":"engineering-output";
  state.simulations++;save();
- if(showMessage)$("engineeringFeedback").textContent=connected?"Entrada: "+values.map(v=>v?"1":"0").join(" · ")+" → "+gates.find(g=>g.id===cs.gate).label+" → saída "+(out?"1":"0")+".":"O sinal não alcança a saída. Verifique os encaixes vazios na grade.";
+ if(showMessage)$("engineeringFeedback").textContent=connected?"Entrada: "+values.map(v=>v?"1":"0").join(" · ")+" → "+gates.find(g=>g.id===cs.gate).label+" → saída "+(out?"1":"0")+".":"Diagnóstico: "+(lastEvaluation.errors[0]?.message||lastEvaluation.warnings[0]?.message||"o sinal não alcançou a saída.");
 }
 function verify(){
  const c=challenges[current],cs=circuit();state.attempts++;
  const connected=topologyComplete(c,cs.wires),rows=combinations(c.inputs.length);
  const expected=rows.map(values=>evaluate(c.gate,values));
- const actual=rows.map(values=>connected?evaluate(cs.gate,values):false);
+ const actual=rows.map(values=>{const result=evaluateCircuit(c,cs,values);return connected&&result.status==="ok"&&typeof result.outputs.output==="boolean"?result.outputs.output:false;});
  const correct=connected&&cs.gate===c.gate&&actual.every((v,i)=>v===expected[i]);
  const table=$("engineeringTruthTable");table.replaceChildren();
  const head=el("div","engineering-truth-row head");
@@ -164,7 +175,7 @@ $("engineeringVerify").addEventListener("click",verify);
 $("engineeringNext").addEventListener("click",next);
 modal.addEventListener("click",e=>{if(e.target===modal)close()});
 api.registerSystem("engineering",{serialize,load});
-api.registerHook("report",()=>({system:"engineering-signal-network",schema:2,completed:state.completed.length,total:4,stage:current+1,attempts:state.attempts,simulations:state.simulations,nodes:challenges.reduce((n,c)=>n+2+c.inputs.length,0),wireSlots:challenges.reduce((n,c)=>n+c.wires.length,0),installedWires:Object.values(state.circuits).reduce((n,c)=>n+c.wires.length,0),complete:state.completed.length===4}));
+api.registerHook("report",()=>({system:"engineering-signal-network",schema:2,completed:state.completed.length,total:4,stage:current+1,attempts:state.attempts,simulations:state.simulations,nodes:challenges.reduce((n,c)=>n+2+c.inputs.length,0),wireSlots:challenges.reduce((n,c)=>n+c.wires.length,0),installedWires:Object.values(state.circuits).reduce((n,c)=>n+c.wires.length,0),complete:state.completed.length===4,engineEvaluations:lastEvaluation?.evaluations||0,engineErrors:lastEvaluation?.errors.length||0,engineWarnings:lastEvaluation?.warnings.length||0,engineStatus:lastEvaluation?.status||"not-run"}));
 window.EngineeringWorkshop={open,close,summary:()=>({completed:state.completed.length,total:4,complete:state.completed.length===4})};
 api.log("Engenharia Viva carregada: rede de sinais em grade disponível após a restauração do Núcleo de Memória.");
 })();
