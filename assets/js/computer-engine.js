@@ -1,6 +1,7 @@
 (() => {
 "use strict";
 function compile(source){
+ if(typeof source!=="string"||source.length>6000)return {ok:false,line:1,message:"O programa excede o limite de 6.000 caracteres.",instructions:[],variables:{}};
  const lines=source.split(/\r?\n/),clean=source.replace(/"(?:\\.|[^"\\])*"/g,match=>" ".repeat(match.length));
  const fail=(line,message)=>({ok:false,line,message,instructions:[],variables:{}});
  if(!/^\s*programa\s*$/m.test(source)||!/funcao\s+inicio\s*\(\s*\)/.test(source))return fail(1,"Use programa e funcao inicio() para iniciar o código.");
@@ -17,6 +18,8 @@ function compile(source){
   return fail(n,"Instrução não reconhecida. Use declaração inteiro/logico, atribuição simples, operação ou escreva(variável).");
  }
  if(!instructions.length)return fail(1,"O programa não contém instruções para executar.");
+ if(instructions.length>50)return fail(lines.length,"O programa excede o limite de 50 instruções.");
+ if(Object.keys(variables).length>32)return fail(lines.length,"O programa excede o limite de 32 variáveis.");
  return {ok:true,instructions,variables};
 }
 function reset(program){
