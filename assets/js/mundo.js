@@ -325,37 +325,86 @@ function variableHint(){
 
 function openConceptArchive(){
   const entries=[
-    {label:(concepts.has("algorithm")?"✓ ":"◇ ")+"1 · O algoritmo",run:()=>openConceptLesson("algorithm")},
-    {label:(concepts.has("source")?"✓ ":"◇ ")+"2 · O código-fonte",run:()=>openConceptLesson("source")},
-    {label:(concepts.has("program")?"✓ ":"◇ ")+"3 · O programa",run:()=>openConceptLesson("program")},
-    {label:(concepts.has("studio")?"✓ ":"◇ ")+"4 · O Portugol Studio",run:()=>openConceptLesson("studio")},
-    {label:"Bancada instalada · conhecer a interface",run:()=>openStudioDesk()},
-    {label:"Bancada online · Portugol Webstudio",run:()=>openWebDesk()}
+    {label:(concepts.has("algorithm")?"✓ ":"◇ ")+"1 · A sequência perdida",run:()=>openArchivePuzzle("algorithm")},
+    {label:(concepts.has("source")?"✓ ":"◇ ")+"2 · A escrita dos antigos",run:()=>openArchivePuzzle("source")},
+    {label:(concepts.has("program")?"✓ ":"◇ ")+"3 · A máquina adormecida",run:()=>openArchivePuzzle("program")},
+    {label:(concepts.has("studio")?"✓ ":"◇ ")+"4 · O laboratório dos construtores",run:()=>openArchivePuzzle("studio")}
   ];
-  openDialog("ARQUIVO DO VALE // CADERNO","Quatro peças e duas bancadas","O arquivo guarda as ideias fundamentais da aula 1.2. Cada fragmento apresenta uma situação e um pequeno desafio. Os dois últimos registros explicam os ambientes citados no material.",entries);
+  openDialog("ARQUIVO DO VALE // RUÍNAS INTERATIVAS","Máquinas aguardam restauração",
+    "Quatro mecanismos foram encontrados na estação. Não basta identificar palavras: investigue cada máquina, tome decisões e observe o resultado. Cada mecanismo recuperado deixa uma marca permanente no arquivo.",entries);
 }
-function openConceptLesson(key){
-  const lessons={
-    algorithm:{name:"ALGORITMO",intro:"Antes de escrever código, existe uma ideia: organizar os passos necessários para resolver uma tarefa. Essa lógica pode ser explicada em linguagem comum, sem depender de uma linguagem de programação específica.",question:"Uma pessoa escreve, em português comum, os passos para organizar uma mochila. O que ela está construindo?",options:["Um algoritmo: uma sequência lógica de passos.","Um código-fonte escrito em uma linguagem de programação.","A interface do Portugol Studio."],correct:0,why:"O algoritmo descreve a lógica da solução. Ele pode ser explicado sem ainda estar escrito numa linguagem de programação."},
-    source:{name:"CÓDIGO-FONTE",intro:"O algoritmo pode ser registrado usando as regras de uma linguagem de programação. Essa representação escrita é o código-fonte. A linguagem fornece palavras, símbolos e regras para expressar as instruções.",question:"Os passos de uma tarefa foram escritos usando comandos de uma linguagem de programação. Como chamamos essa representação?",options:["Algoritmo, porque toda lógica já é código.","Código-fonte, porque a solução foi escrita numa linguagem.","Programa em execução, mesmo sem executá-lo."],correct:1,why:"Código-fonte é a forma escrita do algoritmo em uma linguagem de programação. O algoritmo é a lógica; o código-fonte é sua representação."},
-    program:{name:"PROGRAMA",intro:"Um programa é um conjunto de instruções organizado para que o computador realize uma tarefa. O código-fonte registra essas instruções; o programa corresponde à solução implementada para ser executada.",question:"Um conjunto de instruções foi implementado para o computador realizar uma tarefa. Qual conceito está em foco?",options:["Programa de computador.","Somente a ideia abstrata do algoritmo.","A tela de ajuda do ambiente."],correct:0,why:"O programa reúne instruções implementadas para realizar uma tarefa. Não é sinônimo perfeito do algoritmo nem do texto do código-fonte."},
-    studio:{name:"PORTUGOL STUDIO",intro:"O Portugol Studio é um software que auxilia a aprendizagem de programação. Ele se aproxima de ambientes reais de desenvolvimento, mas simplifica a experiência e utiliza comandos em português para facilitar os primeiros contatos com código.",question:"Qual descrição corresponde ao Portugol Studio apresentado na aula?",options:["Um jogo que substitui todas as linguagens profissionais.","Um ambiente de aprendizagem com comandos em português, exemplos e recursos de ajuda.","Uma linguagem universal que elimina as diferenças entre linguagens."],correct:1,why:"O Portugol Studio é uma ferramenta de aprendizagem. Ele facilita o início dos estudos, mas não torna todas as linguagens iguais nem substitui os ambientes profissionais."}
-  };
-  const lesson=lessons[key];if(!lesson)return;
-  openDialog("FRAGMENTO "+(Object.keys(lessons).indexOf(key)+1)+"/4",lesson.name,lesson.intro+"\n\nDESAFIO\n"+lesson.question,lesson.options.map((label,index)=>({label,run:()=>{
-    if(index===lesson.correct){
-      concepts.add(key);updateHUD();saveGame(true);log("Conceito descoberto: "+lesson.name);
-      openDialog("ARQUIVO ATUALIZADO","Fragmento recuperado",lesson.why+"\n\nCaderno: "+concepts.size+"/4 conceitos compreendidos.",[{label:"Voltar ao arquivo",run:openConceptArchive}]);
-    }else{
-      openDialog("ANOTAÇÃO INCOMPLETA","Releia a pista", "Essa escolha mistura conceitos diferentes.\n\n"+lesson.why,[{label:"Tentar novamente",run:()=>openConceptLesson(key)},{label:"Voltar ao arquivo",run:openConceptArchive}]);
+function openArchivePuzzle(key){
+  const puzzles={
+    algorithm:{
+      name:"A SEQUÊNCIA PERDIDA",
+      intro:"Um pequeno transportador precisa levar uma caixa até a plataforma. O mecanismo aceita uma instrução por vez. A caixa está no chão; a plataforma está adiante.",
+      steps:[
+        {task:"O que precisa acontecer primeiro?",options:["Ligar o mecanismo","Pegar a caixa","Entregar a caixa"],correct:1,feedback:"A caixa ainda está no chão. O transportador não pode entregar algo que não pegou."},
+        {task:"A caixa já está nas mãos do transportador. Qual é a próxima ação?",options:["Entregar a caixa","Caminhar até a plataforma","Pegar a caixa novamente"],correct:1,feedback:"A plataforma está distante. Primeiro é necessário chegar até ela."},
+        {task:"O transportador chegou à plataforma carregando a caixa.",options:["Entregar a caixa","Voltar ao início","Pegar outra caixa"],correct:0,feedback:"A sequência termina ao entregar a caixa no destino."}
+      ],
+      done:"O mecanismo executou a sequência completa: pegar, deslocar e entregar. A lógica organizada dos passos é um algoritmo."
+    },
+    source:{
+      name:"A ESCRITA DOS ANTIGOS",
+      intro:"Uma placa contém a lógica de uma mensagem, mas foi copiada para a linguagem da estação com símbolos faltando. Reconstrua a instrução escrita.",
+      steps:[
+        {task:"A instrução precisa chamar o comando que mostra uma mensagem. Qual palavra inicia a chamada?",options:["escreva","mensagem","mostrar"],correct:0,feedback:"Nesta linguagem de aprendizagem, o comando apresentado para exibir informações é escreva."},
+        {task:"O comando precisa receber o texto. Como o texto literal deve ser delimitado?",options:["Por aspas duplas","Por colchetes","Sem nenhum delimitador"],correct:0,feedback:"O texto literal é colocado entre aspas duplas para ser distinguido do nome de uma variável."},
+        {task:"A chamada precisa abrir e fechar seus argumentos. Qual par de símbolos completa a forma?",options:["{ }","( )","[ ]"],correct:1,feedback:"A chamada de escreva utiliza parênteses para envolver o argumento."}
+      ],
+      done:'A instrução reconstruída é escreva("SINAL RESTABELECIDO"). A lógica foi representada por escrito seguindo palavras e regras de uma linguagem: isso é código-fonte.'
+    },
+    program:{
+      name:"A MÁQUINA ADORMECIDA",
+      intro:"A máquina recebeu este pequeno conjunto de instruções: escreva(\"LUZ\") e depois escreva(\"PONTE\"). Ela está pronta para executar. Descubra o comportamento produzido pelo conjunto.",
+      steps:[
+        {task:"A máquina executa a primeira instrução. O que aparece?",options:["LUZ","PONTE","Nada: a instrução só declara uma variável"],correct:0,feedback:"A primeira chamada de escreva exibe o texto LUZ."},
+        {task:"A primeira instrução terminou. O que acontece com a segunda?",options:["É ignorada automaticamente","Exibe PONTE","Apaga LUZ e encerra o computador"],correct:1,feedback:"As instruções são executadas em sequência; a segunda chamada exibe PONTE."},
+        {task:"O conjunto foi executado. O que melhor descreve o que a máquina recebeu?",options:["Um conjunto de instruções que realiza uma tarefa","Apenas uma ideia sem implementação","O editor usado para escrever o texto"],correct:0,feedback:"O conjunto implementado de instruções que o computador executa é um programa."}
+      ],
+      done:"A máquina executou as instruções na ordem e produziu duas saídas. Um programa é um conjunto organizado de instruções implementadas para realizar uma tarefa."
+    },
+    studio:{
+      name:"O LABORATÓRIO DOS CONSTRUTORES",
+      intro:"O laboratório possui ferramentas diferentes. Uma ferramenta escreve o código, outra executa e outra ajuda a entender o ambiente. Use cada recurso na situação adequada.",
+      steps:[
+        {task:"Você precisa criar e editar as instruções. Onde trabalha?",options:["Na área de edição de código","No botão Executar","Na tela de ajuda"],correct:0,feedback:"O editor é a área em que o código-fonte é escrito e alterado."},
+        {task:"O código está escrito. Você quer observar o resultado.",options:["Abrir a ajuda","Executar o programa","Apagar o projeto"],correct:1,feedback:"A execução processa as instruções e permite observar o resultado."},
+        {task:"Você esqueceu como uma ferramenta funciona. O que consulta?",options:["A saída do programa","A tela de ajuda e documentação","O inventário do jogo"],correct:1,feedback:"A ajuda e a documentação explicam recursos, comandos e funcionamento do ambiente."}
+      ],
+      done:"Você utilizou editor, execução e ajuda. O Portugol Studio reúne esses recursos em um ambiente de desenvolvimento voltado à aprendizagem."
     }
-  }})));
-}
-function openStudioDesk(){
-  openDialog("BANCADA LOCAL // PORTUGOL STUDIO","Uma oficina de aprendizagem","O material informa que o Portugol Studio pode ser instalado em Windows, Linux e macOS. O download indicado tem aproximadamente 75 MB.\n\nNa tela inicial aparecem as opções Programar, Ajuda, Vídeo aulas e Bibliotecas. Também há exemplos de código para explorar. A descrição da interface cita dicas com F3, atalhos com F11 e informações da ferramenta com F12.",[{label:"Voltar ao arquivo",run:openConceptArchive}]);
-}
-function openWebDesk(){
-  openDialog("BANCADA ONLINE // WEBSTUDIO","Programar pelo navegador","A aula informa que o Portugol Webstudio foi lançado em 2024 e pode ser acessado pela internet. É uma alternativa online ao ambiente instalado, apresentada no próprio material do curso.",[{label:"Voltar ao arquivo",run:openConceptArchive}]);
+  };
+  const puzzle=puzzles[key];if(!puzzle)return;
+  let step=0,errors=0;
+  function showStep(note){
+    const current=puzzle.steps[step];
+    const choices=current.options.map((label,index)=>({label,run:()=>{
+      if(index!==current.correct){
+        errors++;
+        openDialog("MECANISMO NÃO AVANÇOU","Observe o que a máquina precisa",
+          current.feedback+"\n\nA tentativa não apagou seu progresso. Analise a situação e escolha novamente.",
+          [{label:"Tentar outra vez",run:()=>showStep("")},{label:"Voltar ao arquivo",run:openConceptArchive}]);
+        return;
+      }
+      step++;
+      if(step>=puzzle.steps.length){
+        concepts.add(key);updateHUD();saveGame(true);
+        log("Mecanismo restaurado no Arquivo do Vale: "+puzzle.name+" · tentativas incorretas: "+errors);
+        openDialog("MECANISMO RESTAURADO","Fragmento recuperado",puzzle.done+"\n\nO arquivo registra esta descoberta. Progresso: "+concepts.size+"/4.",
+          [{label:"Investigar outro mecanismo",run:openConceptArchive}]);
+      }else showStep("");
+    }}));
+    if(note)choices.unshift({label:"Ler a pista novamente",run:()=>showStep("")});
+    openDialog("INVESTIGAÇÃO "+(step+1)+"/"+puzzle.steps.length,puzzle.name,
+      puzzle.intro+"\n\n"+current.task+"\n\nTentativas incorretas: "+errors,choices);
+  }
+  if(concepts.has(key)){
+    openDialog("REGISTRO RECUPERADO",puzzle.name,puzzle.done,[{label:"Voltar ao arquivo",run:openConceptArchive}]);
+    return;
+  }
+  showStep("");
 }
 function interact(){
  const e=nearest();
