@@ -163,3 +163,7 @@ body{min-height:100vh;min-height:100dvh}
 .engineering-cell.debug-current{outline:3px solid #f2d36d;outline-offset:2px;background:#62552d;color:#fff8d8}
 .engineering-debug{padding:9px 11px;margin:8px 0;border:1px solid #607d66;border-radius:6px;background:#182b23;color:#d8edc5;font:10px/1.5 ui-monospace,monospace;min-height:38px}
 @media(max-width:560px){.engineering-debug{font-size:9px}}
+
+.engineering-board{position:relative}
+.engineering-wires{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);z-index:3;pointer-events:none;overflow:visible}
+.engineering-wires path{filter:drop-shadow(0 0 2px #c8e87988)}
