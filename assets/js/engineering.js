@@ -169,7 +169,7 @@ function render(){
  $("engineeringRun").disabled=isComplete(c);
  $("engineeringVerify").disabled=isComplete(c);
  $("engineeringNext").classList.toggle("hidden",!isComplete(c));
- $("engineeringNext").textContent=current===3?"ENCERRAR INVESTIGAÇÃO":"PRÓXIMO REGISTRO";
+ $("engineeringNext").textContent=current===3?"TRADUZIR PARA PORTUGOL":"PRÓXIMO REGISTRO";
  renderBoard(c,cs);renderConnections(c,cs);renderHistory();
 }
 function renderHistory(){
@@ -246,7 +246,7 @@ function verify(){
 }
 function next(){
  if(!isComplete(challenges[current]))return;
- if(current===3){close();api.log("Investigação concluída: Beto recebeu os quatro registros do Laboratório de Sinais.");return}
+ if(current===3){close();api.log("Circuitos montados. A próxima etapa compara as regras com condições em Portugol.");if(window.LogicTransferWorkshop)window.LogicTransferWorkshop.open();else api.toast("A oficina de tradução não foi carregada.");return}
  interactionMode="place";connectionSource=null;current++;save();render();
 }
 function open(){
