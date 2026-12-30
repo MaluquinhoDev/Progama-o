@@ -115,7 +115,7 @@ function updateEnemy(e,dt){
     if(d>preferred){
       e.combatState="chase";
       const dx=(api.player.x-e.x)/Math.max(1,d),dy=(api.player.y-e.y)/Math.max(1,d);
-      moveEnemy(e,dx*e.speed*dt,dy*e.speed*dt);
+      if(!moveEnemy(e,dx*e.speed*dt,dy*e.speed*dt))moveEnemy(e,-dy*e.speed*dt,dx*e.speed*dt);
     }else if(e.attackCooldown<=0){
       e.combatState="windup";e.stateTimer=slime?.62:.82;e.didHit=false;
       e.attackDirX=(api.player.x-e.x)/Math.max(1,d);e.attackDirY=(api.player.y-e.y)/Math.max(1,d);
