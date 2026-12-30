@@ -13,6 +13,19 @@
 <section class="viewport-wrap">
  <div class="hud"><div><b id="location">VALE DO PRIMEIRO COMANDO</b><small id="objective">OBJETIVO: encontre a pessoa na clareira</small></div><div class="hearts" id="hearts">♥ ♥ ♥</div></div>
  <canvas id="world" width="960" height="600" aria-label="Mundo de jogo em blocos. Use WASD ou setas para andar."></canvas>
+ <div id="mobileControls" class="mobile-controls" aria-label="Controles de toque">
+  <div class="touch-dpad" aria-label="Movimentação">
+   <button type="button" class="touch-key touch-up" data-key="ArrowUp" aria-label="Andar para cima">▲</button>
+   <button type="button" class="touch-key touch-left" data-key="ArrowLeft" aria-label="Andar para a esquerda">◀</button>
+   <button type="button" class="touch-key touch-down" data-key="ArrowDown" aria-label="Andar para baixo">▼</button>
+   <button type="button" class="touch-key touch-right" data-key="ArrowRight" aria-label="Andar para a direita">▶</button>
+  </div>
+  <div class="touch-actions" aria-label="Ações">
+   <button type="button" class="touch-key touch-action" data-key=" " data-tap="true" aria-label="Atacar ou executar ação">⚔<small>AÇÃO</small></button>
+   <button type="button" class="touch-key touch-interact" data-key="e" data-tap="true" aria-label="Interagir com personagem ou objeto">✦<small>FALAR</small></button>
+   <button type="button" class="touch-key touch-map" data-key="m" data-tap="true" aria-label="Abrir mapa">▦<small>MAPA</small></button>
+  </div>
+ </div>
  <div class="controls-hint">WASD / ↑↓←→ MOVER <span>·</span> E INTERAGIR <span>·</span> ESPAÇO ATACAR / AÇÃO <span>·</span> F3 DIAGNÓSTICO</div>
  <div id="toast" class="toast" role="status"></div>
 </section>
@@ -72,6 +85,7 @@
 <p class="source-note">Fonte: curso IFRS — Lógica de Programação: começando a desenvolver seus primeiros programas, Turma 2026B, seção 1.1. O jogo adapta o texto em desafios interativos.</p>
 </details>
 <script src="../assets/js/save-manager.js?v=20261230-01"></script>\n<script src="../assets/js/mundo.js?v=20261230-06"></script>
+<script src="../assets/js/mobile-controls.js?v=20261230-01"></script>
 <script src="../assets/js/rpg.js?v=20261230-01"></script>
 <script src="../assets/js/output.js?v=20261230-01"></script>
 <script src="../assets/js/learning.js?v=20261230-03"></script>
