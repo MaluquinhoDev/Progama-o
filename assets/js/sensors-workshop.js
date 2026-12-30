@@ -6,7 +6,7 @@ const plots=[[44,9],[45,9],[44,10],[45,10],[44,13],[45,13],[43,13]];
 const state={schema:2,reservoirLevel:20,soilMoisture:45,lastMoistureMinute:game.getDay(),moistureRemainder:0,emergency:false,machineRunning:false,automation:{lights:true,irrigation:false,alarm:false,pressGuard:false},tests:0,irrigationCycles:0,plotsWatered:0,wateredPlots:[]};
 let cacheKey="",snapshot=null;
 const modal=document.createElement("div");modal.id="sensorWorkshopModal";modal.className="modal hidden";
-modal.innerHTML='<div class="modal-card sensor-card"><div class="studio-head"><div><div class="modal-kicker">SENSORES E AUTOMAÇÃO // VALE</div><h2>O Vale que responde</h2></div><button class="close" id="swClose">FECHAR</button></div><p class="sensor-brief">Os sensores transformam condições do mundo em sinais. O relógio informa claro/escuro; a comporta restaurada determina se há água disponível; a umidade dos canteiros diminui com o tempo e aumenta quando a irrigação é executada; presença vem da posição do jogador; a máquina informa se a prensa está operando.</p><h3>LEITURAS DOS SENSORES</h3><div id="swReadings" class="sensor-readings"></div><h3>AMBIENTE REAL</h3><div class="sensor-control"><p>O reservatório depende da comporta restaurada. A umidade decai a cada 120 minutos do relógio do jogo; executar a regra de irrigação recupera a umidade e ativa os canteiros.</p><label class="sensor-check"><input id="swEmergency" type="checkbox"> SIMULAR EMERGÊNCIA</label></div><h3>AUTOMAÇÕES</h3><div id="swAutomations" class="sensor-automations"></div><h3>SAÍDAS E DIAGNÓSTICO</h3><div id="swOutputs" class="sensor-outputs"></div><div class="studio-actions"><button id="swTest">TESTAR TODAS AS REGRAS</button></div><p id="swFeedback" class="studio-feedback" aria-live="polite"></p><p class="studio-footnote">Limite: quatro automações fixas, leituras discretas e atualização cacheada. A irrigação altera parcelas reais do mapa e a umidade persistida; não há simulação hidráulica contínua nem crescimento por estágios.</p></div>';
+modal.innerHTML='<div class="modal-card sensor-card"><div class="studio-head"><div><div class="modal-kicker">SENSORES E AUTOMAÇÃO // VALE</div><h2>O Vale que responde</h2></div><button class="close" id="swClose">FECHAR</button></div><p class="sensor-brief">Os sensores transformam condições do mundo em sinais. O relógio informa claro/escuro; a comporta restaurada determina se há água disponível; a umidade dos canteiros diminui com o tempo e aumenta quando a irrigação é executada; presença detecta criaturas hostis perto do beacon; a máquina informa se a prensa está operando.</p><h3>LEITURAS DOS SENSORES</h3><div id="swReadings" class="sensor-readings"></div><h3>AMBIENTE REAL</h3><div class="sensor-control"><p>O reservatório depende da comporta restaurada. A umidade decai a cada 120 minutos do relógio do jogo; executar a regra de irrigação recupera a umidade e ativa os canteiros.</p><label class="sensor-check"><input id="swEmergency" type="checkbox"> SIMULAR EMERGÊNCIA</label></div><h3>AUTOMAÇÕES</h3><div id="swAutomations" class="sensor-automations"></div><h3>SAÍDAS E DIAGNÓSTICO</h3><div id="swOutputs" class="sensor-outputs"></div><div class="studio-actions"><button id="swTest">TESTAR TODAS AS REGRAS</button></div><p id="swFeedback" class="studio-feedback" aria-live="polite"></p><p class="studio-footnote">Limite: quatro automações fixas, leituras discretas e atualização cacheada. A irrigação altera parcelas reais do mapa e a umidade persistida; não há simulação hidráulica contínua nem crescimento por estágios.</p></div>';
 document.body.appendChild(modal);
 const $=id=>document.getElementById(id);
 const automationMeta=[{id:"lights",label:"Luzes noturnas",rule:"NOT claro"},{id:"irrigation",label:"Irrigação",rule:"solo seco AND água adequada"},{id:"alarm",label:"Alarme",rule:"presença OR emergência"},{id:"pressGuard",output:"pressStop",label:"Proteção da prensa",rule:"água baixa AND prensa operando"}];
@@ -16,11 +16,11 @@ function refresh(){
  cacheKey="";return read();
 }
 function read(){
- const minutes=game.getDay(),dark=minutes<360||minutes>=1140,player=game.player||{x:0,y:0},targetX=39*game.T+16,targetY=21*game.T+16;
+ const minutes=game.getDay(),dark=minutes<360||minutes>=1140,alarmX=35*game.T+16,alarmY=15*game.T+8,threats=window.RPGWorld?.threatsNear?.(alarmX,alarmY,160)||[];
  const moisture=window.SoilModel.advanceMoisture(state.soilMoisture,state.lastMoistureMinute,minutes,state.moistureRemainder);state.soilMoisture=moisture.moisture;state.lastMoistureMinute=moisture.lastMinute;state.moistureRemainder=moisture.remainder;
  const reservoirAdequate=game.hasStoryFlag("sluiceRepaired");state.reservoirLevel=reservoirAdequate?80:20;
- const readings={bright:!dark,dark,reservoirAdequate,soilDry:state.soilMoisture<30,presence:Math.hypot(player.x-targetX,player.y-targetY)<88,emergency:state.emergency,machineRunning:state.machineRunning};
- const key=[minutes,Math.floor(player.x/16),Math.floor(player.y/16),state.reservoirLevel,state.soilMoisture,state.emergency,state.machineRunning,...Object.values(state.automation)].join("|");
+ const readings={bright:!dark,dark,reservoirAdequate,soilDry:state.soilMoisture<30,presence:threats.length>0,threatCount:threats.length,emergency:state.emergency,machineRunning:state.machineRunning};
+ const key=[minutes,state.reservoirLevel,state.soilMoisture,readings.threatCount,state.emergency,state.machineRunning,...Object.values(state.automation)].join("|");
  if(key!==cacheKey){const result=engine.evaluate(readings,state.automation);snapshot={readings,outputs:result.outputs,diagnostics:result.diagnostics,durationMs:result.durationMs,evaluations:result.evaluations};cacheKey=key;}
  return snapshot;
 }
@@ -31,7 +31,7 @@ function render(){
   ["LUMINOSIDADE",r.bright?"CLARO":"ESCURO","Relógio do mundo"],
   ["RESERVATÓRIO",r.reservoirAdequate?"ADEQUADO":"BAIXO","Comporta "+(r.reservoirAdequate?"restaurada · fluxo disponível":"não restaurada · sem fluxo")],
   ["SOLO",r.soilDry?"SECO":"ÚMIDO","Canteiros · "+state.soilMoisture+"% · "+state.plotsWatered+" parcelas irrigadas"],
-  ["PRESENÇA",r.presence?"DETECTADA":"AUSENTE","Posição do jogador perto da estação"],
+  ["PRESENÇA",r.presence?"AMEAÇA DETECTADA":"SEM AMEAÇA",r.threatCount+" criatura(s) hostil(is) perto do beacon"],
   ["MÁQUINA",r.machineRunning?"PRENSA OPERANDO":"PRENSA PARADA","Estado da Oficina Mecânica"],
   ["EMERGÊNCIA",r.emergency?"ATIVA":"NORMAL","Interruptor de teste"]
  ];
