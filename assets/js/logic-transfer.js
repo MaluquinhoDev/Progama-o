@@ -130,7 +130,7 @@ $("ltCode").addEventListener("keydown",event=>{
  const editor=event.currentTarget;
  if(event.key==="Tab"){event.preventDefault();insertAtCursor("    ");return;}
  if(event.key==="Enter"){
-  const before=editor.value.slice(0,editor.selectionStart),line=before.split("\n").pop(),indent=(line.match(/^\\s*/)||[""])[0];
+  const before=editor.value.slice(0,editor.selectionStart),line=before.split("\n").pop(),indent=(line.match(/^\s*/)||[""])[0];
   if(indent){event.preventDefault();insertAtCursor("\n"+indent);}
  }
 });
