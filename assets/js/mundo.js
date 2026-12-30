@@ -523,6 +523,8 @@ function runStartupDiagnostics(){
 }
 function devKitEnabled(){return new URLSearchParams(location.search).get("dev")==="1"}
 function devKitSetStage(stage){
+ const valid=["inicio","arquivo","arquivo-3","arquivo-4","bancada","programa-1","programa-2","programa-3","farol","portao","nucleo-1","nucleo-2","nucleo-3","final"];if(!valid.includes(stage)){toast("Fase desconhecida");return}
+ inventory.clear();interacted.clear();
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){world[y][x]="grass";if(x===0||y===0||x===W-1||y===H-1)world[y][x]="water";else if((x>2&&x<6&&y>15&&y<24)||(x>37&&y>4&&y<18))world[y][x]="water";else if((x+y)%19===0)world[y][x]="flower";else if(x>25&&x<37&&y>4&&y<12)world[y][x]="sand";}
  props.splice(0,props.length,...[{x:10,y:7,k:"tree"},{x:11,y:7,k:"tree"},{x:8,y:11,k:"rock"},{x:9,y:11,k:"rock"},{x:16,y:9,k:"tree"},{x:17,y:9,k:"tree"},{x:29,y:13,k:"tree"},{x:30,y:13,k:"tree"},{x:34,y:20,k:"rock"},{x:35,y:20,k:"rock"},{x:23,y:24,k:"tree"},{x:24,y:24,k:"tree"}]);
  const liaIndex=npc.findIndex(e=>e.id==="lia");if(liaIndex>=0)npc.splice(liaIndex,1);
@@ -541,7 +543,7 @@ function devKitSetStage(stage){
   }
   if(stage==="bancada"||stage.startsWith("programa")||stage==="farol"||stage==="portao"||stage.startsWith("nucleo")||stage==="final"){
    ["algorithm","source","program","studio"].forEach(k=>concepts.add(k));storyFlags.add("archiveRestored");storyFlags.add("archiveDelivered");inventory.set("calibration_key",1);
-   if(stage==="bancada"){player.x=31*T+16;player.y=15*T+16;}
+   if(stage==="bancada"||stage.startsWith("programa")){player.x=31*T+16;player.y=15*T+16;}
   }
   if(stage==="programa-2"||stage==="farol"||stage==="portao"||stage==="nucleo-1"||stage==="nucleo-2"||stage==="nucleo-3"||stage==="final"){programChallengeStage=2;storyFlags.add("relayPowered");}
   if(stage==="programa-3"||stage==="portao"||stage==="nucleo-1"||stage==="nucleo-2"||stage==="nucleo-3"||stage==="final"){programChallengeStage=3;storyFlags.add("lighthouseLit");}
@@ -579,7 +581,7 @@ function installDevKit(){
  panel.querySelector("#devScenarioLoad").onclick=()=>devKitLoadScenario(panel.querySelector("#devScenarioName").value.trim()||"meu-cenario");
  log("DEV KIT habilitado pela URL ?dev=1");
 }
-function command(s){const v=s.trim().toLowerCase();if(!v)return;if(v==="ajuda")log("Comandos: ajuda, status, mapa, voltar, limpar");else if(v==="status")log("Jogador "+Math.round(player.x)+","+Math.round(player.y)+" | missão "+quests+"/4 | entidades "+(npc.length+props.length));else if(v==="mapa"){document.getElementById("mapModal").classList.remove("hidden");drawMap()}else if(v==="voltar"){player.x=7*T+16;player.y=7*T+16;log("Jogador reposicionado no marco inicial")}else if(v==="limpar"){events.length=0;renderLogs()}else if(v.startsWith("fase ")){if(!devKitEnabled()){log("Comandos de fase exigem ?dev=1");return}devKitSetStage(v.slice(5).trim())}else if(v.startsWith("teleportar ")){if(!devKitEnabled()){log("Teleporte exige ?dev=1");return}devKitTeleport(v.slice(11).trim())}else log("Comando desconhecido: "+v+" (digite ajuda)")}
+function command(s){const v=s.trim().toLowerCase();if(!v)return;if(v==="ajuda")log("Comandos: ajuda, status, mapa, voltar, limpar; com ?dev=1: fase inicio|arquivo|arquivo-3|arquivo-4|bancada|programa-1|programa-2|programa-3|farol|portao|nucleo-1|nucleo-2|nucleo-3|final; teleportar ana|beto|placa|memoria|lia");else if(v==="status")log("Jogador "+Math.round(player.x)+","+Math.round(player.y)+" | missão "+quests+"/4 | entidades "+(npc.length+props.length));else if(v==="mapa"){document.getElementById("mapModal").classList.remove("hidden");drawMap()}else if(v==="voltar"){player.x=7*T+16;player.y=7*T+16;log("Jogador reposicionado no marco inicial")}else if(v==="limpar"){events.length=0;renderLogs()}else if(v.startsWith("fase ")){if(!devKitEnabled()){log("Comandos de fase exigem ?dev=1");return}devKitSetStage(v.slice(5).trim())}else if(v.startsWith("teleportar ")){if(!devKitEnabled()){log("Teleporte exige ?dev=1");return}devKitTeleport(v.slice(11).trim())}else log("Comando desconhecido: "+v+" (digite ajuda)")}
 function average(values){return values.length?values.reduce((sum,value)=>sum+value,0)/values.length:0}
 function frame(now){
  if(now-lastSaveAt>10000)saveGame(true);
