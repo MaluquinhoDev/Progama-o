@@ -78,6 +78,7 @@ test("gosma anuncia o salto antes de causar dano", () => {
 
   game.hooks.update(0.016);
   let current = game.api.system.serialize().enemies.find(enemy => enemy.id === "slime-01");
+  console.log("DEBUG combat", {player: game.api.player, enemy: current, hooks: Object.keys(game.hooks)});
   assert.equal(current.combatState, "windup");
   assert.equal(game.api.system.serialize().hp, 30, "a preparação não causa dano");
 
@@ -108,6 +109,7 @@ test("rotina de NPC desloca Ana gradualmente sem teletransporte", () => {
   const startX = ana.x;
   game.hooks.update(0.25);
   assert.ok(ana.x > startX, "Ana começou a caminhar até o destino da manhã");
+  console.log("DEBUG Ana", {x:ana.x,y:ana.y,targetX:ana.targetX,targetY:ana.targetY});
   assert.ok(ana.x < 13 * 32 + 16, "Ana ainda não chegou instantaneamente ao destino");
   assert.equal(ana.y, 8 * 32 + 16, "o deslocamento respeita o limite de velocidade por quadro");
 });
