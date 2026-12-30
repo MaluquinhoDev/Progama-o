@@ -306,7 +306,7 @@ body{min-height:100vh;min-height:100dvh}
  .logic-transfer-card .studio-head h2{font-size:20px}
  .logic-transfer-card #ltCode{min-height:40dvh;max-height:48dvh;padding:12px;font-size:16px;line-height:1.55}
  .logic-transfer-card .lt-editor-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
- .logic-transfer-card .lt-editor-tools button{min-width:0;min-height:46px;padding:7px 3px;font-size:11px}
+ .logic-transfer-card .lt-editor-tools button{min-width:0;min-height:48px;padding:7px 3px;font-size:11px}
  .logic-transfer-card .studio-actions{display:grid;grid-template-columns:1fr;gap:7px}
  .logic-transfer-card .studio-actions button{width:100%;min-width:0;min-height:48px;font-size:11px}
  .logic-transfer-card .lt-row{grid-template-columns:repeat(var(--lt-input-count,1),minmax(52px,1fr)) minmax(150px,2fr)}
