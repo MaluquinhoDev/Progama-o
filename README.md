@@ -18,6 +18,9 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Aula 1.2: diferença prática entre algoritmo, código-fonte e programa; função do Portugol Studio como ambiente de aprendizagem.
 - Arquivo opcional com quatro desafios de classificação conceitual, registro persistente de descobertas e consulta sobre a versão instalada e o Portugol Webstudio.
 
+- **Engenharia Viva — Laboratório de Sinais:** grade de montagem 5×3 com fontes, portas FIO/AND/NOT/OR, encaixes de fios, simulação das entradas e validação pela tabela-verdade. Os quatro circuitos registram reparos independentes (lâmpada, comporta, iluminação noturna e alarme) no cenário e persistem no save; o manual é entregue após a conclusão dos quatro.
+- **Limite atual da Engenharia Viva:** a grade usa encaixes de conexão definidos por missão. Ainda não é um editor livre de circuitos nem possui roteamento arbitrário, repetidores, ciclos ou depuração temporal passo a passo.
+
 **Sistemas do jogo:**
 - Mundo 2D em blocos com movimentação, colisões, personagens, recursos e exploração.
 - Inventário, coleta de recursos por proximidade, objetivos, diálogos com escolhas e progressão vinculada às respostas corretas.
