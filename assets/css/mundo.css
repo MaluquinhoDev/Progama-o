@@ -136,3 +136,10 @@ body{min-height:100vh;min-height:100dvh}
 .viewport-wrap.browser-fullscreen .controls-hint,.viewport-wrap:fullscreen .controls-hint{display:none}
 .viewport-wrap.browser-fullscreen .mobile-controls,.viewport-wrap:fullscreen .mobile-controls{bottom:max(16px,env(safe-area-inset-bottom,0px));}
 @supports(height:100dvh){.viewport-wrap.browser-fullscreen,.viewport-wrap:fullscreen{height:var(--browser-visible-height,100dvh)}}
+
+
+/* Esquiva: ação defensiva independente sem comprimir os botões principais. */
+@media (pointer:coarse) and (max-width:900px){
+ .touch-dodge{position:absolute;right:0;top:-52px;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;border-color:#e7c36d;background:linear-gradient(145deg,#65502bed,#292218ed);font-size:17px}
+ .touch-dodge small{color:#ffe2a1}
+}
