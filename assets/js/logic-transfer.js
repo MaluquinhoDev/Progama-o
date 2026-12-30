@@ -47,6 +47,7 @@ function outputFromBlock(block){
 }
 function evaluateCode(source,task){
  try{
+  if(typeof source!=="string"||source.length>6000)throw new Error("O código excede o limite de 6.000 caracteres.");
   const clean=source.replace(/"(?:\\.|[^"\\])*"/g,match=>" ".repeat(match.length));
   if(!/^\s*programa\s*\{/m.test(clean)||! /funcao\s+inicio\s*\(\s*\)\s*\{/m.test(clean))throw new Error("Use a estrutura programa { funcao inicio() { ... } }.");
   if((clean.match(/\{/g)||[]).length!==4||(clean.match(/\}/g)||[]).length!==4)throw new Error("O programa precisa fechar os blocos programa, inicio, se e senao.");
