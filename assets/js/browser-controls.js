@@ -130,12 +130,19 @@
   document.addEventListener("fullscreenchange", () => {
     updateFullscreen();
     updateViewport();
+    if (!getFullscreenElement()) revealPendingOverlays();
   });
   document.addEventListener("webkitfullscreenchange", () => {
     updateFullscreen();
     updateViewport();
+    if (!getFullscreenElement()) revealPendingOverlays();
   });
-  document.addEventListener("fullscreenerror", () => {\n    overlayExitPending = false;\n    revealPendingOverlays();\n    showFullscreenNotice("O navegador recusou a saída da tela cheia.");\n  });\n  document.addEventListener("visibilitychange", () => {
+  document.addEventListener("fullscreenerror", () => {
+    overlayExitPending = false;
+    revealPendingOverlays();
+    showFullscreenNotice("O navegador recusou a saída da tela cheia.");
+  });
+  document.addEventListener("visibilitychange", () => {
     if (document.hidden) window.MobileControls?.releaseAll();
     else updateViewport();
   });
