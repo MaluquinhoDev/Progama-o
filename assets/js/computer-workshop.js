@@ -63,7 +63,7 @@ $("cwRun").addEventListener("click",runAll);
 $("cwReset").addEventListener("click",resetCycle);
 game.registerSystem("computer-workshop",{serialize(){return {schema:1,completed:state.completed,runs:state.runs,source:state.source,lastOutput:state.lastOutput,machineState:state.machineState};},load(raw){if(!raw||raw.schema!==1)return;state.completed=!!raw.completed;state.runs=Number.isInteger(raw.runs)?Math.max(0,raw.runs):0;state.source=typeof raw.source==="string"?raw.source.slice(0,6000):starter;state.lastOutput=Array.isArray(raw.lastOutput)?raw.lastOutput.filter(x=>typeof x==="string").slice(0,10):[];state.machineState=raw.machineState&&typeof raw.machineState==="object"?raw.machineState:null;}});
 game.registerHook("hud",updateAvailability);
-game.registerHook("report",()=>({system:"computer-workshop",schema:1,completed:state.completed,runs:state.runs,pc:machine?.pc||0,stage:machine?.stage||"idle",microsteps:machine?.trace?.length||0,output:machine?.output||state.lastOutput}));
+game.registerHook("report",()=>({system:"computer-workshop",schema:1,completed:state.completed,runs:state.runs,pc:machine?.pc||0,stage:machine?.stage||"idle",microsteps:machine?.trace?.length||0,lastStepDurationMs:machine?.lastStepDurationMs||0,executionDurationMs:machine?.executionDurationMs||0,output:machine?.output||state.lastOutput}));
 const button=document.getElementById("computerWorkshopBtn");if(button)button.addEventListener("click",open);
 window.ComputerWorkshop={open,report:()=>({completed:state.completed,runs:state.runs,pc:machine?.pc||0,stage:machine?.stage||"idle"})};
 updateAvailability();game.log("Computador Antigo inicializado · ciclo de instrução discreto disponível após a Oficina Mecânica.");
