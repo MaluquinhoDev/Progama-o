@@ -82,7 +82,7 @@ function defeat(enemy){
   checkSignalQuest();api.save(true);
 }
 function checkSignalQuest(){
- if(state.worldFlags.includes("woodSwordCrafted")&&state.worldFlags.includes("slimeDefeated")&&!state.worldFlags.includes("signalSecured")){state.worldFlags.push("signalSecured");award("signal_guardian");api.addItem("herb",2);api.log("Missão paralela concluída: a clareira está protegida. Ana e Beto podem trabalhar sem a ameaça das gosmas.");api.toast("CLAREIRA PROTEGIDA · +2 ERVAS");}
+ if(state.worldFlags.includes("signalQuestAccepted")&&state.worldFlags.includes("woodSwordCrafted")&&state.worldFlags.includes("slimeDefeated")&&!state.worldFlags.includes("signalSecured")){state.worldFlags.push("signalSecured");award("signal_guardian");api.addItem("herb",2);api.log("Missão paralela concluída: a clareira está protegida. Ana e Beto podem trabalhar sem a ameaça das gosmas.");api.toast("CLAREIRA PROTEGIDA · +2 ERVAS");}
 }
 function damagePlayer(amount){
   if(state.invulnerable>0)return;
@@ -276,7 +276,7 @@ function load(data){
   }
   state.hp=Math.max(1,Math.min(state.maxHp,Number(data.hp)||state.maxHp));
   state.craftedRecipes=Array.isArray(data.craftedRecipes)?data.craftedRecipes.filter(id=>recipes.some(r=>r.id===id)):[];
-  state.worldFlags=Array.isArray(data.worldFlags)?data.worldFlags.filter(id=>["slimeDefeated","woodSwordCrafted","signalSecured"].includes(id)):[];
+  state.worldFlags=Array.isArray(data.worldFlags)?data.worldFlags.filter(id=>["signalQuestAccepted","slimeDefeated","woodSwordCrafted","signalSecured"].includes(id)):[];
   state.kills=Math.max(0,Number(data.kills)||0);state.crafts=Math.max(0,Number(data.crafts)||0);state.rocksMined=Math.max(0,Number(data.rocksMined)||0);
   state.attackCooldown=0;state.invulnerable=0;state.hudTimer=0;
   if(Array.isArray(data.enemies))state.enemies=data.enemies.filter(e=>["slime","wolf"].includes(e.type)&&Number.isFinite(e.x)&&Number.isFinite(e.y)&&Number.isFinite(e.hp)).map(e=>({...e,spawnX:Number.isFinite(e.spawnX)?e.spawnX:e.x,spawnY:Number.isFinite(e.spawnY)?e.spawnY:e.y,respawnTimer:Math.max(0,Number(e.respawnTimer)||0)}));
@@ -291,6 +291,7 @@ function load(data){
   state.colonyTimer=Math.max(0,Number(data.colonyTimer)||0);
   state.lastNpcSchedule=-1;
 }
+api.acceptSignalQuest=()=>{if(!state.worldFlags.includes("signalQuestAccepted")){state.worldFlags.push("signalQuestAccepted");api.log("Missão paralela aceita: proteger a clareira.");api.save(true);checkSignalQuest()}};
 api.registerSystem("rpg", {serialize,load});
 api.registerHook("update",update);
 api.registerHook("render",render);
