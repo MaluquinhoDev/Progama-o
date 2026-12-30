@@ -4,7 +4,7 @@ Jogos didáticos interativos para acompanhar o curso de Lógica de Programação
 
 ## Jogo disponível
 
-### A Fronteira das Linguagens — Moodle 1.1, 1.2, 1.4, 1.6 e 1.7
+### A Fronteira das Linguagens — Moodle 1.1, 1.2, 1.4, 1.6, 1.7 e 1.8
 
 Um pequeno mundo explorável em blocos, inspirado na sensação de exploração de jogos sandbox. O jogador caminha pelo vale, encontra personagens, conversa, consulta placas e constrói uma sequência de instruções em Portugol.
 
@@ -24,7 +24,7 @@ Um pequeno mundo explorável em blocos, inspirado na sensação de exploração 
 - Salvamento automático local de posição, mapa alterado, inventário, missões e progresso da oficina; sem conta, servidor ou conexão externa.
 - Oficina narrativa da aula 1.4 com editor de código-fonte, reconstrução de instrução, correção de erro de sintaxe, execução simulada e comparação da saída com o objetivo.
 - Aula 1.6: oficina do Núcleo de Memória, com declaração, atribuição, reatribuição, operações aritméticas simples e tipos `inteiro`, `real`, `logico`, `caracter` e `cadeia`.
-- Aula 1.7: oficina de saída de dados com texto literal, exibição do conteúdo de variável e observação da mudança de valor; simulador restrito a `cadeia`, atribuição textual e `escreva()`.
+- Aula 1.7: oficina de saída de dados com texto literal, exibição do conteúdo de variável e observação da mudança de valor; simulador restrito a `cadeia`, atribuição textual e `escreva()`.\n- Aula 1.8: oficina de entrada de dados com `leia()`, recebimento de texto (`cadeia`) e número (`inteiro`), validação simples da entrada, armazenamento em variável e apresentação posterior com `escreva()`.
 - Aula 1.7: oficina de saída de dados com texto literal, exibição do conteúdo de variável e observação da mudança de valor; simulador restrito a `cadeia`, atribuição textual e `escreva()`.
 - Interpretador didático restrito, sem `eval()`, com tabela de memória, rastreamento por instrução, saída, validação de tipos e erros explicados.
 - Quatro desafios progressivos: guardar um valor, substituir um valor, usar o valor anterior numa operação e combinar tipos.
@@ -61,7 +61,7 @@ As oficinas agora alteram o território de forma persistente, em vez de apenas e
 - **Saída de dados (Moodle 1.7):** a primeira mensagem acende o painel público; a saída de uma variável apresenta Azul; a reatribuição da mesma variável para Verde atualiza o painel. A oficina diferencia texto literal (entre aspas) de identificador de variável (sem aspas), concatena argumentos por vírgula e interpreta `\n` como quebra de linha.
 - **Saída de dados (Moodle 1.7):** a primeira mensagem acende o painel público; a saída de uma variável apresenta Azul; a reatribuição da mesma variável para Verde atualiza o painel. A oficina diferencia texto literal (entre aspas) de identificador de variável (sem aspas), concatena argumentos por vírgula e interpreta `\n` como quebra de linha.
 
-## Executar
+- **Entrada de dados (Moodle 1.8):** a primeira missão recebe um nome e a segunda recebe uma idade; o campo simula a digitação do usuário, `leia()` transfere o conteúdo para a variável e o programa apresenta o valor recebido. A oficina valida o tipo inteiro e exige a sequência de declaração, solicitação, leitura e saída.\n\n## Executar
 
 Abra `index.html` no navegador. O jogo usa Canvas 2D e JavaScript nativo.
 
