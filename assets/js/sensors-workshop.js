@@ -29,7 +29,7 @@ function render(){
  const data=read(),r=data.readings;const box=$("swReadings");box.replaceChildren();
  const sensors=[
   ["LUMINOSIDADE",r.bright?"CLARO":"ESCURO","Relógio do mundo"],
-  ["RESERVATÓRIO",r.reservoirAdequate?"ADEQUADO":"BAIXO","Comporta "+(r.reservoirAdequate?"restaurada":"ainda não restaurada")+" · "+state.reservoirLevel+"%"],
+  ["RESERVATÓRIO",r.reservoirAdequate?"ADEQUADO":"BAIXO","Comporta "+(r.reservoirAdequate?"restaurada · fluxo disponível":"não restaurada · sem fluxo")],
   ["SOLO",r.soilDry?"SECO":"ÚMIDO","Canteiros · "+state.soilMoisture+"% · "+state.plotsWatered+" parcelas irrigadas"],
   ["PRESENÇA",r.presence?"DETECTADA":"AUSENTE","Posição do jogador perto da estação"],
   ["MÁQUINA",r.machineRunning?"PRENSA OPERANDO":"PRENSA PARADA","Estado da Oficina Mecânica"],
