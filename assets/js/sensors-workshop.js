@@ -45,7 +45,7 @@ function render(){
 function testRules(){
  state.tests++;let data=read();let irrigated=0;if(data.outputs.irrigation){state.soilMoisture=window.SoilModel.waterSoil(state.soilMoisture);state.lastMoistureMinute=game.getDay();state.moistureRemainder=0;const result=game.hasStoryFlag("eastGateOpen")?window.SoilModel.irrigatePlots(game.world,plots):{grown:[],watered:[]};irrigated=result.watered.length;const watered=new Set(state.wateredPlots);result.watered.forEach(plot=>watered.add(plot.x+","+plot.y));state.wateredPlots=Array.from(watered).slice(0,7);state.plotsWatered=state.wateredPlots.length;state.irrigationCycles++;cacheKey="";data=read();}const active=Object.entries(data.outputs).filter(([,v])=>v).map(([k])=>k);
  game.addStoryFlag("sensorAutomationTested");game.log("Sensores testados · "+active.length+" saída(s) ativa(s): "+(active.join(", ")||"nenhuma")+". Parcelas irrigadas nesta execução: "+irrigated+".");game.toast("REGRAS AVALIADAS · "+active.length+" SAÍDA(S)");
- $("swFeedback").textContent=active.length?"Saídas ativas: "+active.join(", ")+". Parcelas irrigadas: "+irrigated+".":"Nenhuma saída ativa. Confira os valores e habilite a automação correspondente.";
+ $("swFeedback").textContent=active.length?"Saídas ativas: "+active.join(", ")+". Parcelas irrigadas: "+irrigated+".":irrigated?"Irrigação executada: "+irrigated+" parcelas receberam água.":"Nenhuma saída ativa. Confira os valores e habilite a automação correspondente.";
  save();game.updateHUD();render();
 }
 function updateAvailability(){const b=document.getElementById("sensorWorkshopBtn");if(b)b.disabled=!game.hasStoryFlag("oldComputerRestored");}
