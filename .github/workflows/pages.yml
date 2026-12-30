@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validar sintaxe JavaScript
-        run: node --check assets/js/mundo.js && node --check assets/js/rpg.js && node --check assets/js/output.js && node --check assets/js/learning.js && node --check assets/js/engineering.js && node --check assets/js/mobile-controls.js && node --check assets/js/browser-controls.js && node --test tests/engineering-network.test.js
+        run: node --check assets/js/mundo.js && node --check assets/js/rpg.js && node --check assets/js/output.js && node --check assets/js/learning.js && node --check assets/js/engineering.js && node --check assets/js/mobile-controls.js && node --check assets/js/browser-controls.js && node --test tests/engineering-network.test.js tests/rpg-combat.test.js
 
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
