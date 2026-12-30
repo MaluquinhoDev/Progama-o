@@ -51,7 +51,7 @@ function createGame(memoryRestored = true) {
   return { api, window, elements, flags, inventory, toasts };
 }
 function selectGate(game,label){const button=game.elements.engineeringPalette.children.find(node=>node.textContent===label);assert.ok(button,"peça disponível: "+label);button.click();}
-function placePart(game){const cell=game.elements.engineeringBoard.children.find(node=>node.className.includes("empty-cell"));assert.ok(cell,"célula vazia disponível");cell.click();const placed=game.elements.engineeringBoard.children.find(node=>node.attributes["data-node-id"]?.startsWith("part"));assert.ok(placed,"componente instalado");return placed.attributes["data-node-id"];}
+function placePart(game){const cell=game.elements.engineeringBoard.children.find(node=>node.className.includes("empty-cell")&&!node.disabled);assert.ok(cell,"célula vazia disponível");cell.click();const placed=game.elements.engineeringBoard.children.find(node=>node.attributes["data-node-id"]?.startsWith("part"));assert.ok(placed,"componente instalado");return placed.attributes["data-node-id"];}
 function clickNode(game,id){const node=game.elements.engineeringBoard.children.find(item=>item.attributes["data-node-id"]===id);assert.ok(node,"nó disponível: "+id);node.click();}
 function connectNodes(game,from,to){const mode=game.elements.engineeringMode.children.find(node=>node.textContent==="CONECTAR");assert.ok(mode);mode.click();clickNode(game,from);clickNode(game,to);}
 function buildCircuit(game,gate,inputCount){selectGate(game,gate);const part=placePart(game);for(let i=0;i<inputCount;i++)connectNodes(game,"input"+i,part);connectNodes(game,part,"output");}
