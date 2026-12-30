@@ -75,6 +75,11 @@ function nodeType(c,cs,id){if(id==="output")return "output";const inputIndex=Num
 function nodeLabel(c,cs,id){if(id==="output")return "SAÍDA";if(id.startsWith("input")){const i=Number(id.slice(5));return c.inputs[i]||id;}const node=cs.graph.nodes.find(n=>n.id===id);return node?(componentTypes.find(t=>t.id===node.type)?.label||node.type.toUpperCase())+" "+node.id:"?";}
 function invalidateDebug(){lastEvaluation=null;debugTrace=[];debugIndex=-1;if($("engineeringDebug"))$("engineeringDebug").textContent="Rede alterada · execute novamente para depurar.";}
 function addConnection(c,cs,from,to){const fromType=nodeType(c,cs,from),toType=nodeType(c,cs,to);if(!fromType||!toType||fromType==="output"||toType==="input"||from===to)return "Direção inválida: conecte uma fonte a um componente ou à saída.";if(cs.graph.edges.some(e=>e.from===from&&e.to===to))return "Essa conexão já existe.";const count=portCount[toType];const used=new Set(cs.graph.edges.filter(e=>e.to===to).map(e=>e.toPort));let port=0;while(port<count&&used.has(port))port++;if(port>=count)return "Todos os pinos de entrada desse componente já estão ocupados.";cs.graph.edges.push({from,to,toPort:port});invalidateDebug();return null;}
+function nodePosition(c,cs,id){
+ if(id==="output")return {x:4,y:1};
+ if(id.startsWith("input")){const index=Number(id.slice(5));return {x:0,y:c.inputRows[index]};}
+ const node=cs.graph.nodes.find(item=>item.id===id);return node?{x:node.x,y:node.y}:null;
+}
 function renderBoard(c,cs){
  const board=$("engineeringBoard");board.replaceChildren();
  board.style.setProperty("--board-cols","5");
@@ -101,6 +106,20 @@ function renderBoard(c,cs){
   if(debugTrace[debugIndex]===nodeId)b.classList.add("debug-current");
   board.append(b);
  }
+ const wireLayer=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ wireLayer.className="engineering-wires";wireLayer.setAttribute("viewBox","0 0 500 300");wireLayer.setAttribute("preserveAspectRatio","none");wireLayer.setAttribute("aria-hidden","true");
+ const defs=document.createElementNS("http://www.w3.org/2000/svg","defs"),marker=document.createElementNS("http://www.w3.org/2000/svg","marker"),arrow=document.createElementNS("http://www.w3.org/2000/svg","path");
+ marker.setAttribute("id","engineeringArrow");marker.setAttribute("viewBox","0 0 10 10");marker.setAttribute("refX","8");marker.setAttribute("refY","5");marker.setAttribute("markerWidth","4");marker.setAttribute("markerHeight","4");marker.setAttribute("orient","auto");
+ arrow.setAttribute("d","M 0 0 L 10 5 L 0 10 z");arrow.setAttribute("fill","#c8e879");marker.append(arrow);defs.append(marker);wireLayer.append(defs);
+ cs.graph.edges.forEach(edge=>{
+  const from=nodePosition(c,cs,edge.from),to=nodePosition(c,cs,edge.to);if(!from||!to)return;
+  const x1=(from.x+.5)*100,y1=(from.y+.5)*100,x2=(to.x+.5)*100,y2=(to.y+.5)*100,dx=x2-x1,dy=y2-y1,len=Math.max(1,Math.hypot(dx,dy)),ux=dx/len,uy=dy/len;
+  const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+  path.setAttribute("d","M "+(x1+ux*29)+" "+(y1+uy*29)+" L "+(x2-ux*34)+" "+(y2-uy*34));
+  path.setAttribute("fill","none");path.setAttribute("stroke",debugTrace.includes(edge.from)&&debugTrace.includes(edge.to)?"#f2d36d":"#c8e879");path.setAttribute("stroke-width","4");path.setAttribute("stroke-linecap","round");path.setAttribute("marker-end","url(#engineeringArrow)");
+  wireLayer.append(path);
+ });
+ board.append(wireLayer);
 }
 function renderConnections(c,cs){
  const list=$("engineeringConnections");if(!list)return;list.replaceChildren();
