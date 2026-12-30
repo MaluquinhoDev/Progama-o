@@ -331,6 +331,7 @@ function openBetoWorkshop(){
     return;
   }
   if(!storyFlags.has("archiveDelivered")){
+    if(!inventory.has("calibration_key"))addItem("calibration_key");
     storyFlags.add("archiveDelivered");saveGame(true);updateHUD();
     openDialog("BETO // CHAVE RECEBIDA","A bancada está liberada",
       "Você recuperou o manual e trouxe a chave de calibração. Agora consigo ajustar o transmissor sem arriscar queimar o circuito. A bancada está ativa. O próximo passo é escrever e executar o programa.",
