@@ -38,11 +38,11 @@ function applyBridge(){
 }
 function ensureArchive(){if(state.bridgeSolved&&!api.props.some(p=>p.id==="echo-archive"))api.props.push({id:"echo-archive",x:42,y:28,k:"echo_archive"})}
 function readArchive(){
- const first=!state.archiveRead;state.archiveRead=true;
+ const first=!state.archiveRead;
  api.showDialog("CÂMARA DO ECO // REGISTRO FINAL","A falha não estava na máquina, mas na regra","O registro final descreve a última noite da estação:\n\n“Os técnicos perceberam que o Vigia obedecia exatamente ao programa instalado. O erro era humano: a condição de segurança foi escrita sem considerar que o sinal do Núcleo também identificava os moradores. A máquina não enlouqueceu. Ela executou a regra errada sem questionar.”\n\nNa parede há um algoritmo reconstruído:\n\nSE aguaContaminada E NAO sinalDoNucleo\n    escreva(\"COMPORTA FECHADA\")\nSENAO\n    escreva(\"COMPORTA ABERTA\")\n\nA Câmara guarda a primeira tentativa de corrigir o protocolo e uma anotação: “Um algoritmo só é tão confiável quanto as condições que alguém escolheu.”",[
-  {label:first?"Guardar o registro no arquivo":"Fechar o registro",run:()=>{if(first)api.addItem("paper",1);api.log("Arquivo do Eco consultado: a falha do Vigia foi registrada como erro de condição lógica.");api.save(true)}}
+  {label:first?"Guardar o registro no arquivo":"Fechar o registro",run:()=>{if(first){state.archiveRead=true;api.addItem("paper",1)}api.log("Arquivo do Eco consultado: a falha do Vigia foi registrada como erro de condição lógica.");api.save(true)}}
  ]);
- if(first)api.save(true);return true;
+ return true;
 }
 function readClue(target){
  const clue=clues.find(c=>c.id===target.prop.clue);
