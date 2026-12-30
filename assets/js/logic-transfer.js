@@ -46,7 +46,7 @@ function outputFromBlock(block){
 }
 function evaluateCode(source,task){
  try{
-  const clean=source.replace(/"(?:\\.|[^"\\])*"/g,'""');
+  const clean=source.replace(/"(?:\\.|[^"\\])*"/g,match=>" ".repeat(match.length));
   if(!/^\s*programa\s*\{/m.test(clean)||! /funcao\s+inicio\s*\(\s*\)\s*\{/m.test(clean))throw new Error("Use a estrutura programa { funcao inicio() { ... } }.");
   if((clean.match(/\{/g)||[]).length!==4||(clean.match(/\}/g)||[]).length!==4)throw new Error("O programa precisa fechar os blocos programa, inicio, se e senao.");
   const declarations=[...source.matchAll(/^\s*logico\s+([A-Za-z_]\w*)\s*;?\s*$/gmi)].map(m=>m[1].toLowerCase());
@@ -72,7 +72,7 @@ function evaluateCode(source,task){
   if(outside)throw new Error("Há instruções fora da estrutura permitida para esta atividade.");
   const rows=[];
   for(let mask=0;mask<(1<<task.inputs.length);mask++){
-   const values={};task.inputs.forEach((input,index)=>values[input.name]=!!(mask&(1<<(task.inputs.length-1-index))));
+   const values={};task.inputs.forEach((input,index)=>{const value=!!(mask&(1<<(task.inputs.length-1-index)));values[input.name]=value;values[input.name.toLowerCase()]=value;});
    const condition=evaluateAst(parsed.ast,values),actual=condition?thenOutput:elseOutput,expected=task.compute(values)?task.trueOutput:task.falseOutput;
    rows.push({values,expected,actual,pass:actual===expected});
   }
