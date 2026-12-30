@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const signalEngine = require("../assets/js/signal-engine.js");
 
 const source = fs.readFileSync(path.join(__dirname, "../assets/js/engineering.js"), "utf8");
 
@@ -45,7 +46,7 @@ function createGame(memoryRestored = true) {
     registerSystem(id, system) { this.system = system; system.load(null); },
     registerHook(name, callback) { this[name] = callback; }
   };
-  const window = { GameAPI: api };
+  const window = { GameAPI: api, SignalEngine: signalEngine };
   vm.runInNewContext(source, { window, document });
   return { api, window, elements, flags, inventory, toasts };
 }
