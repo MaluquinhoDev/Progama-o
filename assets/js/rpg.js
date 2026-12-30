@@ -140,6 +140,18 @@ function npcSlot(){
   const hour=Math.floor(api.getDay()/60);
   return hour<6||hour>=20?0:hour<12?1:hour<18?2:3;
 }
+function engineeringReport(){
+ const steps=[
+  ["signalLampFixed","A primeira lâmpada da casa das comportas voltou a receber sinal. A instalação já não depende de uma chama improvisada."],
+  ["sluiceRepaired","A comporta agora só libera a passagem quando o transmissor está ativo E o reservatório está cheio."],
+  ["nightLightingRestored","As lanternas respondem ao sensor de claridade: descansam durante o dia e acendem no escuro."],
+  ["stationAlarmRestored","O alarme da estação está armado. Emergência OU invasão acionam a mesma resposta."]
+ ];
+ const done=steps.filter(step=>api.hasStoryFlag(step[0]));
+ if(done.length===4)return "Os quatro sistemas da antiga casa das comportas estão funcionando. A água, a luz e a proteção do Vale voltaram a responder aos sinais.";
+ const latest=done[done.length-1];
+ return latest?latest[1]:null;
+}
 function talkToNpc(id){
   const rel=state.npcRelationships[id];
   if(!rel||!state.npcMet.includes(id))return false;
@@ -148,7 +160,8 @@ function talkToNpc(id){
   if(id==="lia"&&!api.hasStoryFlag("eastGateOpen"))return false;
   const names={ana:"ANA // VIAJANTE",beto:"BETO // CONSTRUTOR",lia:"LIA // CARTÓGRAFA"};
   const nearbyThreat=state.enemies.find(enemy=>enemy.hp>0&&distance(enemy,api.npc.find(person=>person.id===id)||api.player)<125);
-  const context=id==="ana"?(nearbyThreat?"Tem uma criatura rondando por perto. Não quero que ninguém se machuque.":api.hasStoryFlag("memoryCoreRestored")?"O Núcleo de Memória voltou a funcionar; agora o Vale consegue guardar o que aconteceu.":api.hasStoryFlag("eastGateOpen")?"O portão oriental abriu e Lia já está mapeando a margem.":api.hasStoryFlag("lighthouseLit")?"O farol iluminou a passagem sobre a água.":api.hasStoryFlag("relayPowered")?"O transmissor voltou a enviar sinais.": "A clareira ainda precisa de cuidado."):id==="beto"?(nearbyThreat?"Fique atento: ouvi movimento de criatura perto da oficina.":api.hasStoryFlag("signalLabComplete")?"O Laboratório de Sinais restaurou as máquinas e os alarmes.":api.hasStoryFlag("memoryCoreRestored")?"O Núcleo agora guarda valores; isso evita perder informações entre operações.":api.hasStoryFlag("eastGateOpen")?"O portão abriu a margem oriental e trouxe trabalho novo para o mapa.":api.hasStoryFlag("lighthouseLit")?"O farol aceso confirmou que o sinal atravessa a água.":api.hasStoryFlag("relayPowered")?"O transmissor voltou a funcionar. Agora precisamos testar cada saída.":"A bancada está pronta. Ainda há muito para construir."):(nearbyThreat?"Estou mantendo distância dessa criatura e registrando onde ela aparece.":api.hasStoryFlag("memoryCoreRestored")?"O Núcleo de Memória foi restaurado; o mapa agora registra a história do Vale.":api.hasStoryFlag("memoryCell7")?"A irrigação alcançou sete canteiros. A margem está mudando.":api.hasStoryFlag("memoryCell5")?"Cinco canteiros já recebem água. O jardim está se recuperando.":api.hasStoryFlag("memoryCell2")?"As primeiras células de irrigação voltaram a funcionar.":"O portão abriu uma margem que eu ainda não conhecia.");
+  const repairReport=engineeringReport();
+  const context=id==="ana"?(nearbyThreat?"Tem uma criatura rondando por perto. Não quero que ninguém se machuque.":repairReport||(api.hasStoryFlag("memoryCoreRestored")?"O Núcleo de Memória voltou a funcionar; agora o Vale consegue guardar o que aconteceu.":api.hasStoryFlag("eastGateOpen")?"O portão oriental abriu e Lia já está mapeando a margem.":api.hasStoryFlag("lighthouseLit")?"O farol iluminou a passagem sobre a água.":api.hasStoryFlag("relayPowered")?"O transmissor voltou a enviar sinais.":"A clareira ainda precisa de cuidado.")):id==="beto"?(nearbyThreat?"Fique atento: ouvi movimento de criatura perto da oficina.":repairReport||(api.hasStoryFlag("memoryCoreRestored")?"O Núcleo agora guarda valores; isso evita perder informações entre operações.":api.hasStoryFlag("eastGateOpen")?"O portão abriu a margem oriental e trouxe trabalho novo para o mapa.":api.hasStoryFlag("lighthouseLit")?"O farol aceso confirmou que o sinal atravessa a água.":api.hasStoryFlag("relayPowered")?"O transmissor voltou a funcionar. Agora precisamos testar cada saída.":"A bancada está pronta. Ainda há muito para construir.")):(nearbyThreat?"Estou mantendo distância dessa criatura e registrando onde ela aparece.":repairReport||(api.hasStoryFlag("memoryCoreRestored")?"O Núcleo de Memória foi restaurado; o mapa agora registra a história do Vale.":api.hasStoryFlag("memoryCell7")?"A irrigação alcançou sete canteiros. A margem está mudando.":api.hasStoryFlag("memoryCell5")?"Cinco canteiros já recebem água. O jardim está se recuperando.":api.hasStoryFlag("memoryCell2")?"As primeiras células de irrigação voltaram a funcionar.":"O portão abriu uma margem que eu ainda não conhecia."));
   const slot=npcSlot(),canGrow=rel.lastCycle!==state.dayCycle||rel.lastSlot!==slot;
   const choices=[{label:canGrow?"Conversar um pouco":"Continuar a conversa",run:()=>{
     if(canGrow){rel.trust=Math.min(3,rel.trust+1);rel.talks++;rel.lastSlot=slot;rel.lastCycle=state.dayCycle;api.log(names[id]+" · vínculo "+rel.trust+"/3");}
