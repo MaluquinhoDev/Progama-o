@@ -10,3 +10,5 @@ test("não processa sem materiais suficientes",()=>{const r=evaluate(base,{press
 test("rejeita conexões incompatíveis, entradas ocupadas e ciclos",()=>{const bad=evaluate({nodes:[{id:"press",type:"press"}],edges:[{from:"wheel",to:"press"}]},{press:true},{});assert.equal(bad.status,"invalid");assert.equal(bad.errors[0].code,"direction");const duplicate=evaluate({nodes:[{id:"a",type:"shaft"},{id:"b",type:"shaft"},{id:"g",type:"gear"}],edges:[{from:"wheel",to:"a"},{from:"wheel",to:"b"},{from:"a",to:"g"},{from:"b",to:"g"}]});assert.ok(duplicate.errors.some(x=>x.code==="occupied-port"));const cycle=evaluate({nodes:[{id:"b",type:"belt"},{id:"b2",type:"belt"}],edges:[{from:"b",to:"b2"},{from:"b2",to:"b"}]});assert.equal(cycle.status,"invalid");});
 
 test("registra duração da avaliação mecânica",()=>{const r=evaluate({nodes:[],edges:[]});assert.equal(typeof r.durationMs,"number");assert.ok(r.durationMs>=0);});
+
+test("rejeita rede mecânica acima de 12 componentes",()=>{const nodes=Array.from({length:13},(_,i)=>({id:"n"+i,type:"shaft"}));const r=evaluate({nodes,edges:[]});assert.equal(r.status,"invalid");assert.equal(r.errors[0].code,"limit");});
