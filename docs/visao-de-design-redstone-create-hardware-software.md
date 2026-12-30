@@ -486,3 +486,23 @@ A Oficina Mecânica agora abre depois da conclusão da transferência para Portu
 **Validação automatizada:** workflow [52687975207](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52687975207) — build e deploy concluídos; 41 testes aprovados, zero falhas.
 
 **Limites restantes:** a placa de ferro ainda não é consumida por uma missão posterior; o transporte de itens não tem fila/estoque animado ao longo da correia; falta um ponto de interação físico no local; teste manual em Android/desktop permanece pendente. A capacidade e a velocidade são abstrações didáticas, não uma simulação do Create.
+
+
+### 10.11 Quinta entrega — Computador Antigo e ciclo de instrução
+
+A Oficina Mecânica produz uma placa de ferro que é consumida para reparar o Computador Antigo. O painel fica disponível após a missão mecânica.
+
+- O jogador escreve um programa curto em Portugol no editor da estação.
+- O compilador didático transforma declarações e operações em instruções LOAD, ADD, SUB, MUL, DIV, AND, OR, NOT e OUT.
+- O ciclo pode avançar microetapa por microetapa: buscar, decodificar, ler, executar, armazenar e apresentar saída.
+- Módulos visíveis: entrada, memória, unidade de controle, ULA, registradores e saída.
+- O estado expõe PC, instrução, operandos, valores da ULA, registradores, memória e saída.
+- A missão exige executar `a = 5`, `b = 2`, `resultado = a + b`, `escreva(resultado)` e recuperar o registro `7`.
+- O ciclo pode ser reiniciado ou executado de uma vez.
+- A conclusão consome a placa de ferro, adiciona a flag `oldComputerRestored` e desenha o terminal recuperado no cenário.
+- O progresso do ciclo e o programa são salvos na extensão `computer-workshop`, schema 1.
+- O F3 informa PC, etapa, microetapas e saída.
+
+**Validação automatizada:** workflow [52688714521](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52688714521) — build concluído; 48 testes aprovados, zero falhas; deploy em andamento no momento desta atualização.
+
+**Limites restantes:** o editor usa um subconjunto didático separado do interpretador geral; não importa diretamente programas da oficina principal. A estação ainda não é uma área subterrânea explorável com terminal físico, e memória/barramento são abstrações visuais, não uma arquitetura completa de CPU. Teste manual em Android/desktop continua pendente.
