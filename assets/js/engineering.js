@@ -32,9 +32,12 @@ function validState(raw){
   const legacyGate=gates.some(g=>g.id===old.gate)?old.gate:"wire";
   let graph=old.graph&&Array.isArray(old.graph.nodes)&&Array.isArray(old.graph.edges)?old.graph:null;
   if(!graph){
-   const nodes=[{id:"part1",type:legacyGate,x:2,y:1}],edges=[];
-   c.inputRows.forEach((row,i)=>{if(Array.isArray(old.wires)&&old.wires.includes("1,"+row))edges.push({from:"input"+i,to:"part1",toPort:i});});
-   if(Array.isArray(old.wires)&&old.wires.includes("3,1"))edges.push({from:"part1",to:"output",toPort:0});
+   const nodes=[],edges=[];
+   if(typeof old.gate==="string"||Array.isArray(old.wires)){
+    nodes.push({id:"part1",type:legacyGate,x:2,y:1});
+    c.inputRows.forEach((row,i)=>{if(Array.isArray(old.wires)&&old.wires.includes("1,"+row))edges.push({from:"input"+i,to:"part1",toPort:i});});
+    if(Array.isArray(old.wires)&&old.wires.includes("3,1"))edges.push({from:"part1",to:"output",toPort:0});
+   }
    graph={nodes,edges};
   }
   const ids=new Set(),nodes=[];
