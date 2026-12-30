@@ -281,3 +281,110 @@ Referências conceituais e acadêmicas que orientam a proposta:
 - Create Mod, documentação: https://createmod.net/ — referência para sistemas mecânicos, geração, transmissão e processamento.
 
 **Nota de rigor:** os estudos citados investigam intervenções e contextos específicos. Seus resultados não provam que qualquer implementação dessas ideias produzirá o mesmo efeito. As mecânicas propostas precisam ser testadas com jogadores e avaliadas por aprendizagem, compreensão, retenção e desempenho, não apenas por tempo de jogo ou conclusão de missões.
+
+
+---
+
+## 10. Auditoria de implementação e metas verificáveis
+
+**Auditoria do código:** 30/12/2026. Esta seção separa o que foi encontrado implementado do que continua sendo proposta. A presença de uma flag, texto no HUD ou módulo registrado não significa que a mecânica descrita esteja completa.
+
+### 10.1 Estado real encontrado
+
+| Área | O que já existe no código | O que ainda falta |
+|---|---|---|
+| Integração com a narrativa | Beto introduz o Laboratório após `memoryCoreRestored`; `engineeringIntroduced` registra a conversa | Espaço explorável da antiga casa das comportas, subetapas narrativas e diálogos que reajam a cada reparo |
+| Laboratório de Sinais | `assets/js/engineering.js`; quatro desafios: fio, AND, NOT, OR; entradas alternáveis; simulação isolada; tabela-verdade; persistência; relatório F3 | Grade de montagem, posicionamento de componentes, fios e conexões reais, rede de nós, propagação e depuração de caminhos |
+| Validação lógica | `evaluate()` calcula as quatro operações básicas; `verify()` compara a tabela de verdade do componente selecionado com a regra esperada | Validar a topologia construída pelo jogador. Hoje a seleção de um rótulo pode satisfazer o desafio sem construir circuito |
+| Consequência no mundo | `signalLabComplete`, item `signal_manual`, HUD e duas lâmpadas em `drawWorldSystems()` | Cada missão alterar um objeto/local próprio; comporta, iluminação e alarme reagirem aos sinais e persistirem individualmente |
+| Arquitetura modular | `GameAPI.registerSystem`, `registerHook`, serialização de extensões e relatório | Contratos de dados, limites, testes de integração e migrações para redes e máquinas maiores |
+| Oficina Mecânica | Recursos, inventário, bancada, forja e receitas no RPG | Fonte mecânica, eixos, engrenagens, capacidade, transporte de itens e máquinas conectadas |
+| Computador Antigo | Oficinas didáticas de Portugol, memória/variáveis e interpretador restrito | Módulos visuais de entrada, controle, ULA, registradores, ciclo de instrução e saída |
+| Sensores e automação | Flags e estados de mundo usados por missões anteriores | Sensores de ambiente ligados ao motor de sinais e programas controlando máquinas |
+| Salvamento | Extensão `engineering` com `schema:1`; progresso dos quatro desafios; validação básica dos IDs | Migração explícita de schema, validação de grafos, limites de tamanho, testes de corrupção e recuperação |
+| Diagnóstico | Relatório F3 informa progresso, etapa, tentativas e simulações | Métricas de nós, conexões, máquinas, sensores, falhas e duração da avaliação |
+
+### 10.2 Decisões de escopo e correções de precisão
+
+1. **O Laboratório atual é um protótipo pedagógico, não um editor de Redstone.** Ele permite selecionar uma operação e observar entradas/saída; não simula fios conectados nem uma rede física. A próxima entrega deve corrigir essa diferença.
+2. **A conclusão atual é global.** O código acende duas lâmpadas e atualiza o HUD depois dos quatro registros. As metas novas exigem efeitos por missão, sem marcar uma comporta como reparada antes da solução correspondente.
+3. **A Oficina Mecânica deve ser independente do motor lógico.** Sinais carregam informação; eixos transmitem movimento. A integração entre ambos deve ocorrer por interfaces explícitas (por exemplo, sinal liga/desliga uma máquina), sem confundir os fenômenos.
+4. **Portugol deve respeitar o interpretador real.** Não assumir que condições, operadores ou tipos estão implementados só porque aparecem como exemplo no documento. Implementar e testar o subconjunto necessário antes de exigir código executável; identificar pseudocódigo como pseudocódigo.
+5. **Não simular física industrial.** Energia mecânica, velocidade e fluxo de itens serão modelos discretos e didáticos, com limites explícitos.
+6. **Narrativa primeiro, nomenclatura depois.** Cada missão começa com uma necessidade concreta do Vale; a explicação técnica vem após a observação e a experimentação.
+7. **Persistência é parte da mecânica.** Uma instalação reparada deve permanecer reparada após recarregar, importar ou recuperar o save, sem quebrar os formatos anteriores.
+
+### 10.3 Metas de produto por etapa
+
+#### Etapa 1 — Laboratório de Sinais jogável
+- Montar circuitos em grade, colocar componentes e conectar terminais.
+- Propagar estados de forma determinística por uma rede.
+- Mostrar ausência de sinal, sinal desligado, sinal ligado e conexão inválida.
+- Permitir passo a passo e localizar o primeiro ponto de falha.
+- Validar os quatro desafios atuais pela rede construída, não pela escolha de um rótulo.
+- Manter a introdução de Beto e transformar a casa das comportas em local reconhecível.
+
+**Pronto quando:** o jogador constrói e depura os quatro circuitos, explica o resultado e vê cada reparo refletido no Vale.
+
+#### Etapa 2 — Transferência para Portugol
+- Pedir previsão da saída antes de executar.
+- Relacionar AND/NOT/OR às condições equivalentes.
+- Usar apenas sintaxe realmente aceita pelo interpretador ou identificar claramente a atividade como pseudocódigo.
+- Incluir um caso novo para verificar transferência, em vez de apenas repetir a tabela ensinada.
+
+**Pronto quando:** o jogador resolve uma regra equivalente em circuito e em código e recebe feedback específico para cada erro.
+
+#### Etapa 3 — Oficina Mecânica
+- Construir uma fonte de energia, eixos, engrenagens e uma máquina de processamento.
+- Modelar capacidade fornecida e consumo.
+- Transportar itens de entrada e saída.
+- Concluir uma necessidade concreta de manutenção do Vale com o produto da máquina.
+
+**Pronto quando:** uma máquina só opera com conexão, energia e materiais válidos; o jogador identifica gargalos e o resultado persiste.
+
+#### Etapa 4 — Computador Antigo
+- Exibir entrada, memória, unidade de controle, ULA, registradores e saída.
+- Permitir acompanhar o ciclo de instrução passo a passo.
+- Conectar o cálculo a um programa já estudado em Portugol.
+- Fazer o computador recuperar um registro necessário à comunidade.
+
+**Pronto quando:** o jogador acompanha operandos e resultado por cada módulo e explica a função de cada etapa.
+
+#### Etapa 5 — Sensores e programação de máquinas
+- Introduzir sensores de luminosidade, nível de água, presença e estado de máquina.
+- Usar sensores como entradas dos circuitos e, depois, dos programas.
+- Automatizar iluminação, irrigação, parada segura e alarme.
+- Inspecionar a causa de cada acionamento e testar estados alternativos.
+
+**Pronto quando:** uma automação reage a alterações observáveis no ambiente, pode ser depurada e produz consequência persistente.
+
+### 10.4 Critérios transversais de aceite
+
+- Problema narrativo apresentado antes do termo técnico.
+- Uma novidade principal por missão; conceitos anteriores reaparecem em combinações.
+- Feedback explica o que ocorreu, onde ocorreu e como investigar.
+- Solução visual seguida de explicação e transferência para outra representação.
+- Consequência espacial e narrativa verificável.
+- Save versionado, validado e compatível com progresso anterior.
+- Sistemas isolados via GameAPI; falha de extensão não interrompe o mundo.
+- Atualização por evento ou tick limitado, não por simulação pesada a cada frame.
+- Limites de componentes, nós, conexões, máquinas e sensores documentados.
+- F3 mede desempenho e estado funcional, não apenas presença do módulo.
+- Testes cobrem casos corretos, incorretos, bordas, recarga e dados corrompidos.
+- Interface utilizável com mouse, teclado e toque Android.
+
+### 10.5 Issues de implementação no GitHub
+
+O acompanhamento executável foi dividido em issues para evitar uma tarefa monolítica:
+
+1. [Plano mestre — Engenharia Viva](https://github.com/MaluquinhoDev/Progama-o/issues/1)
+2. [Laboratório de Sinais: montagem real de circuitos](https://github.com/MaluquinhoDev/Progama-o/issues/2)
+3. [Motor de sinais: propagação e depuração](https://github.com/MaluquinhoDev/Progama-o/issues/3)
+4. [Narrativa: reparos em lugares reais do Vale](https://github.com/MaluquinhoDev/Progama-o/issues/4)
+5. [Transferência dos circuitos para Portugol](https://github.com/MaluquinhoDev/Progama-o/issues/5)
+6. [Oficina Mecânica: energia e processamento](https://github.com/MaluquinhoDev/Progama-o/issues/6)
+7. [Computador Antigo: ciclo de instrução](https://github.com/MaluquinhoDev/Progama-o/issues/7)
+8. [Sensores e máquinas programáveis](https://github.com/MaluquinhoDev/Progama-o/issues/8)
+9. [Testes, salvamento e diagnóstico](https://github.com/MaluquinhoDev/Progama-o/issues/9)
+
+A ordem recomendada é: issues 2 e 3 em conjunto; issue 4 para amarrar a entrega ao mundo; issue 5 para transferência pedagógica; depois 6, 7 e 8. A issue 9 acompanha todas as etapas e deve ser considerada desde a primeira alteração de dados persistidos.
