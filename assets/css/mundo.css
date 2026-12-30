@@ -201,3 +201,20 @@ body{min-height:100vh;min-height:100dvh}
 .computer-module.active{border-color:#e6c276;background:#3a3526;box-shadow:0 0 0 1px #e6c27655}
 .computer-open:disabled{opacity:.45;filter:grayscale(1)}
 @media(max-width:560px){.computer-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.computer-module{min-height:88px}.computer-module pre{font-size:8px}}
+
+/* Console de sensores e automações do Vale. */
+.sensor-card{max-width:780px;max-height:94vh;overflow:auto}
+.sensor-brief{padding:10px 12px;background:#1c2926;border-left:3px solid #83b7a1;color:#d1e6d9;font-size:12px;line-height:1.55}
+.sensor-readings,.sensor-outputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 12px}
+.sensor-reading,.sensor-output{display:grid;gap:4px;padding:8px;border:1px solid #465c50;border-radius:6px;background:#19241e;color:#d6e6d9;min-width:0}
+.sensor-reading b,.sensor-output span{font:700 9px ui-monospace,monospace;color:#9fbea8}
+.sensor-reading strong,.sensor-output b{font:700 11px ui-monospace,monospace;color:#e6f2d5;overflow-wrap:anywhere}
+.sensor-reading small,.sensor-output small{font:9px ui-monospace,monospace;color:#95a99b}
+.sensor-control{display:grid;gap:8px;padding:10px;border:1px solid #465c50;border-radius:6px;background:#18231d}
+.sensor-control label{display:flex;justify-content:space-between;gap:8px;color:#d6e6d9;font:10px ui-monospace,monospace}
+.sensor-control input[type=range]{width:100%;accent-color:#92c6a3}
+.sensor-check,.sensor-automation{display:flex;align-items:center;gap:9px;padding:8px;background:#202d25;border:1px solid #405648;border-radius:5px;color:#d6e6d9;font:10px ui-monospace,monospace}
+.sensor-check input,.sensor-automation input{accent-color:#92c6a3}
+.sensor-automations{display:grid;gap:6px;margin:8px 0 12px}
+.sensor-open:disabled{opacity:.45;filter:grayscale(1)}
+@media(max-width:560px){.sensor-readings,.sensor-outputs{grid-template-columns:1fr}.sensor-reading,.sensor-output{padding:7px}}
