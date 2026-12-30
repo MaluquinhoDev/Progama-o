@@ -285,3 +285,30 @@ body{min-height:100vh;min-height:100dvh}
  .engineering-cell{min-height:42px}
  .engineering-input,.engineering-gate,.engineering-mode,.engineering-actions button{min-height:44px}
 }
+
+/* Oficina de tradução: editor nativo aprimorado para toque e telas estreitas. */
+.logic-transfer-card{width:min(760px,100%);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+.logic-transfer-card .lt-editor-tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.logic-transfer-card .lt-editor-tools button{min-height:42px;min-width:44px;padding:8px 10px;border:1px solid #536c51;border-radius:6px;background:#22362d;color:#d7edc7;font:600 11px ui-monospace,monospace;touch-action:manipulation}
+.logic-transfer-card .lt-editor-tools button:active{background:#3b573b;border-color:#c8e879}
+.logic-transfer-card #ltCode{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:clamp(250px,42dvh,470px);max-height:54dvh;resize:vertical;margin:0;padding:14px;background:#080f0e;color:#d7edc7;border:1px solid #526b51;border-radius:7px;outline:none;font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:4;white-space:pre;overflow:auto;overflow-wrap:normal;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.logic-transfer-card #ltCode:focus{border-color:#c8e879;box-shadow:0 0 0 2px #c8e87922}
+.lt-editor-status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:6px 1px 10px;color:#91a79a;font:10px ui-monospace,monospace}
+.logic-transfer-card .lt-table{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.logic-transfer-card .lt-row{display:grid;grid-template-columns:repeat(var(--lt-input-count,1),minmax(64px,1fr)) minmax(170px,2fr);gap:5px;min-width:100%;width:max-content;padding:7px 9px;margin:3px 0;background:#14201c;border-radius:4px;color:#d4e0d1;font:10px ui-monospace,monospace;text-align:center}
+.logic-transfer-card .lt-row.head{color:#a9c98b;background:#1d3027}
+.logic-transfer-card .lt-row.wrong{background:#412a26;color:#ffd0c5}
+.logic-transfer-card .lt-row b{overflow-wrap:anywhere}
+.logic-transfer-card .studio-actions button{min-height:46px;touch-action:manipulation}
+@media(max-width:560px){
+ .logic-transfer-card{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8px);padding:12px;border-radius:10px}
+ .logic-transfer-card .studio-head{align-items:center}
+ .logic-transfer-card .studio-head h2{font-size:20px}
+ .logic-transfer-card #ltCode{min-height:40dvh;max-height:48dvh;padding:12px;font-size:16px;line-height:1.55}
+ .logic-transfer-card .lt-editor-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .logic-transfer-card .lt-editor-tools button{min-width:0;min-height:46px;padding:7px 3px;font-size:11px}
+ .logic-transfer-card .studio-actions{display:grid;grid-template-columns:1fr;gap:7px}
+ .logic-transfer-card .studio-actions button{width:100%;min-width:0;min-height:48px;font-size:11px}
+ .logic-transfer-card .lt-row{grid-template-columns:repeat(var(--lt-input-count,1),minmax(52px,1fr)) minmax(150px,2fr)}
+ .logic-transfer-card .lt-case select{width:100%;min-height:44px}
+}
