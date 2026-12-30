@@ -567,3 +567,15 @@ O sensor de presença deixou de medir a posição do jogador junto ao console. O
 - O teste automatizado verifica detecção por proximidade e rejeição de inimigos distantes.
 
 **Limites:** o alarme usa distância simples até o beacon, não linha de visão nem zonas poligonais. A emergência continua sendo um interruptor de teste; eventos narrativos de invasão ainda não existem.
+
+### 10.16 Auditoria comparativa do Laboratório de Sinais e interface móvel
+
+A análise comparou o laboratório com três referências de jogos de programação/lógica e inspecionou o HTML/CSS atual. O Laboratório combina problema narrativo, montagem de grafo, validação por tabela-verdade e consequência persistente no Vale. Em relação a **Human Resource Machine**, troca a programação sequencial por conexões explícitas entre componentes; em relação a **Lightbot**, usa espaço visual para representar lógica, mas não controla um avatar por comandos; em relação a **TIS-100**, expõe avaliação e diagnóstico de forma simplificada e narrativa.
+
+**Pontos fortes:** circuito é construído pelo jogador, topologias equivalentes podem ser aceitas, a tabela testa todas as combinações, a depuração destaca nós percorridos e os reparos afetam o mundo. **Limites:** grade fixa 5×3, nove componentes por circuito, quatro desafios guiados, conexão por seleção origem/destino e ausência de sandbox irrestrito.
+
+**Auditoria móvel estática:** em telas até 560 px as células têm altura mínima de 46 px, modos 42 px, texto da célula 8 px, legenda 7 px e depuração 9 px; entradas/peças não definem altura mínima e os botões de remover conexão têm 32 px. A interface também concentra muitas seções num único modal vertical. A Apple recomenda alvos de 44×44 pt como padrão confortável; as diretrizes Xbox recomendam 15×15 mm para alvos em celulares. Assim, os principais riscos são legibilidade, precisão de toque nos controles menores e rolagem longa. Não houve teste manual em dispositivo real.
+
+**Pendências:** aumentar texto e alvos de toque, reduzir a densidade do modal, diferenciar melhor retrato/paisagem, tornar mais claro o estado de conexão e o pino sem sinal, validar mouse/teclado/toque em aparelhos reais. Não expandir a grade antes de medir desempenho em hardware modesto.
+
+Referências: Apple, [Designing for games](https://developer.apple.com/design/human-interface-guidelines/designing-for-games) e [WWDC24 — Design advanced games for Apple platforms](https://developer.apple.com/videos/play/wwdc2024/10085/); Microsoft, [Xbox Accessibility Guideline 107](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107/); Tomorrow Corporation, [Human Resource Machine](https://tomorrowcorporation.com/humanresourcemachine); [Thinky Games — Human Resource Machine](https://thinkygames.com/games/human-resource-machine/).
