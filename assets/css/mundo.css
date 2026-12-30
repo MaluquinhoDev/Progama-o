@@ -167,3 +167,23 @@ body{min-height:100vh;min-height:100dvh}
 .engineering-board{position:relative}
 .engineering-wires{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);z-index:3;pointer-events:none;overflow:visible}
 .engineering-wires path{filter:drop-shadow(0 0 2px #c8e87988)}
+
+/* Oficina mecânica: montagem discreta, transmissão e carga. */
+.mechanical-card{max-width:760px;max-height:92vh;overflow:auto}
+.mechanical-brief{padding:10px 12px;border-left:3px solid #c69b58;background:#28271f;color:#e0d6bd;font-size:12px;line-height:1.55}
+.mechanical-palette,.mechanical-modes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.mechanical-palette button,.mechanical-modes button{min-height:38px;padding:7px 10px;border:1px solid #6f624b;border-radius:5px;background:#282a24;color:#e5d8bd;font:700 10px ui-monospace,monospace;touch-action:manipulation}
+.mechanical-palette button.selected,.mechanical-modes button.selected{border-color:#e0b86e;background:#4a3c25;color:#fff0c8}
+.mechanical-board{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(58px,1fr));gap:6px;padding:10px;border:1px solid #66563e;border-radius:8px;background:#171e1a;min-height:215px}
+.mechanical-cell{z-index:1;min-width:0;white-space:pre-line;border:1px solid #6d5a3e;border-radius:6px;background:#30291f;color:#f3dfb7;font:700 9px/1.3 ui-monospace,monospace;touch-action:manipulation}
+.mechanical-cell.source{background:#31504a;border-color:#80b5a1;color:#e0fff2}
+.mechanical-cell.machine{background:#493a25;border-color:#c49a5b}
+.mechanical-cell.empty{border-style:dashed;background:#1a231e;color:#849887}
+.mechanical-wires{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:calc(100% - 20px);z-index:3;pointer-events:none}
+.mechanical-connections,.mechanical-machines{display:grid;gap:6px;margin:8px 0}
+.mechanical-connection,.mechanical-machine{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#22271f;border:1px solid #4f5745;border-radius:5px;color:#e3d9bf;font:10px ui-monospace,monospace}
+.mechanical-connection button,.mechanical-machine button{min-height:32px;padding:5px 8px;border:1px solid #876e49;border-radius:5px;background:#393020;color:#f0d39d;font:700 9px ui-monospace,monospace}
+.mechanical-status{padding:10px;margin:8px 0;background:#26271f;border:1px solid #77704d;border-radius:6px;color:#f0d99e;font:700 11px/1.5 ui-monospace,monospace}
+.mechanical-inventory{margin:8px 0;color:#c9d2c0;font:10px ui-monospace,monospace}
+.mechanical-open:disabled{opacity:.45;filter:grayscale(1)}
+@media(max-width:560px){.mechanical-board{grid-template-rows:repeat(3,minmax(52px,1fr));gap:4px;padding:7px;min-height:180px}.mechanical-cell{font-size:8px}.mechanical-connection,.mechanical-machine{font-size:8px}}
