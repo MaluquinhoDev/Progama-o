@@ -47,6 +47,16 @@ As oficinas de variáveis começam com estruturas incompletas, não com as respo
 
 O salvamento foi atualizado para schemaVersion 2. Salvamentos anteriores (schemaVersion 1) continuam aceitos e são reconciliados com a progressão revisada; os dados de posição, mundo, inventário e oficinas são preservados. O relatório de diagnóstico agora usa schemaVersion 4 e registra os marcos narrativos.
 
+## Mundo reativo às missões de programação
+
+As oficinas agora alteram o território de forma persistente, em vez de apenas entregar recompensas:
+
+- **Programa / instruções:** a primeira execução reacende visualmente o transmissor; a segunda ilumina o farol e cria uma ponte de sinal sobre a água; a sequência final abre o portão oriental, revela uma nova margem, recursos e a cartógrafa Lia.
+- **Variáveis / memória:** guardar o valor 2 ativa dois canteiros; substituir por 5 amplia a irrigação para cinco; somar 2 ao valor anterior expande para sete; declarar e atribuir tipos diferentes restaura a memória comunitária.
+- O painel **Estado do Vale** registra transmissor, farol, região oriental, irrigação e memória. As mudanças de terreno, personagens e estruturas são salvas localmente e reconstruídas ao carregar o jogo.
+- A nova região também participa do RPG: contém recursos coletáveis, uma personagem com diálogo próprio e fauna que retorna após a restauração da memória.
+- As missões permanecem ligadas aos conceitos: saída de programa aciona sistemas, estrutura sintática permite o funcionamento do farol, sequência controla o portão, variáveis controlam a irrigação e tipos de dados restauram o registro da comunidade.
+
 ## Executar
 
 Abra `index.html` no navegador. O jogo usa Canvas 2D e JavaScript nativo.
