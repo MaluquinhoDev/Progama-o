@@ -48,7 +48,7 @@ function readClue(target){
  const clue=clues.find(c=>c.id===target.prop.clue);
  if(!clue)return false;
  const first=!state.clues[clue.id];
- state.clues[clue.id]=true;
+ state.clues[clue.id]=true;renderClueHUD();
  api.showDialog("ARQUIVO DO RESERVATÓRIO",clue.title,clue.body+"\n\nINSCRIÇÕES DECIFRADAS: "+Object.values(state.clues).filter(Boolean).length+"/3.",[
   {label:first?"Registrar no caderno":"Ler novamente",run:()=>{api.log("Conhecimento recuperado: "+clue.title);api.save(true);api.toast(allClues()?"TRÊS PISTAS REUNIDAS · O PROTOCOLO PODE SER RECONSTRUÍDO":"PISTA REGISTRADA · "+Object.values(state.clues).filter(Boolean).length+"/3");}}
  ]);
