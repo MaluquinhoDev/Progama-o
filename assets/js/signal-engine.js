@@ -3,6 +3,7 @@
 const PORTS={input:0,wire:1,not:1,and:2,or:2,output:1};
 const TYPES=new Set(Object.keys(PORTS));
 function evaluate(graph){
+ const started=Date.now(),finish=result=>({...result,durationMs:Math.max(0,Date.now()-started)});
  const nodes=Array.isArray(graph?.nodes)?graph.nodes:[];
  const edges=Array.isArray(graph?.edges)?graph.edges:[];
  const errors=[],warnings=[],byId=new Map(),incoming=new Map(),outgoing=new Map();
@@ -21,11 +22,11 @@ function evaluate(graph){
   if(incoming.get(to.id).some(item=>item.toPort===port)){errors.push({code:"occupied-port",node:to.id,message:"Pino já possui uma conexão."});continue;}
   const link={from:from.id,to:to.id,toPort:port};incoming.get(to.id).push(link);outgoing.get(from.id).push(link);
  }
- if(errors.length)return {status:"invalid",errors,warnings,values:{},outputs:{},visited:[],evaluations:0};
+ if(errors.length)return finish({status:"invalid",errors,warnings,values:{},outputs:{},visited:[],evaluations:0});
  const indegree=new Map(nodes.map(n=>[n.id,incoming.get(n.id).length]));
  const queue=nodes.filter(n=>indegree.get(n.id)===0).map(n=>n.id),order=[];
  while(queue.length){const id=queue.shift();order.push(id);for(const edge of outgoing.get(id)){const next=indegree.get(edge.to)-1;indegree.set(edge.to,next);if(next===0)queue.push(edge.to);}}
- if(order.length!==nodes.length){const cycle=nodes.filter(n=>!order.includes(n.id)).map(n=>n.id);return {status:"invalid",errors:[{code:"cycle",nodes:cycle,message:"Circuito contém um ciclo; a avaliação foi interrompida."}],warnings,values:{},outputs:{},visited:order,evaluations:order.length};}
+ if(order.length!==nodes.length){const cycle=nodes.filter(n=>!order.includes(n.id)).map(n=>n.id);return finish({status:"invalid",errors:[{code:"cycle",nodes:cycle,message:"Circuito contém um ciclo; a avaliação foi interrompida."}],warnings,values:{},outputs:{},visited:order,evaluations:order.length});}
  const values={},outputs={};
  for(const id of order){
   const node=byId.get(id),links=incoming.get(id).slice().sort((a,b)=>a.toPort-b.toPort);
@@ -42,7 +43,7 @@ function evaluate(graph){
  }
  const orphan=nodes.filter(n=>(!incoming.get(n.id).length&&n.type!=="input")||(!outgoing.get(n.id).length&&n.type!=="output"));
  for(const node of orphan)warnings.push({code:"orphan",node:node.id,message:"Componente sem ligação em um dos lados."});
- return {status:Object.values(outputs).some(v=>v===null)?"no-signal":"ok",errors,warnings,values,outputs,visited:order,evaluations:order.length};
+ return finish({status:Object.values(outputs).some(v=>v===null)?"no-signal":"ok",errors,warnings,values,outputs,visited:order,evaluations:order.length});
 }
 const api={evaluate};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;
