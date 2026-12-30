@@ -11,7 +11,7 @@ const npc=[{id:"ana",x:12*T+16,y:8*T+16,name:"ANA · VIAJANTE",kind:"npc"},{id:"
 const props=[{x:10,y:7,k:"tree"},{x:11,y:7,k:"tree"},{x:8,y:11,k:"rock"},{x:9,y:11,k:"rock"},{x:16,y:9,k:"tree"},{x:17,y:9,k:"tree"},{x:29,y:13,k:"tree"},{x:30,y:13,k:"tree"},{x:34,y:20,k:"rock"},{x:35,y:20,k:"rock"},{x:23,y:24,k:"tree"},{x:24,y:24,k:"tree"}];
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(x===0||y===0||x===W-1||y===H-1)world[y][x]="water";else if((x>2&&x<6&&y>15&&y<24)||(x>37&&y>4&&y<18))world[y][x]="water";else if((x+y)%19===0)world[y][x]="flower";else if(x>25&&x<37&&y>4&&y<12)world[y][x]="sand";}
 const blocked=new Set(["water","tree","rock","wall"]),colors={grass:"#72a96c",flower:"#83b874",sand:"#c9b878",water:"#4c91a0",tree:"#47784c",rock:"#818b7e",path:"#b89a68",wall:"#6c6554"};
-const itemData={leaf:["🍃","Folha"],stone:["🪨","Pedra"],wood:["🪵","Madeira"],paper:["📜","Papel"],book:["📖","Manual de Portugol"],badge:["🧭","Distintivo"],wood_sword:["🗡️","Espada de madeira"],wood_pickaxe:["⛏️","Picareta de madeira"],slime_gel:["🟢","Gel de gosma"],wolf_fang:["🦷","Presa de lobo"],hide:["🟫","Couro"],herb:["🌿","Erva medicinal"],potion:["🧪","Poção de cura"],iron_ore:["⛏️","Minério de ferro"],iron_ingot:["🧱","Lingote de ferro"],iron_sword:["⚔️","Espada de ferro"],iron_armor:["🛡️","Armadura de ferro"],food:["🍲","Refeição"]};
+const itemData={leaf:["🍃","Folha"],stone:["🪨","Pedra"],wood:["🪵","Madeira"],paper:["📜","Papel"],book:["📖","Manual de Portugol"],badge:["🧭","Distintivo"],calibration_key:["🗝️","Chave de calibração"],wood_sword:["🗡️","Espada de madeira"],wood_pickaxe:["⛏️","Picareta de madeira"],slime_gel:["🟢","Gel de gosma"],wolf_fang:["🦷","Presa de lobo"],hide:["🟫","Couro"],herb:["🌿","Erva medicinal"],potion:["🧪","Poção de cura"],iron_ore:["⛏️","Minério de ferro"],iron_ingot:["🧱","Lingote de ferro"],iron_sword:["⚔️","Espada de ferro"],iron_armor:["🛡️","Armadura de ferro"],food:["🍲","Refeição"]};
 function log(s){events.push({time:new Date().toISOString(),message:String(s)});if(events.length>300)events.shift();renderLogs()}
 function recordTest(name,checks){const result={time:new Date().toISOString(),name,passed:checks.filter(x=>x.ok).length,total:checks.length,checks};testHistory.push(result);if(testHistory.length>100)testHistory.shift();return result}
 function percentile(values,p){if(!values.length)return 0;const a=values.slice().sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.ceil(p*a.length)-1)]}
@@ -82,17 +82,17 @@ function loadGame(){
     return true;
   }catch(err){const status=document.getElementById("saveState");if(status)status.textContent="SALVAMENTO INVÁLIDO";log("Não foi possível recuperar o progresso: "+err.message);return false}
 }function updateHUD(){
- const worldStatus=[storyFlags.has("relayPowered")?"Transmissor: ligado":"Transmissor: sem energia",storyFlags.has("lighthouseLit")?"Farol: iluminado":"Farol: apagado",storyFlags.has("eastGateOpen")?"Região oriental: acessível":"Região oriental: isolada",storyFlags.has("memoryCell2")?"Irrigação: 2 canteiros":storyFlags.has("memoryCell5")?"Irrigação: 5 canteiros":storyFlags.has("memoryCell7")?"Irrigação: 7 canteiros":"Irrigação: sem controle",storyFlags.has("memoryCoreRestored")?"Memória do Vale: restaurada":"Memória do Vale: incompleta"];
+ const worldStatus=[storyFlags.has("relayPowered")?"Transmissor: ligado":"Transmissor: sem energia",storyFlags.has("lighthouseLit")?"Farol: iluminado":"Farol: apagado",storyFlags.has("eastGateOpen")?"Região oriental: acessível":"Região oriental: isolada",storyFlags.has("memoryCell2")?"Irrigação: 2 canteiros":storyFlags.has("memoryCell5")?"Irrigação: 5 canteiros":storyFlags.has("memoryCell7")?"Irrigação: 7 canteiros":"Irrigação: sem controle",storyFlags.has("memoryCoreRestored")?"Memória do Vale: restaurada":"Memória do Vale: incompleta","Arquivo do Vale: "+concepts.size+"/4 registros"];
  const worldText=document.getElementById("worldStateText"),worldCount=document.getElementById("worldStateCount");if(worldText)worldText.textContent=worldStatus.join("\n");if(worldCount)worldCount.textContent=[storyFlags.has("relayPowered"),storyFlags.has("lighthouseLit"),storyFlags.has("eastGateOpen"),storyFlags.has("memoryCell2"),storyFlags.has("memoryCoreRestored")].filter(Boolean).length+"/5";
  const q=[
   ["Uma língua para o mundo","Converse com Ana. Descubra como uma conversa começa e qual estrutura torna a comunicação reconhecível."],
   ["O esqueleto da conversa","A estrutura foi identificada. Encontre Beto e explique o que permanece quando as palavras mudam de idioma."],
-  ["A estação precisa executar instruções","Construa e depure o programa que reativa o transmissor."],
+  ["O manual de calibração perdido","Recupere os quatro registros do Arquivo do Vale. Beto precisa do manual para operar a estação."],
   ["A memória esquecida","O transmissor voltou a funcionar. Restaure o Núcleo de Memória usando variáveis."],
   ["O vale recuperou a memória","Campanha principal concluída. A estação executa instruções e consegue guardar informações."]
  ];
  const n=Math.max(0,Math.min(4,quests));let detail=q[n][1];
- if(n===2)detail+=" Etapa da oficina: "+(programChallengeDone?3:programChallengeStage)+"/3.";
+ if(n===2){if(concepts.size<4)detail+=" Registros recuperados: "+concepts.size+"/4. Sem o manual, a bancada permanece bloqueada.";else if(!storyFlags.has("archiveDelivered"))detail+=" Manual recuperado: volte a Beto para liberar a bancada.";else detail+=" Oficina de programação: "+(programChallengeDone?3:programChallengeStage)+"/3.";}
  if(n===3)detail+=" Etapa do núcleo: "+(variableDone?4:variableStage)+"/4.";
  document.getElementById("questCount").textContent=quests+"/4";
  document.getElementById("questTitle").textContent=q[n][0];
@@ -323,6 +323,22 @@ function variableHint(){
  }
 }function resetVariableWorkshop(){document.getElementById("variableCode").value=variableStarter(variableDone?4:variableStage);variableHintLevel=0;document.getElementById("variableOutput").textContent="Aguardando execução...";document.getElementById("variableFeedback").textContent="Código reiniciado para esta etapa.";renderVariableMemory({});renderVariableTrace([])}
 
+function openBetoWorkshop(){
+  if(concepts.size<4){
+    openDialog("BETO // MANUAL DE CALIBRAÇÃO","Não ligue a estação ainda",
+      "O transmissor está instável. A sequência errada pode sobrecarregar o circuito e apagar o pouco sinal que resta. O manual de calibração foi dividido em quatro registros no Arquivo do Vale. Recupere-os para descobrir como a estação pensa, recebe instruções e executa tarefas.",
+      [{label:"Investigar o Arquivo do Vale",run:openConceptArchive},{label:"Deixar para depois",run:()=>toast("A bancada continua bloqueada até o manual ser recuperado.")}]);
+    return;
+  }
+  if(!storyFlags.has("archiveDelivered")){
+    storyFlags.add("archiveDelivered");saveGame(true);updateHUD();
+    openDialog("BETO // CHAVE RECEBIDA","A bancada está liberada",
+      "Você recuperou o manual e trouxe a chave de calibração. Agora consigo ajustar o transmissor sem arriscar queimar o circuito. A bancada está ativa. O próximo passo é escrever e executar o programa.",
+      [{label:"Abrir a bancada de programação",run:openProgrammingWorkshop}]);
+    return;
+  }
+  openProgrammingWorkshop();
+}
 function openConceptArchive(){
   const entries=[
     {label:(concepts.has("algorithm")?"✓ ":"◇ ")+"1 · A sequência perdida",run:()=>openArchivePuzzle("algorithm")},
@@ -331,7 +347,7 @@ function openConceptArchive(){
     {label:(concepts.has("studio")?"✓ ":"◇ ")+"4 · O laboratório dos construtores",run:()=>openArchivePuzzle("studio")}
   ];
   openDialog("ARQUIVO DO VALE // RUÍNAS INTERATIVAS","Máquinas aguardam restauração",
-    "Quatro mecanismos foram encontrados na estação. Não basta identificar palavras: investigue cada máquina, tome decisões e observe o resultado. Cada mecanismo recuperado deixa uma marca permanente no arquivo.",entries);
+    "Quatro mecanismos guardam o manual de calibração do transmissor. Beto não consegue operar a bancada com segurança sem esses registros. Cada mecanismo recuperado aproxima você da chave que libera a oficina. Progresso: "+concepts.size+"/4.",entries);
 }
 function openArchivePuzzle(key){
   const puzzles={
@@ -390,10 +406,13 @@ function openArchivePuzzle(key){
       }
       step++;
       if(step>=puzzle.steps.length){
-        concepts.add(key);updateHUD();saveGame(true);
+        concepts.add(key);
+        const archiveComplete=concepts.size===4;
+        if(archiveComplete){storyFlags.add("archiveRestored");if(!inventory.has("calibration_key"))addItem("calibration_key");}
+        updateHUD();saveGame(true);
         log("Mecanismo restaurado no Arquivo do Vale: "+puzzle.name+" · tentativas incorretas: "+errors);
-        openDialog("MECANISMO RESTAURADO","Fragmento recuperado",puzzle.done+"\n\nO arquivo registra esta descoberta. Progresso: "+concepts.size+"/4.",
-          [{label:"Investigar outro mecanismo",run:openConceptArchive}]);
+        openDialog(archiveComplete?"MANUAL RECONSTRUÍDO":"MECANISMO RESTAURADO",archiveComplete?"A chave de calibração foi encontrada":"Fragmento recuperado",puzzle.done+"\n\nO arquivo registra esta descoberta. Progresso: "+concepts.size+"/4."+(archiveComplete?"\n\nVocê recebeu a Chave de calibração. Beto está esperando na oficina.":"") ,
+          [{label:archiveComplete?"Voltar a Beto":"Investigar outro mecanismo",run:archiveComplete?()=>{closeDialog();openBetoWorkshop();}:openConceptArchive}]);
       }else showStep("");
     }}));
     if(note)choices.unshift({label:"Ler a pista novamente",run:()=>showStep("")});
@@ -450,10 +469,11 @@ function interact(){
  }
  if(e.id==="beto"){
   if(quests<1){toast("Primeiro, identifique com Ana a estrutura de uma conversa.");return}
+  if(storyFlags.has("betoAnalogy")){openBetoWorkshop();return}
   openDialog("ENCONTRO // BETO","O construtor de pontes","A estrutura da conversa é parecida mesmo quando o idioma muda. Em português dizemos “Olá” e em inglês “Hi”. A palavra muda; a função de cumprimentar permanece. As linguagens de programação também têm estruturas e particularidades.",[
    {label:"A forma pode permanecer, mesmo com palavras diferentes.",run:()=>{
     if(!storyFlags.has("betoAnalogy")){storyFlags.add("betoAnalogy");completeQuest(2);if(!interacted.has("beto")){interacted.add("beto");addItem("book")}log("Analogia compreendida: função comunicativa e palavras são coisas distintas");}
-    openDialog("BETO // UM PEDIDO DA CLAREIRA","A estação não está sozinha","O transmissor precisa de um programa correto, mas a clareira também precisa de proteção. As gosmas rondam a bancada e assustam os animais. Uma espada de madeira e a derrota de uma gosma bastam para proteger a oficina. Isso é uma missão paralela: o transmissor pode ser reativado sem concluí-la.",[{label:"Aceitar: proteger a clareira.",run:()=>{window.GameAPI.acceptSignalQuest();openProgrammingWorkshop()}},{label:"Deixar a clareira para depois.",run:openProgrammingWorkshop}]);
+    openBetoWorkshop();
    }},
    {label:"Toda linguagem tem exatamente as mesmas regras.",run:()=>toast("Não exatamente: linguagens compartilham algumas ideias, mas cada uma tem sintaxe e regras próprias.")},
    {label:"Programar é apenas traduzir palavras do português.",run:()=>toast("Não. É preciso expressar instruções seguindo as regras da linguagem.")}
