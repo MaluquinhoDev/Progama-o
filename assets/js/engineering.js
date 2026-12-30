@@ -20,7 +20,7 @@ const gates=[
  {id:"or",label:"OR",desc:"Qualquer entrada"}
 ];
 const emptyCircuit=()=>({gate:"wire",wires:[],inputs:[],graph:{nodes:[],edges:[]}});
-let state={schema:3,completed:[],attempts:0,simulations:0,circuits:{}},current=0,lastEvaluation=null;
+let state={schema:3,completed:[],attempts:0,simulations:0,circuits:{}},current=0,lastEvaluation=null,debugTrace=[],debugIndex=-1;
 let selectedComponent="wire",interactionMode="place",connectionSource=null,nextPartId=1;
 const componentTypes=[{id:"wire",label:"FIO"},{id:"not",label:"NOT"},{id:"and",label:"AND"},{id:"or",label:"OR"}];
 const portCount={wire:1,not:1,and:2,or:2,output:1};
@@ -96,6 +96,8 @@ function renderBoard(c,cs){
   if(nodeId){b.setAttribute("data-node-id",nodeId);action=()=>{if(interactionMode==="connect"){if(!connectionSource){if(nodeType(c,cs,nodeId)==="output"){$("engineeringFeedback").textContent="A saída não pode iniciar uma conexão.";return;}connectionSource=nodeId;$("engineeringFeedback").textContent="Origem: "+nodeLabel(c,cs,nodeId)+". Agora escolha o destino.";renderBoard(c,cs);return;}const error=addConnection(c,cs,connectionSource,nodeId);connectionSource=null;if(error){$("engineeringFeedback").textContent=error;}else{$("engineeringFeedback").textContent="Conexão instalada.";save();renderConnections(c,cs);}renderBoard(c,cs);}else if(interactionMode==="erase"){const node=cs.graph.nodes.find(n=>n.id===nodeId);if(node){cs.graph.nodes=cs.graph.nodes.filter(n=>n.id!==nodeId);cs.graph.edges=cs.graph.edges.filter(e=>e.from!==nodeId&&e.to!==nodeId);save();render();$("engineeringFeedback").textContent="Componente e conexões removidos.";}}};}
   b.disabled=disabled;if(action)b.addEventListener("click",action);
   if(connectionSource===nodeId)b.classList.add("selected-source");
+  if(debugTrace.slice(0,debugIndex+1).includes(nodeId))b.classList.add("debug-visited");
+  if(debugTrace[debugIndex]===nodeId)b.classList.add("debug-current");
   board.append(b);
  }
 }
@@ -111,6 +113,8 @@ function renderConnections(c,cs){
  });
 }
 function render(){
+ lastEvaluation=null;debugTrace=[];debugIndex=-1;
+ if($("engineeringDebug"))$("engineeringDebug").textContent="Execute a simulação para iniciar a depuração.";
  const c=challenges[current],cs=circuit(),done=state.completed.length;
  $("engineeringStage").textContent="CIRCUITOS VALIDADOS · "+done+"/4";
  $("engineeringTitle").textContent=c.title;
@@ -165,12 +169,23 @@ function evaluateCircuit(c,cs,values){
 }
 function simulate(showMessage=true){
  const c=challenges[current],cs=circuit(),values=readValues(c,cs);
- lastEvaluation=evaluateCircuit(c,cs,values);
+ lastEvaluation=evaluateCircuit(c,cs,values);debugTrace=lastEvaluation.visited||[];debugIndex=-1;
+ $("engineeringDebug").textContent=lastEvaluation.errors.length?lastEvaluation.errors[0].message:"Trilha pronta · "+debugTrace.length+" componente(s). Pressione PRÓXIMO PASSO.";
  const out=lastEvaluation.outputs.output,connected=lastEvaluation.status==="ok"&&lastEvaluation.warnings.length===0&&typeof out==="boolean";
  $("engineeringOutput").textContent=!connected?"CIRCUITO ABERTO · "+(lastEvaluation.errors[0]?.message||lastEvaluation.warnings[0]?.message||"FALTA SINAL"):out?"SINAL ATIVO · SAÍDA LIGADA":"SEM SINAL · SAÍDA DESLIGADA";
  $("engineeringOutput").className=connected&&out?"engineering-output active":"engineering-output";
  state.simulations++;save();
  if(showMessage)$("engineeringFeedback").textContent=connected?"Entrada: "+values.map(v=>v?"1":"0").join(" · ")+" → "+gates.find(g=>g.id===cs.gate).label+" → saída "+(out?"1":"0")+".":"Diagnóstico: "+(lastEvaluation.errors[0]?.message||lastEvaluation.warnings[0]?.message||"o sinal não alcançou a saída.");
+}
+function stepDebug(){
+ if(!lastEvaluation)simulate(false);
+ if(!debugTrace.length){const problem=lastEvaluation?.errors[0]||lastEvaluation?.warnings[0];$("engineeringDebug").textContent=problem?"Depuração interrompida: "+problem.message:"Nenhum componente foi avaliado.";return;}
+ if(debugIndex>=debugTrace.length-1){$("engineeringDebug").textContent="Fim da trilha · "+debugTrace.length+" componente(s) avaliados.";return;}
+ debugIndex++;
+ const id=debugTrace[debugIndex],value=lastEvaluation.values[id],warning=lastEvaluation.warnings.find(item=>item.node===id);
+ const stateLabel=value===null?"SEM SINAL":value?"LIGADO (1)":"DESLIGADO (0)";
+ $("engineeringDebug").textContent="PASSO "+(debugIndex+1)+"/"+debugTrace.length+" · "+nodeLabel(challenges[current],circuit(),id)+" → "+stateLabel+(warning?" · "+warning.message:"");
+ renderBoard(challenges[current],circuit());
 }
 function verify(){
  const c=challenges[current],cs=circuit();state.attempts++;
@@ -221,11 +236,12 @@ function open(){
 function close(){modal.classList.add("hidden")}
 $("engineeringClose").addEventListener("click",close);
 $("engineeringRun").addEventListener("click",()=>simulate(true));
+$("engineeringStep").addEventListener("click",stepDebug);
 $("engineeringVerify").addEventListener("click",verify);
 $("engineeringNext").addEventListener("click",next);
 modal.addEventListener("click",e=>{if(e.target===modal)close()});
 api.registerSystem("engineering",{serialize,load});
-api.registerHook("report",()=>({system:"engineering-signal-network",schema:3,completed:state.completed.length,total:4,stage:current+1,attempts:state.attempts,simulations:state.simulations,nodes:challenges.reduce((n,c)=>n+1+c.inputs.length+state.circuits[c.id].graph.nodes.length,0),connections:Object.values(state.circuits).reduce((n,c)=>n+c.graph.edges.length,0),placedComponents:Object.values(state.circuits).reduce((n,c)=>n+c.graph.nodes.length,0),complete:state.completed.length===4,engineEvaluations:lastEvaluation?.evaluations||0,engineErrors:lastEvaluation?.errors.length||0,engineWarnings:lastEvaluation?.warnings.length||0,engineStatus:lastEvaluation?.status||"not-run"}));
+api.registerHook("report",()=>({system:"engineering-signal-network",schema:3,completed:state.completed.length,total:4,stage:current+1,attempts:state.attempts,simulations:state.simulations,nodes:challenges.reduce((n,c)=>n+1+c.inputs.length+state.circuits[c.id].graph.nodes.length,0),connections:Object.values(state.circuits).reduce((n,c)=>n+c.graph.edges.length,0),placedComponents:Object.values(state.circuits).reduce((n,c)=>n+c.graph.nodes.length,0),complete:state.completed.length===4,engineEvaluations:lastEvaluation?.evaluations||0,engineErrors:lastEvaluation?.errors.length||0,engineWarnings:lastEvaluation?.warnings.length||0,engineStatus:lastEvaluation?.status||"not-run",debugSteps:debugTrace.length,debugCurrent:debugIndex+1}));
 window.EngineeringWorkshop={open,close,summary:()=>({completed:state.completed.length,total:4,complete:state.completed.length===4})};
 api.log("Engenharia Viva carregada: editor de circuitos em grade com componentes posicionáveis e conexões direcionadas.");
 })();
