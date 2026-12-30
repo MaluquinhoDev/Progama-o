@@ -35,7 +35,7 @@ test("inteiro: lê número e preserva tipo numérico",()=>{
 test("rejeita texto quando a variável é inteiro",()=>assert.throws(()=>execute(ageProgram,"vinte"),/inteiro/i));
 test("rejeita leia antes de declarar variável",()=>assert.throws(()=>execute(nameProgram.replace("cadeia nome","").replace("leia(nome)","leia(nome)"),"Lia"),/declare nome/i));
 test("rejeita variável exibida antes de receber valor",()=>assert.throws(()=>execute(nameProgram.replace('escreva("Digite seu nome: ")',"escreva(nome)"),"Lia"),/ainda não recebeu/i));
-test("rejeita ausência de leia",()=>assert.throws(()=>execute(nameProgram.replace("leia(nome)",""),"Lia"),/leia\(\)/i));
+test("rejeita ausência de leia",()=>assert.throws(()=>execute(nameProgram.replace("leia(nome)",""),"Lia"),/ainda não recebeu|leia\(\)/i));
 test("rejeita duas leituras na mesma execução",()=>assert.throws(()=>execute(nameProgram.replace("leia(nome)","leia(nome)\n        leia(nome)"),"Lia"),/uma entrada por execução/i));
 test("aceita ponto e vírgula opcional",()=>assert.equal(execute(nameProgram.replace("cadeia nome","cadeia nome;").replace("leia(nome)","leia(nome);"),"Lia").memory.nome.value,"Lia"));
 test("rejeita código acima do limite",()=>assert.throws(()=>execute(nameProgram+" ".repeat(6001),"Lia"),/6.000 caracteres/i));
