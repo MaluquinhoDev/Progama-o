@@ -41,7 +41,7 @@ function validState(raw){
    graph={nodes,edges};
   }
   const ids=new Set(),nodes=[];
-  graph.nodes.slice(0,12).forEach(node=>{
+  graph.nodes.slice(0,9).forEach(node=>{
    if(!node||typeof node.id!=="string"||!/^part[0-9]{1,4}$/.test(node.id)||ids.has(node.id)||!portCount[node.type]||!Number.isInteger(node.x)||!Number.isInteger(node.y)||node.x<1||node.x>3||node.y<0||node.y>2)return;
    ids.add(node.id);nodes.push({id:node.id,type:node.type,x:node.x,y:node.y});
    nextPartId=Math.max(nextPartId,Number(node.id.slice(4))+1);
@@ -90,7 +90,7 @@ function renderBoard(c,cs){
   }else{
    cls+=" empty-cell";label=interactionMode==="place"?"+":interactionMode==="connect"?"··":"×";
    if(x===0||x===4)disabled=true;
-   if(x===0||x===4){disabled=true;cls+=" boundary-cell";label="·";action=null;}else action=()=>{if(interactionMode==="place"){if(cs.graph.nodes.length>=12){$("engineeringFeedback").textContent="Limite de 12 componentes por circuito.";return;}const id="part"+nextPartId++;cs.graph.nodes.push({id,type:selectedComponent,x,y});save();render();$("engineeringFeedback").textContent=componentTypes.find(t=>t.id===selectedComponent).label+" instalado em "+key+".";}else if(interactionMode==="connect")$("engineeringFeedback").textContent="Escolha um componente de origem e depois o destino.";};
+   if(x===0||x===4){disabled=true;cls+=" boundary-cell";label="·";action=null;}else action=()=>{if(interactionMode==="place"){if(cs.graph.nodes.length>=9){$("engineeringFeedback").textContent="Limite de 9 componentes por circuito.";return;}const id="part"+nextPartId++;cs.graph.nodes.push({id,type:selectedComponent,x,y});save();render();$("engineeringFeedback").textContent=componentTypes.find(t=>t.id===selectedComponent).label+" instalado em "+key+".";}else if(interactionMode==="connect")$("engineeringFeedback").textContent="Escolha um componente de origem e depois o destino.";};
   }
   const b=el("button",cls,label);b.type="button";b.style.gridColumn=String(x+1);b.style.gridRow=String(y+1);b.setAttribute("aria-label",key+": "+label.replace("\n"," "));b.setAttribute("data-cell",key);
   if(nodeId){b.setAttribute("data-node-id",nodeId);action=()=>{if(interactionMode==="connect"){if(!connectionSource){if(nodeType(c,cs,nodeId)==="output"){$("engineeringFeedback").textContent="A saída não pode iniciar uma conexão.";return;}connectionSource=nodeId;$("engineeringFeedback").textContent="Origem: "+nodeLabel(c,cs,nodeId)+". Agora escolha o destino.";renderBoard(c,cs);return;}const error=addConnection(c,cs,connectionSource,nodeId);connectionSource=null;if(error){$("engineeringFeedback").textContent=error;}else{$("engineeringFeedback").textContent="Conexão instalada.";save();renderConnections(c,cs);}renderBoard(c,cs);}else if(interactionMode==="erase"){const node=cs.graph.nodes.find(n=>n.id===nodeId);if(node){cs.graph.nodes=cs.graph.nodes.filter(n=>n.id!==nodeId);cs.graph.edges=cs.graph.edges.filter(e=>e.from!==nodeId&&e.to!==nodeId);save();render();$("engineeringFeedback").textContent="Componente e conexões removidos.";}}};}
