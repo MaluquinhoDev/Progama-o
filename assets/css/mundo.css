@@ -401,3 +401,17 @@ body.dev-panel-open .dev-quick-open{display:none!important}
  body.dev-mode .devkit-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
  body.dev-mode .devkit-group summary{min-height:42px}
 }
+
+
+.survival-panel{border-color:#647a50;background:linear-gradient(145deg,#24372f,#1b2930)}
+.survival-panel .panel-head{color:#d6e89a}
+.survival-meter{height:8px;margin:8px 0 10px;border:1px solid #45584a;border-radius:8px;background:#101a17;overflow:hidden}
+.survival-meter i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#b7d76d,#e6c46e);transition:width .25s}
+.survival-panel p{font:12px/1.55 system-ui;color:#c1d0c1;margin:8px 0 12px}
+.survival-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.survival-actions button{min-height:40px;padding:8px 6px;border:1px solid #61754f;border-radius:6px;background:#2b4036;color:#e8efdb;font:10px/1.35 ui-monospace,monospace}
+.survival-actions button:first-child{grid-column:1/-1;background:#394d36;color:#e4efa9}
+.survival-boss{margin-top:12px;padding-top:8px;border-top:1px solid #43564a}
+.survival-boss small{display:block;color:#f0c3a0;font-size:9px;letter-spacing:.7px}
+.boss-meter i{background:linear-gradient(90deg,#c65c50,#ef9b67)}
+@media(max-width:560px){.survival-actions button{min-height:46px;font-size:9px}.survival-panel p{font-size:11px}}
