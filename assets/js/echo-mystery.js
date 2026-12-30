@@ -82,6 +82,15 @@ function startBossShutdown(){
  }
  ask();
 }
+function renderClueHUD(){
+ const count=Object.values(state.clues).filter(Boolean).length,status=document.getElementById("echoCluesStatus"),button=document.getElementById("echoCluesBtn");
+ if(status)status.textContent="INSCRIÇÕES DECIFRADAS · "+count+"/3";
+ if(button)button.disabled=count===0;
+}
+function openClueNotebook(){
+ const text=clues.map(c=>state.clues[c.id]?"✓ "+c.title+"\n"+c.body:"◇ Inscrição ainda não encontrada.").join("\n\n────────────────\n\n");
+ api.showDialog("CADERNO DE INVESTIGAÇÃO","Pistas do Brejo das Raízes",text,[{label:"Voltar à exploração",run:()=>{}}]);
+}
 function canShutdown(){return allClues()&&!api.hasStoryFlag("rootWardenDefeated")}
 function bridgeOptions(){
  const step=state.bridgeStep;
@@ -192,6 +201,9 @@ api.registerHook("interact",interactBridge);
 api.registerHook("update",update);
 api.registerHook("render",render);
 api.registerHook("report",report);
+api.registerHook("hud",renderClueHUD);
 window.EchoMystery={state,canShutdown,startBossShutdown,report,applyBridge};
+document.getElementById("echoCluesBtn")?.addEventListener("click",openClueNotebook);
+renderClueHUD();
 api.log("Mistérios ambientais carregados · inscrições, lógica de contenção e travessia por plataformas.");
 })();
