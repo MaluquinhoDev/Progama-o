@@ -47,14 +47,17 @@ function readSnapshot(key){
   }));
 }
 function validSave(data){
+  const tiles=new Set(["grass","flower","sand","water","tree","rock","path","wall"]);
   return !!data&&typeof data==="object"&&[1,2,3,4].includes(data.schemaVersion)&&
     Array.isArray(data.world)&&data.world.length===32&&
-    data.world.every(row=>Array.isArray(row)&&row.length===48)&&
-    data.player&&Number.isFinite(data.player.x)&&Number.isFinite(data.player.y);
+    data.world.every(row=>Array.isArray(row)&&row.length===48&&row.every(tile=>tiles.has(tile)))&&
+    Array.isArray(data.props)&&data.props.every(p=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<48&&p.y>=0&&p.y<32&&["tree","rock"].includes(p.k))&&
+    data.player&&Number.isFinite(data.player.x)&&Number.isFinite(data.player.y)&&data.player.x>=0&&data.player.y>=0&&data.player.x<1536&&data.player.y<1024;
 }
 async function mirror(data){
   if(!validSave(data))throw new Error("O jogo tentou criar um backup de dados inválidos.");
-  const snapshot={format:"fronteira-backup",formatVersion:1,savedAt:new Date().toISOString(),save:data};
+  const stableCopy=JSON.parse(JSON.stringify(data));
+  const snapshot={format:"fronteira-backup",formatVersion:1,savedAt:new Date().toISOString(),save:stableCopy};
   writeQueue=writeQueue.then(async()=>{
     const db=await openDB();
     await new Promise((resolve,reject)=>{
