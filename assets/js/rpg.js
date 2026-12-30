@@ -219,32 +219,78 @@ function damagePlayer(amount){
   renderHUD();api.save(true);
 }
 function updateEnemy(e,dt){
-  if(e.hp<=0){e.respawnTimer=Math.max(0,(e.respawnTimer||0)-dt);if(e.respawnTimer===0){e.hp=e.maxHp;e.x=e.spawnX??e.x;e.y=e.spawnY??e.y;e.attack=0;e.flash=0;api.log("Uma criatura retornou à região onde vivia: "+e.type)}return}
-  e.attack=Math.max(0,e.attack-dt);e.flash=Math.max(0,(e.flash||0)-dt);
-  const d=distance(e,api.player);
-  if(d<(e.type==="slime"?130:190)){
-    e.phase=1;
-    if(d>25){
+  if(e.hp<=0){
+    e.respawnTimer=Math.max(0,(e.respawnTimer||0)-dt);
+    if(e.respawnTimer===0){e.hp=e.maxHp;e.x=e.spawnX??e.x;e.y=e.spawnY??e.y;e.attack=0;e.flash=0;e.combatState="idle";e.stateTimer=0;e.attackCooldown=0;api.log("Uma criatura retornou à região onde vivia: "+e.type)}
+    return;
+  }
+  e.flash=Math.max(0,(e.flash||0)-dt);
+  e.attackCooldown=Math.max(0,(e.attackCooldown||0)-dt);
+  const d=distance(e,api.player),range=e.type==="slime"?138:198;
+  const visible=d<range&&api.lineOfSight(e.x,e.y,api.player.x,api.player.y);
+  if(!visible){
+    e.combatState="idle";e.stateTimer=0;e.didHit=false;e.wander=(e.wander||0)-dt;
+    if(e.wander<=0){e.wander=1.3+((state.kills+e.phase)%2);e.dir=e.dir===undefined?1:-e.dir}
+    const moved=moveEnemy(e,(e.dir||1)*e.speed*.18*dt,0);
+    if(!moved)e.dir=-(e.dir||1);
+    return;
+  }
+  const slime=e.type==="slime",preferred=slime?48:70;
+  if(!e.combatState)e.combatState="idle";
+  if(e.combatState==="idle"||e.combatState==="chase"){
+    if(d>preferred){
+      e.combatState="chase";
       const dx=(api.player.x-e.x)/Math.max(1,d),dy=(api.player.y-e.y)/Math.max(1,d);
-      const nx=e.x+dx*e.speed*dt,ny=e.y+dy*e.speed*dt;
-      if(!api.blockedAtPosition(nx,e.y))e.x=nx;
-      if(!api.blockedAtPosition(e.x,ny))e.y=ny;
-    }else if(e.attack<=0){e.attack=1.2;damagePlayer(e.damage)}
-  }else{
-    e.phase=0;e.wander-=dt;
-    if(e.wander<=0){e.wander=1.5+((e.phase+state.kills)%3);e.dir=(e.dir===undefined?1:-e.dir)}
-    const nx=e.x+(e.dir||1)*e.speed*.18*dt;
-    if(!api.blockedAtPosition(nx,e.y))e.x=nx;else e.dir=-(e.dir||1);
+      moveEnemy(e,dx*e.speed*dt,dy*e.speed*dt);
+    }else if(e.attackCooldown<=0){
+      e.combatState="windup";e.stateTimer=slime?0.62:0.82;e.didHit=false;
+      e.attackDirX=(api.player.x-e.x)/Math.max(1,d);e.attackDirY=(api.player.y-e.y)/Math.max(1,d);
+    }
+  }else if(e.combatState==="windup"){
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0){e.combatState="dash";e.stateTimer=slime?0.22:0.3}
+  }else if(e.combatState==="dash"){
+    const speed=slime?142:188;
+    moveEnemy(e,e.attackDirX*speed*dt,e.attackDirY*speed*dt);
+    if(!e.didHit&&distance(e,api.player)<=27&&api.lineOfSight(e.x,e.y,api.player.x,api.player.y)){
+      e.didHit=true;damagePlayer(e.damage);
+    }
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0){e.combatState="recover";e.stateTimer=slime?0.72:1.05;e.attackCooldown=slime?1.05:1.35}
+  }else if(e.combatState==="recover"){
+    e.stateTimer-=dt;
+    if(e.stateTimer<=0)e.combatState="chase";
   }
 }
-function updateNPCs(){
-  const minute=api.getDay(),hour=Math.floor(minute/60);
-  const slot=hour<6||hour>=20?0:hour<12?1:hour<18?2:3;
-  if(slot===state.lastNpcSchedule)return;
-  state.lastNpcSchedule=slot;
-  const ana=api.npc.find(n=>n.id==="ana"),beto=api.npc.find(n=>n.id==="beto");
-  if(ana){const p=slot===0?{x:12,y:8}:slot===2?{x:15,y:17}:{x:13,y:10};ana.x=p.x*api.T+16;ana.y=p.y*api.T+16}
-  if(beto){const p=slot===0?{x:29,y:15}:slot===1?{x:19,y:8}:{x:30,y:14};beto.x=p.x*api.T+16;beto.y=p.y*api.T+16}
+function updateNPCs(dt){
+  const slot=npcSlot();
+  const schedules={
+    ana:[{x:12,y:8},{x:13,y:10},{x:15,y:17},{x:13,y:10}],
+    beto:[{x:29,y:15},{x:19,y:8},{x:30,y:14},{x:30,y:14}],
+    lia:[{x:45,y:12},{x:44,y:11},{x:45,y:13},{x:44,y:12}]
+  };
+  if(slot!==state.lastNpcSchedule){
+    state.lastNpcSchedule=slot;
+    Object.entries(schedules).forEach(([id,points])=>{
+      const person=api.npc.find(n=>n.id===id);
+      if(person&&(id!=="lia"||api.hasStoryFlag("eastGateOpen"))){
+        const p=points[slot];person.targetX=p.x*api.T+16;person.targetY=p.y*api.T+16;
+      }
+    });
+  }
+  Object.keys(schedules).forEach(id=>{
+    const person=api.npc.find(n=>n.id===id);
+    if(!person||!Number.isFinite(person.targetX)||!Number.isFinite(person.targetY))return;
+    if(distance(person,api.player)<30)return;
+    const dx=person.targetX-person.x,dy=person.targetY-person.y;
+    if(Math.hypot(dx,dy)<2){person.x=person.targetX;person.y=person.targetY;return}
+    const step=34*dt,moveX=Math.sign(dx)*Math.min(Math.abs(dx),step);
+    if(!api.blockedAtPosition(person.x+moveX,person.y))person.x+=moveX;
+    const remaining=Math.max(0,step-Math.abs(moveX));
+    const moveY=Math.sign(dy)*Math.min(Math.abs(dy),remaining);
+    if(!api.blockedAtPosition(person.x,person.y+moveY))person.y+=moveY;
+    if(Math.hypot(person.targetX-person.x,person.targetY-person.y)<2){person.x=person.targetX;person.y=person.targetY}
+  });
 }
 function update(dt){
   if(api.isPaused())return;
