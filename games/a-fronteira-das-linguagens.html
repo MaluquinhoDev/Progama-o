@@ -1,17 +1,21 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101a20">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <title>PORTUGOL — A Fronteira das Linguagens</title>
-<link rel="stylesheet" href="../assets/css/mundo.css?v=20261230-03">
+<link rel="stylesheet" href="../assets/css/mundo.css?v=20261230-04">
 </head>
 <body>
 <header class="topbar"><a href="../index.html">← PROGRAMAÇÃO LAB</a><div class="brand">PORTUGOL <span>// A FRONTEIRA</span></div><div class="topstatus"><span id="saveState">MUNDO NOVO</span><span id="clock">DIA 01 · 08:00</span><button id="newGameBtn" class="top-reset" type="button" title="Apagar o progresso salvo e começar do início">NOVO JOGO ↻</button></div></header>
 <main class="game-wrap">
 <section class="viewport-wrap">
- <div class="hud"><div><b id="location">VALE DO PRIMEIRO COMANDO</b><small id="objective">OBJETIVO: encontre a pessoa na clareira</small></div><div class="hearts" id="hearts">♥ ♥ ♥</div></div>
+ <div class="hud"><div><b id="location">VALE DO PRIMEIRO COMANDO</b><small id="objective">OBJETIVO: encontre a pessoa na clareira</small></div><div class="hearts" id="hearts">♥ ♥ ♥</div></div> <div class="browser-tools" aria-label="Opções de navegador">
+  <button type="button" id="fullscreenBtn" class="browser-tool" aria-pressed="false">TELA CHEIA ⛶</button>
+  <button type="button" id="controlsToggleBtn" class="browser-tool controls-toggle" aria-pressed="true">OCULTAR CONTROLES</button>
+ </div>
+
  <canvas id="world" width="960" height="600" aria-label="Mundo de jogo em blocos. Use WASD ou setas para andar."></canvas>
  <div id="mobileControls" class="mobile-controls" aria-label="Controles de toque">
   <div class="touch-dpad" aria-label="Movimentação">
@@ -84,7 +88,8 @@
 <p class="source-note">Fonte: curso IFRS — Lógica de Programação: começando a desenvolver seus primeiros programas, Turma 2026B, seção 1.1. O jogo adapta o texto em desafios interativos.</p>
 </details>
 <script src="../assets/js/save-manager.js?v=20261230-01"></script>\n<script src="../assets/js/mundo.js?v=20261230-06"></script>
-<script src="../assets/js/mobile-controls.js?v=20261230-01"></script>
+<script src="../assets/js/mobile-controls.js?v=20261230-02"></script>
+<script src="../assets/js/browser-controls.js?v=20261230-01"></script>
 <script src="../assets/js/rpg.js?v=20261230-01"></script>
 <script src="../assets/js/output.js?v=20261230-01"></script>
 <script src="../assets/js/learning.js?v=20261230-03"></script>
