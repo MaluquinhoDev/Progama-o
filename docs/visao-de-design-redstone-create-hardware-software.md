@@ -506,3 +506,21 @@ A Oficina Mecânica produz uma placa de ferro que é consumida para reparar o Co
 **Validação automatizada:** workflow [52688714521](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52688714521) — build concluído; 48 testes aprovados, zero falhas; deploy em andamento no momento desta atualização.
 
 **Limites restantes:** o editor usa um subconjunto didático separado do interpretador geral; não importa diretamente programas da oficina principal. A estação ainda não é uma área subterrânea explorável com terminal físico, e memória/barramento são abstrações visuais, não uma arquitetura completa de CPU. Teste manual em Android/desktop continua pendente.
+
+
+### 10.12 Quinta entrega — sensores, automações e diagnóstico de desempenho
+
+A bancada de sensores conecta condições do mundo ao motor de sinais. As quatro regras são avaliadas como grafos pequenos e determinísticos:
+
+- Luzes noturnas: NOT sobre luminosidade.
+- Irrigação: solo seco AND reservatório adequado.
+- Alarme: presença OR emergência.
+- Proteção da prensa: reservatório baixo AND prensa operando.
+
+O relógio e a posição do jogador vêm do mundo; o estado da prensa vem da Oficina Mecânica. Nível de reservatório e umidade ainda são controles de bancada, não valores de hidráulica/solo reais. As saídas alteram lanternas, gotas visuais e beacon do alarme; a proteção bloqueia o processamento da prensa. As leituras e automações são salvas e aparecem no F3.
+
+A camada de diagnóstico passou a registrar duração de avaliação e volume de nós percorridos nos motores de sinais, mecânica e sensores; o Computador Antigo informa duração de microetapas e execução completa. O relatório F3 agrega esses dados.
+
+**Validação automatizada:** workflow [52690169901](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52690169901) — build concluído; 62 testes aprovados, zero falhas; publicação do Pages em andamento na atualização desta seção.
+
+**Limites restantes:** nível e umidade ainda são valores de bancada; a irrigação não altera crescimento/estado persistente de canteiros; o alarme não está ligado a eventos reais de invasão; teste manual e medição em hardware modesto permanecem pendentes.
