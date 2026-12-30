@@ -28,13 +28,14 @@ function blockedAtPosition(x,y){return solidAt(x-9,y-9)||solidAt(x+9,y-9)||solid
 function move(dx,dy){if(!dx&&!dy)return;const nx=player.x+dx,ny=player.y+dy;let hit=false;if(!blockedAtPosition(nx,player.y))player.x=nx;else{hit=true;blockedXTotal++;blockedXWindow++}if(!blockedAtPosition(player.x,ny))player.y=ny;else{hit=true;blockedYTotal++;blockedYWindow++}if(hit){collisions++;collisionWindow++}if(Math.abs(dx)>Math.abs(dy))player.dir=dx>0?"right":"left";else if(dy)player.dir=dy>0?"down":"up"}
 function drawTile(x,y,t){const px=x*T,py=y*T;ctx.fillStyle=colors[t]||colors.grass;ctx.fillRect(px,py,T,T);if(t==="water"){ctx.fillStyle="#a5d8ce55";ctx.fillRect(px+((tick+x*9)%22),py+8,8,2)}if(t==="flower"){ctx.fillStyle="#e7db9b";ctx.fillRect(px+9,py+12,4,4);ctx.fillStyle="#f0d7dd";ctx.fillRect(px+7,py+10,3,3);ctx.fillRect(px+12,py+10,3,3)}if(t==="sand"){ctx.fillStyle="#ffffff20";ctx.fillRect(px+6,py+8,3,2)}}
 function drawProp(p){const x=p.x*T,y=p.y*T;if(p.k==="tree"){ctx.fillStyle="#5c402b";ctx.fillRect(x+13,y+18,7,14);ctx.fillStyle="#285d3a";ctx.fillRect(x+4,y+1,25,23);ctx.fillStyle="#39784a";ctx.fillRect(x+8,y+4,18,14);ctx.fillStyle="#79a66b";ctx.fillRect(x+9,y+5,5,4)}else{ctx.fillStyle="#68776d";ctx.fillRect(x+5,y+13,22,15);ctx.fillStyle="#9ca99a";ctx.fillRect(x+9,y+8,15,14);ctx.fillStyle="#c0c7ad";ctx.fillRect(x+11,y+9,7,4)}}
-function drawEntity(e){const x=e.x,y=e.y;ctx.fillStyle="#0005";ctx.fillRect(x-10,y+8,20,5);if(e.kind==="npc"){ctx.fillStyle=e.id==="ana"?"#e2b16c":"#7e9fc1";ctx.fillRect(x-8,y-10,16,18);ctx.fillStyle="#e8c8a3";ctx.fillRect(x-7,y-18,14,12);ctx.fillStyle="#44352b";ctx.fillRect(x-7,y-19,14,5);ctx.fillStyle="#1d2524";ctx.fillRect(x-4,y-13,2,2);ctx.fillRect(x+3,y-13,2,2)}else if(e.kind==="machine"){ctx.fillStyle="#253c38";ctx.fillRect(x-14,y-15,28,27);ctx.fillStyle="#8bd3a0";ctx.fillRect(x-9,y-10,18,16);ctx.fillStyle="#d7f5a4";ctx.fillRect(x-4,y-5,8,8)}else{ctx.fillStyle="#b9a66c";ctx.fillRect(x-11,y-17,22,25);ctx.fillStyle="#f2e5b9";ctx.fillRect(x-8,y-14,16,17);ctx.fillStyle="#4e5944";ctx.font="bold 8px monospace";ctx.fillText("i",x-2,y+1)}ctx.fillStyle="#f5f0dc";ctx.font="10px monospace";ctx.textAlign="center";ctx.fillText(e.name.split(" · ")[0],x,y-25);ctx.textAlign="left"}
+function drawEntity(e){const x=e.x,y=e.y;ctx.fillStyle="#0005";ctx.fillRect(x-10,y+8,20,5);if(e.kind==="npc"){ctx.fillStyle=e.id==="ana"?"#e2b16c":e.id==="lia"?"#8dbd9a":"#7e9fc1";ctx.fillRect(x-8,y-10,16,18);ctx.fillStyle="#e8c8a3";ctx.fillRect(x-7,y-18,14,12);ctx.fillStyle=e.id==="lia"?"#425c49":"#44352b";ctx.fillRect(x-7,y-19,14,5);ctx.fillStyle="#1d2524";ctx.fillRect(x-4,y-13,2,2);ctx.fillRect(x+3,y-13,2,2)}else if(e.kind==="machine"){ctx.fillStyle=storyFlags.has("relayPowered")?"#315d43":"#253c38";ctx.fillRect(x-14,y-15,28,27);ctx.fillStyle=storyFlags.has("relayPowered")?"#b6ef87":"#8bd3a0";ctx.fillRect(x-9,y-10,18,16);ctx.fillStyle="#d7f5a4";ctx.fillRect(x-4,y-5,8,8)}else{ctx.fillStyle="#b9a66c";ctx.fillRect(x-11,y-17,22,25);ctx.fillStyle="#f2e5b9";ctx.fillRect(x-8,y-14,16,17);ctx.fillStyle="#4e5944";ctx.font="bold 8px monospace";ctx.fillText("i",x-2,y+1)}ctx.fillStyle="#f5f0dc";ctx.font="10px monospace";ctx.textAlign="center";ctx.fillText(e.name.split(" · ")[0],x,y-25);ctx.textAlign="left"}
+function drawWorldSystems(){const lamp=(tx,ty)=>{const x=tx*T+16,y=ty*T+10;ctx.fillStyle="#493c2b";ctx.fillRect(x-2,y,4,17);ctx.fillStyle="#f6df83";ctx.fillRect(x-5,y-5,10,8);ctx.fillStyle="#f6df8330";ctx.beginPath();ctx.arc(x,y-1,13,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff0a8";ctx.fillRect(x-2,y-3,4,4)};if(storyFlags.has("relayPowered")){lamp(34,16);lamp(35,17)}if(storyFlags.has("lighthouseLit")){[38,40,42].forEach(x=>lamp(x,11));ctx.fillStyle="#bce8a0";ctx.fillRect(45*T+10,8*T+5,12,22);ctx.fillStyle="#fff1a0";ctx.fillRect(45*T+12,8*T+2,8,7)}if(storyFlags.has("eastGateOpen")){ctx.fillStyle="#59432e";ctx.fillRect(44*T+2,8*T+5,24,27);ctx.fillStyle="#b78a53";ctx.fillRect(44*T+5,8*T+9,18,23);ctx.fillStyle="#e6d29a";ctx.fillRect(44*T+13,8*T+14,3,3)}if(storyFlags.has("memoryCell2")){ctx.fillStyle="#6ab6bd";ctx.fillRect(44*T+3,10*T+24,28,3)}if(storyFlags.has("memoryCell5")){ctx.fillStyle="#6ab6bd";ctx.fillRect(44*T+3,12*T+3,60,3)}if(storyFlags.has("memoryCell7")){ctx.fillStyle="#6ab6bd";ctx.fillRect(44*T+3,13*T+22,60,3)}if(storyFlags.has("memoryCoreRestored")){ctx.fillStyle="#b5ed91";ctx.fillRect(34*T+9,17*T-19,14,3);ctx.fillRect(34*T+14,17*T-24,4,8)}}
 function drawPlayer(){const x=player.x,y=player.y;ctx.fillStyle="#0005";ctx.fillRect(x-10,y+9,20,5);ctx.fillStyle="#334b75";ctx.fillRect(x-9,y-10,18,20);ctx.fillStyle="#e5b98c";ctx.fillRect(x-7,y-19,14,12);ctx.fillStyle="#563d2b";ctx.fillRect(x-8,y-21,16,6);ctx.fillStyle="#20221e";if(player.dir==="left")ctx.fillRect(x-6,y-14,2,2);else if(player.dir==="right")ctx.fillRect(x+4,y-14,2,2);else{ctx.fillRect(x-4,y-14,2,2);ctx.fillRect(x+3,y-14,2,2)}ctx.fillStyle="#c7e67a";ctx.fillRect(x-3,y-4,6,3)}
-function render(){ctx.clearRect(0,0,canvas.width,canvas.height);const camX=Math.max(0,Math.min(W*T-canvas.width,player.x-canvas.width/2)),camY=Math.max(0,Math.min(H*T-canvas.height,player.y-canvas.height/2));const sx=Math.max(0,Math.floor(camX/T)),sy=Math.max(0,Math.floor(camY/T)),ex=Math.min(W-1,Math.ceil((camX+canvas.width)/T)),ey=Math.min(H-1,Math.ceil((camY+canvas.height)/T));visibleTiles=0;drawCalls=1;ctx.save();ctx.translate(-camX,-camY);for(let y=sy;y<=ey;y++)for(let x=sx;x<=ex;x++){drawTile(x,y,tileAt(x,y));visibleTiles++;drawCalls++}props.forEach(p=>{if(p.x*T+T>=camX&&p.x*T<=camX+canvas.width&&p.y*T+T>=camY&&p.y*T<=camY+canvas.height){drawProp(p);drawCalls++}});npc.forEach(e=>{if(e.x>=camX-32&&e.x<=camX+canvas.width+32&&e.y>=camY-32&&e.y<=camY+canvas.height+32){drawEntity(e);drawCalls++}});drawPlayer();drawCalls++;if(showGrid){ctx.strokeStyle="#d7ef9b55";ctx.lineWidth=1;for(let x=sx;x<=ex+1;x++)ctx.beginPath(),ctx.moveTo(x*T,camY),ctx.lineTo(x*T,camY+canvas.height),ctx.stroke();for(let y=sy;y<=ey+1;y++)ctx.beginPath(),ctx.moveTo(camX,y*T),ctx.lineTo(camX+canvas.width,y*T),ctx.stroke()}if(showHit){ctx.strokeStyle="#ff4c4c";ctx.lineWidth=2;ctx.strokeRect(player.x-9,player.y-9,18,18);npc.forEach(e=>ctx.strokeRect(e.x-11,e.y-19,22,28));props.forEach(p=>ctx.strokeRect(p.x*T+3,p.y*T+3,26,27))}ctx.restore();const hour=Math.floor(day/60)%24;if(hour<6||hour>=20){ctx.fillStyle="rgba(7,14,25,.18)";ctx.fillRect(0,0,canvas.width,canvas.height)}else if(hour<8||hour>=18){ctx.fillStyle="rgba(240,160,80,.07)";ctx.fillRect(0,0,canvas.width,canvas.height)}return {camX,camY}}
+function render(){ctx.clearRect(0,0,canvas.width,canvas.height);const camX=Math.max(0,Math.min(W*T-canvas.width,player.x-canvas.width/2)),camY=Math.max(0,Math.min(H*T-canvas.height,player.y-canvas.height/2));const sx=Math.max(0,Math.floor(camX/T)),sy=Math.max(0,Math.floor(camY/T)),ex=Math.min(W-1,Math.ceil((camX+canvas.width)/T)),ey=Math.min(H-1,Math.ceil((camY+canvas.height)/T));visibleTiles=0;drawCalls=1;ctx.save();ctx.translate(-camX,-camY);for(let y=sy;y<=ey;y++)for(let x=sx;x<=ex;x++){drawTile(x,y,tileAt(x,y));visibleTiles++;drawCalls++}props.forEach(p=>{if(p.x*T+T>=camX&&p.x*T<=camX+canvas.width&&p.y*T+T>=camY&&p.y*T<=camY+canvas.height){drawProp(p);drawCalls++}});drawWorldSystems();drawCalls++;npc.forEach(e=>{if(e.x>=camX-32&&e.x<=camX+canvas.width+32&&e.y>=camY-32&&e.y<=camY+canvas.height+32){drawEntity(e);drawCalls++}});drawPlayer();drawCalls++;if(showGrid){ctx.strokeStyle="#d7ef9b55";ctx.lineWidth=1;for(let x=sx;x<=ex+1;x++)ctx.beginPath(),ctx.moveTo(x*T,camY),ctx.lineTo(x*T,camY+canvas.height),ctx.stroke();for(let y=sy;y<=ey+1;y++)ctx.beginPath(),ctx.moveTo(camX,y*T),ctx.lineTo(camX+canvas.width,y*T),ctx.stroke()}if(showHit){ctx.strokeStyle="#ff4c4c";ctx.lineWidth=2;ctx.strokeRect(player.x-9,player.y-9,18,18);npc.forEach(e=>ctx.strokeRect(e.x-11,e.y-19,22,28));props.forEach(p=>ctx.strokeRect(p.x*T+3,p.y*T+3,26,27))}ctx.restore();const hour=Math.floor(day/60)%24;if(hour<6||hour>=20){ctx.fillStyle="rgba(7,14,25,.18)";ctx.fillRect(0,0,canvas.width,canvas.height)}else if(hour<8||hour>=18){ctx.fillStyle="rgba(240,160,80,.07)";ctx.fillRect(0,0,canvas.width,canvas.height)}return {camX,camY}}
 function saveGame(force=false){
   const now=performance.now();if(!force&&now-lastSaveAt<1800)return;
   try{
-    const data={schemaVersion:3,extensions:serializeExtensions(),savedAt:new Date().toISOString(),player:{x:player.x,y:player.y,dir:player.dir},world,props,inventory:Array.from(inventory.entries()),quests,interacted:Array.from(interacted),storyFlags:Array.from(storyFlags),day,sequenceMistakes,programRuns,programChallengeStage,programChallengeDone,lastProgramOutput,variableStage,variableDone,variableRuns,variableMistakes,lastVariableMemory,lastVariableTrace,lastVariableOutput,worldRestored,concepts:Array.from(concepts)};
+    const data={schemaVersion:4,extensions:serializeExtensions(),savedAt:new Date().toISOString(),player:{x:player.x,y:player.y,dir:player.dir},world,props,inventory:Array.from(inventory.entries()),quests,interacted:Array.from(interacted),storyFlags:Array.from(storyFlags),day,sequenceMistakes,programRuns,programChallengeStage,programChallengeDone,lastProgramOutput,variableStage,variableDone,variableRuns,variableMistakes,lastVariableMemory,lastVariableTrace,lastVariableOutput,worldRestored,concepts:Array.from(concepts)};
     localStorage.setItem(SAVE_KEY,JSON.stringify(data));lastSaveAt=now;
     const status=document.getElementById("saveState");if(status)status.textContent="PROGRESSO SALVO";
   }catch(err){const status=document.getElementById("saveState");if(status)status.textContent="SALVAMENTO INDISPONÍVEL";runtimeErrors.push({time:new Date().toISOString(),type:"storage",message:err.message})}
@@ -42,7 +43,7 @@ function saveGame(force=false){
 function loadGame(){
   try{
     const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
-    const data=JSON.parse(raw);if(!data||![1,2,3].includes(data.schemaVersion))throw new Error("Versão do salvamento incompatível");
+    const data=JSON.parse(raw);if(!data||![1,2,3,4].includes(data.schemaVersion))throw new Error("Versão do salvamento incompatível");
     if(!Array.isArray(data.world)||data.world.length!==H||!data.world.every(row=>Array.isArray(row)&&row.length===W&&row.every(tile=>Object.prototype.hasOwnProperty.call(colors,tile))))throw new Error("Mapa salvo inválido");
     if(!Array.isArray(data.props)||!data.props.every(p=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<W&&p.y>=0&&p.y<H&&["tree","rock"].includes(p.k)))throw new Error("Objetos salvos inválidos");
     if(!data.player||!Number.isFinite(data.player.x)||!Number.isFinite(data.player.y)||data.player.x<0||data.player.y<0||data.player.x>=W*T||data.player.y>=H*T)throw new Error("Posição salva inválida");
@@ -51,9 +52,9 @@ function loadGame(){
     if(blockedAtPosition(player.x,player.y)){player.x=7*T+16;player.y=7*T+16}
     inventory.clear();if(Array.isArray(data.inventory))data.inventory.forEach(([key,value])=>{if(itemData[key]&&Number.isInteger(value)&&value>0)inventory.set(key,value)});
     const savedQuests=Number.isInteger(data.quests)?Math.max(0,Math.min(4,data.quests)):0;
-    interacted.clear();if(Array.isArray(data.interacted))data.interacted.filter(id=>["ana","beto"].includes(id)).forEach(id=>interacted.add(id));
+    interacted.clear();if(Array.isArray(data.interacted))data.interacted.filter(id=>["ana","beto","lia"].includes(id)).forEach(id=>interacted.add(id));
     storyFlags.clear();
-    if(Array.isArray(data.storyFlags))data.storyFlags.filter(flag=>["anaGreeting","anaFollowup","betoAnalogy"].includes(flag)).forEach(flag=>storyFlags.add(flag));
+    if(Array.isArray(data.storyFlags))data.storyFlags.filter(flag=>["anaGreeting","anaFollowup","betoAnalogy","relayPowered","lighthouseLit","eastGateOpen","memoryCell2","memoryCell5","memoryCell7","memoryCoreRestored"].includes(flag)).forEach(flag=>storyFlags.add(flag));
     else{if(savedQuests>=1)storyFlags.add("anaGreeting");if(savedQuests>=2)storyFlags.add("betoAnalogy")}
     day=Number.isFinite(data.day)?((data.day%1440)+1440)%1440:8*60;
     sequenceMistakes=Number.isInteger(data.sequenceMistakes)?Math.max(0,data.sequenceMistakes):0;
@@ -74,6 +75,8 @@ function loadGame(){
     return true;
   }catch(err){const status=document.getElementById("saveState");if(status)status.textContent="SALVAMENTO INVÁLIDO";log("Não foi possível recuperar o progresso: "+err.message);return false}
 }function updateHUD(){
+ const worldStatus=[storyFlags.has("relayPowered")?"Transmissor: ligado":"Transmissor: sem energia",storyFlags.has("lighthouseLit")?"Farol: iluminado":"Farol: apagado",storyFlags.has("eastGateOpen")?"Região oriental: acessível":"Região oriental: isolada",storyFlags.has("memoryCell2")?"Irrigação: 2 canteiros":storyFlags.has("memoryCell5")?"Irrigação: 5 canteiros":storyFlags.has("memoryCell7")?"Irrigação: 7 canteiros":"Irrigação: sem controle",storyFlags.has("memoryCoreRestored")?"Memória do Vale: restaurada":"Memória do Vale: incompleta"];
+ const worldText=document.getElementById("worldStateText"),worldCount=document.getElementById("worldStateCount");if(worldText)worldText.textContent=worldStatus.join("\n");if(worldCount)worldCount.textContent=[storyFlags.has("relayPowered"),storyFlags.has("lighthouseLit"),storyFlags.has("eastGateOpen"),storyFlags.has("memoryCell2"),storyFlags.has("memoryCoreRestored")].filter(Boolean).length+"/5";
  const q=[
   ["Uma língua para o mundo","Converse com Ana. Descubra como uma conversa começa e qual estrutura torna a comunicação reconhecível."],
   ["O esqueleto da conversa","A estrutura foi identificada. Encontre Beto e explique o que permanece quando as palavras mudam de idioma."],
@@ -99,6 +102,11 @@ function nearest(){let list=npc.filter(e=>e.id!=="memoria"||programChallengeDone
 function openDialog(who,title,txt,choices){activeDialog=true;document.getElementById("dialogWho").textContent=who;document.getElementById("dialogTitle").textContent=title;document.getElementById("dialogText").textContent=txt;const box=document.getElementById("dialogChoices");box.replaceChildren();choices.forEach(c=>{const b=document.createElement("button");b.textContent=c.label;b.onclick=()=>{closeDialog();c.run()};box.appendChild(b)});document.getElementById("dialog").classList.remove("hidden")}
 function closeDialog(){activeDialog=false;document.getElementById("dialog").classList.add("hidden")}
 function worldPaused(){return !!activeDialog||debugOpen||!!document.querySelector(".modal:not(.hidden)")}
+function ensureWorldProp(x,y,k){if(!props.some(p=>p.x===x&&p.y===y))props.push({x,y,k})}
+function applyWorldState(){if(storyFlags.has("lighthouseLit"))for(let x=38;x<=42;x++)world[11][x]="path";if(storyFlags.has("eastGateOpen")){for(let y=8;y<=14;y++)for(let x=43;x<=46;x++)world[y][x]=(y===8||y===14||x===46)?"sand":"grass";for(let x=38;x<=43;x++)world[11][x]="path";ensureWorldProp(46,8,"tree");ensureWorldProp(46,14,"rock");ensureWorldProp(43,13,"tree");if(!npc.some(e=>e.id==="lia"))npc.push({id:"lia",x:45*T+16,y:12*T+16,name:"LIA · CARTÓGRAFA",kind:"npc"})}}
+function bloomMemoryPlots(count){const plots=[[44,9],[45,9],[44,10],[45,10],[44,13],[45,13],[43,13]];let grown=0;plots.slice(0,count).forEach(([x,y])=>{if(world[y]?.[x]==="grass"){world[y][x]="flower";grown++}});return grown}
+function applyProgramMilestone(stage){if(stage===1){storyFlags.add("relayPowered");log("O código reacendeu o transmissor: a máquina ganhou luz e o sinal voltou a atravessar a estação.");toast("TRANSMISSOR LIGADO · A ESTAÇÃO RESPONDE")}if(stage===2){storyFlags.add("lighthouseLit");applyWorldState();log("A correção da estrutura restaurou o farol. A ponte de sinal surgiu sobre a água; três lanternas guiam o caminho.");toast("FAROL ACESO · PONTE DE SINAL ABERTA")}if(stage===3){storyFlags.add("eastGateOpen");applyWorldState();log("A sequência de mensagens abriu o portão oriental. Uma margem antes submersa voltou a existir; Lia chegou para mapear o lugar.");toast("PORTÃO ABERTO · NOVA REGIÃO DESCOBERTA")}updateHUD();saveGame(true)}
+function applyMemoryMilestone(stage){const count=[2,5,7,7][stage-1],flag=["memoryCell2","memoryCell5","memoryCell7","memoryCoreRestored"][stage-1];if(stage<4){storyFlags.add(flag);const grown=bloomMemoryPlots(count);log("A memória guardou "+count+" unidades de energia: "+grown+" canteiros responderam à irrigação.");toast("MEMÓRIA "+count+" · "+grown+" CANTEIROS ATIVADOS")}else{storyFlags.add("memoryCoreRestored");log("O núcleo aprendeu a guardar números, textos, estados lógicos e caracteres. A comunidade agora pode registrar seu próprio território.");toast("NÚCLEO RESTAURADO · O VALE LEMBRA")}applyWorldState();updateHUD();saveGame(true)}
 function restoreWorld(){worldRestored=true;let changed=0,existing=0;for(let y=13;y<=18;y++)for(let x=28;x<=35;x++){if((x+y)%2!==0)continue;if(world[y][x]==="grass"){world[y][x]="flower";changed++}else if(world[y][x]==="flower")existing++}const total=changed+existing;log("A estação foi restaurada; "+changed+" flores novas, "+existing+" já existentes e "+total+" flores no canteiro da oficina.");saveGame(true);toast(total>0?"O VALE VOLTOU A FLORESCER":"ESTAÇÃO RESTAURADA")}
 function workshopStarter(stage){
  if(stage===1)return 'programa\n{\n    funcao inicio()\n    {\n        \n    }\n}';
@@ -108,9 +116,9 @@ function workshopStarter(stage){
 function openProgrammingWorkshop(){
  const stage=programChallengeDone?3:programChallengeStage;
  const task=[
-  {title:"1 · Reacender o transmissor",brief:'A estação está sem energia. Insira escreva("SINAL RESTABELECIDO") dentro da função inicio(). Preserve as chaves.'},
-  {title:"2 · Encontrar a falha no farol",brief:"O farol recebeu um código quase pronto, mas o programa não inicia. Existe uma chave de fechamento ausente. Corrija a estrutura sem remover a mensagem."},
-  {title:"3 · Enviar a mensagem completa",brief:'Adicione escreva("VALE SEGURO") depois das duas mensagens existentes. Preserve a ordem.'}
+  {title:"1 · Reacender o transmissor",brief:'A estação está sem energia. Insira escreva("SINAL RESTABELECIDO") dentro da função inicio(). Ao executar, o núcleo do transmissor voltará a brilhar.'},
+  {title:"2 · Acender o farol",brief:"O farol recebeu um código quase pronto, mas falta uma chave de fechamento. Corrija a estrutura: o farol iluminará a água e revelará uma ponte de sinal."},
+  {title:"3 · Abrir a margem oriental",brief:'Adicione escreva("VALE SEGURO") depois das duas mensagens existentes. A sequência completa abrirá o portão e revelará uma nova região.'}
  ][stage-1];
  document.getElementById("studioStage").textContent=programChallengeDone?"OFICINA CONCLUÍDA":"ETAPA "+stage+"/3";
  document.getElementById("studioTitle").textContent=programChallengeDone?"A estação está operando":task.title;
@@ -180,7 +188,7 @@ function runWorkshop(){
   log("Saída diferente do objetivo · etapa "+stage);
   return;
  }
- lastProgramOutput=result.output.slice();
+ lastProgramOutput=result.output.slice();applyProgramMilestone(stage);
  if(stage<3){
   programChallengeStage=stage+1;saveGame(true);updateHUD();
   document.getElementById("studioStage").textContent="ETAPA "+programChallengeStage+"/3";
@@ -188,7 +196,7 @@ function runWorkshop(){
   document.getElementById("studioBrief").textContent=programChallengeStage===2?"O farol recebeu um código quase pronto, mas o programa não inicia. Existe uma chave de fechamento ausente. Corrija a estrutura sem remover a mensagem.":'Adicione escreva("VALE SEGURO") depois das duas mensagens existentes. Preserve a ordem.';
   document.getElementById("studioCode").value=workshopStarter(programChallengeStage);
   document.getElementById("studioOutput").textContent="Saída confirmada. Próximo trecho carregado.";
-  document.getElementById("studioFeedback").textContent="EXECUÇÃO CORRETA. A mensagem chegou ao destino. Uma nova tarefa foi liberada.";
+  document.getElementById("studioFeedback").textContent=stage===1?"EXECUÇÃO CORRETA. O transmissor acendeu no mundo; a próxima tarefa foi liberada.":"EXECUÇÃO CORRETA. O farol iluminou a água e revelou a ponte; a última tarefa foi liberada.";
   log("Etapa "+stage+" concluída na oficina");
   return;
  }
@@ -196,7 +204,7 @@ function runWorkshop(){
   programChallengeDone=true;saveGame(true);
   document.getElementById("studioStage").textContent="OFICINA CONCLUÍDA";
   document.getElementById("studioTitle").textContent="A estação voltou a falar";
-  document.getElementById("studioBrief").textContent="As três transmissões foram executadas. Você escreveu código, executou o programa e corrigiu um erro de sintaxe.";
+  document.getElementById("studioBrief").textContent="As três transmissões foram executadas. O transmissor acendeu, o farol revelou a ponte e o portão oriental abriu uma nova região. O código alterou o território de forma permanente.";
   document.getElementById("studioFeedback").textContent="MISSÃO CONCLUÍDA. O código produziu a saída esperada.";
   completeQuest(3);restoreWorld();addItem("badge");
   log("Oficina concluída: programa escrito, executado e depurado");
@@ -220,10 +228,10 @@ function variableStarter(stage){
  ];
  return templates[Math.max(0,Math.min(3,stage-1))];
 }function variableTask(stage){return [
- {title:"1 · Guardar energia",brief:"Declare inteiro energia, atribua 2 e mostre o valor com escreva(energia)."},
- {title:"2 · Substituir o valor",brief:"A variável já guarda 2. Atribua 5 ao mesmo nome e exiba o novo valor. Não crie outra variável."},
- {title:"3 · Usar o valor anterior",brief:"A energia começa em 3 e recebe mais 2. Faça energia = energia + 2. O resultado deve ser 5."},
- {title:"4 · Tipos diferentes",brief:"Guarde 68.5 em real, Farol em cadeia, verdadeiro em logico e A em caracter. Exiba os quatro valores nessa ordem."}
+ {title:"1 · Duas células de energia",brief:"Declare inteiro energia, atribua 2 e mostre o valor. Duas células do jardim oriental serão ativadas."},
+ {title:"2 · Atualizar a irrigação",brief:"A variável já guarda 2. Atribua 5 ao mesmo nome e exiba o novo valor. O sistema passará a irrigar cinco canteiros."},
+ {title:"3 · Expandir o jardim",brief:"A energia começa em 3 e recebe mais 2. Faça energia = energia + 2. Sete canteiros responderão à operação."},
+ {title:"4 · Ensinar o Vale a lembrar",brief:"Guarde 68.5 em real, Farol em cadeia, verdadeiro em logico e A em caracter. Esses dados restaurarão a memória da comunidade."}
  ][stage-1]}
 function variableFail(line,message,trace=[],memory={},output=[]){return {ok:false,line,message,trace,memory,output}}
 function variableValue(expr,memory,line){
@@ -287,7 +295,7 @@ function variableHint(){
  if(s===3){const steps=result.trace.filter(t=>t.event==="atribuição"&&/^energia\s*=/.test(t.code));demonstrated=energy?.type==="inteiro"&&energy.value===5&&steps.length===2&&steps[0].memory.energia?.value===3&&steps[1].code.replace(/\s+/g," ").trim()==="energia = energia + 2"&&steps[1].memory.energia?.value===5}
  const types=s===4&&result.memory.peso?.type==="real"&&result.memory.peso.value===68.5&&result.memory.setor?.type==="cadeia"&&result.memory.setor.value==="Farol"&&result.memory.aberta?.type==="logico"&&result.memory.aberta.value===true&&result.memory.simbolo?.type==="caracter"&&result.memory.simbolo.value==="A";
  if(JSON.stringify(result.output)!==JSON.stringify(expected)||!(s===4?types:demonstrated)){variableMistakes++;document.getElementById("variableFeedback").textContent="A execução ocorreu, mas os valores ou tipos não correspondem ao objetivo. Confira a memória e a ordem das saídas.";log("Variáveis · objetivo não atingido na etapa "+s);saveGame(true);return}
- lastVariableMemory=JSON.parse(JSON.stringify(result.memory));lastVariableTrace=result.trace.slice(-100);lastVariableOutput=result.output.slice();log("Desafio de variáveis concluído · etapa "+s);
+ lastVariableMemory=JSON.parse(JSON.stringify(result.memory));lastVariableTrace=result.trace.slice(-100);lastVariableOutput=result.output.slice();applyMemoryMilestone(s);log("Desafio de variáveis concluído · etapa "+s);
  if(s<4){
   variableStage=s+1;saveGame(true);updateHUD();
   document.getElementById("variableStage").textContent="ETAPA "+variableStage+"/4";
@@ -359,6 +367,11 @@ function interact(){
   else{const p=target.prop;addItem(p.k==="rock"?"stone":"wood");props.splice(props.indexOf(p),1);log((p.k==="rock"?"Pedra":"Árvore")+" removida do mundo");saveGame(true)}
   return;
  }
+ if(e.id==="lia"){
+  if(storyFlags.has("memoryCoreRestored"))openDialog("LIA // CARTÓGRAFA","O Vale voltou a lembrar","Eu registrei o nome deste lugar: Farol. A irrigação funciona, o portão permanece aberto e os moradores já conseguem guardar informações diferentes. Não foi uma chave que abriu esta região; foi o seu programa que ensinou o mundo a funcionar.",[{label:"Conversar sobre o novo assentamento",run:()=>{if(!interacted.has("lia")){interacted.add("lia");addItem("paper")}toast("Lia começou o mapa permanente do Vale.")}}]);
+  else openDialog("LIA // CARTÓGRAFA","Uma margem que voltou a existir","Eu mapeava esta região antes da água subir. O farol abriu o caminho, mas ainda falta ensinar o núcleo a guardar os dados do lugar. Sem memória, ninguém consegue manter a irrigação funcionando.",[{label:"Vou restaurar o núcleo.",run:openVariableWorkshop}]);
+  return;
+ }
  if(e.id==="memoria"){
   openDialog("NÚCLEO // MEMÓRIA DA ESTAÇÃO","A máquina que esqueceu","A estação voltou a falar, mas ainda não consegue guardar informações. Cada valor desaparece quando chega o próximo. O núcleo precisa aprender a criar espaços identificados, armazenar valores e atualizar sua memória.",[{label:"Reconstruir a memória",run:openVariableWorkshop},{label:"O que é uma variável?",run:()=>openDialog("ANOTAÇÃO DE BETO","Uma caixa com nome","Uma variável é um espaço identificado por um nome, associado a um tipo e a um valor. A declaração cria esse espaço; a atribuição guarda ou substitui o valor.",[{label:"Voltar ao núcleo",run:()=>interact()}])}]);
   return;
@@ -410,7 +423,7 @@ function runStartupDiagnostics(){
   {name:"Elementos da interface",ok:domIds.every(id=>!!document.getElementById(id))},
   {name:"Contextos Canvas",ok:!!ctx&&!!mctx},
   {name:"Inventário",ok:Array.from(inventory.entries()).every(([key,value])=>!!itemData[key]&&Number.isInteger(value)&&value>0)},
-  {name:"Progresso",ok:Number.isInteger(quests)&&quests>=0&&quests<=4&&Number.isInteger(variableStage)&&variableStage>=1&&variableStage<=4},{name:"Campanha coerente",ok:(!programChallengeDone||quests>=3)&&(!variableDone||quests===4)&&(!storyFlags.has("betoAnalogy")||storyFlags.has("anaGreeting"))},
+  {name:"Progresso",ok:Number.isInteger(quests)&&quests>=0&&quests<=4&&Number.isInteger(variableStage)&&variableStage>=1&&variableStage<=4},{name:"Consequências do programa coerentes",ok:(!storyFlags.has("lighthouseLit")||storyFlags.has("relayPowered"))&&(!storyFlags.has("eastGateOpen")||storyFlags.has("lighthouseLit"))&&(!storyFlags.has("memoryCoreRestored")||storyFlags.has("memoryCell7"))},{name:"Campanha coerente",ok:(!programChallengeDone||quests>=3)&&(!variableDone||quests===4)&&(!storyFlags.has("betoAnalogy")||storyFlags.has("anaGreeting"))},
   {name:"Amostragem de desempenho",ok:Array.isArray(frameSamples)&&Array.isArray(renderSamples)&&Array.isArray(updateSamples)}
  ];
  recordTest("Diagnóstico automático · inicialização",checks);
@@ -492,7 +505,7 @@ function runExtensionHooks(kind,...args){let handled=false;for(const fn of exten
 function serializeExtensions(){const out={};extensionSystems.forEach((system,id)=>{try{out[id]=system.serialize?system.serialize():null}catch(err){log("Falha ao salvar extensão "+id+": "+err.message)}});return out}
 function collectExtensionReports(){const out={};extensionHooks.report.forEach((fn,i)=>{try{out["report_"+i]=fn()}catch(err){out["report_"+i]={error:err.message}}});return out}
 window.GameAPI={
- W,H,T,world,player,inventory,npc,props,itemData,
+ W,H,T,world,player,inventory,npc,props,itemData,hasStoryFlag:flag=>storyFlags.has(flag),
  registerItem(id,icon,label){itemData[id]=[icon,label]},
  addItem,save:saveGame,updateHUD,log,toast,blockedAtPosition,getDay:()=>day,questProgress:()=>quests,
  registerHook(kind,fn){if(extensionHooks[kind]&&typeof fn==="function")extensionHooks[kind].push(fn)},
@@ -502,5 +515,5 @@ window.GameAPI={
  getExtensionReport:()=>collectExtensionReports()
 };
 
-loadGame();updateHUD();runStartupDiagnostics();window.addEventListener("pagehide",()=>{if(!isResetting)saveGame(true)});log("Mundo carregado: "+W+"×"+H+" tiles");log("Renderizador otimizado: somente área visível");log("Sistemas de colisão ativos");requestAnimationFrame(frame);
+loadGame();applyWorldState();updateHUD();runStartupDiagnostics();window.addEventListener("pagehide",()=>{if(!isResetting)saveGame(true)});log("Mundo carregado: "+W+"×"+H+" tiles");log("Renderizador otimizado: somente área visível");log("Sistemas de colisão ativos");requestAnimationFrame(frame);
 })();
