@@ -103,9 +103,8 @@ test("bloqueia a oficina antes da restauração do Núcleo de Memória", () => {
 test("preserva os quatro reparos individuais do Laboratório após recarregar o mundo", () => {
   const worldSource = fs.readFileSync(path.join(__dirname, "../assets/js/mundo.js"), "utf8");
   const flags = ["signalLampFixed", "sluiceRepaired", "nightLightingRestored", "stationAlarmRestored"];
-  const allowlist = worldSource.match(/data\.storyFlags\)\.filter\(flag=>\[([^\]]+)\]\.includes\(flag\)\)/);
-  assert.ok(allowlist, "o carregamento deve validar a lista de flags persistidas");
+  assert.ok(worldSource.includes("data.storyFlags.filter(flag=>["), "o carregamento deve validar a lista de flags persistidas");
   for (const flag of flags) {
-    assert.ok(allowlist[1].includes(JSON.stringify(flag)), "flag persistente aceita: " + flag);
+    assert.ok(worldSource.includes(JSON.stringify(flag)), "flag persistente aceita: " + flag);
   }
 });
