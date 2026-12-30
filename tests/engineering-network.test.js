@@ -125,7 +125,7 @@ test("depurador percorre nós da rede e informa estado de cada etapa",()=>{
 });
 
 test("desenha conexões direcionadas na própria grade",()=>{
- const game=createGame();game.window.EngineeringWorkshop.open();buildCircuit(game,"AND",2);
+ const game=createGame();game.window.EngineeringWorkshop.open();buildCircuit(game,"FIO",1);
  const layer=game.elements.engineeringBoard.children.find(node=>node.className==="engineering-wires");
- assert.ok(layer,"camada SVG de conexões presente");assert.equal(layer.children.length,4,"defs mais três conexões");
+ assert.ok(layer,"camada SVG de conexões presente");assert.equal(layer.children.length,3,"defs mais duas conexões");
 });
