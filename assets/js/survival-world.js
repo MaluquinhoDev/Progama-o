@@ -62,7 +62,7 @@ function takeNode(target){
    return true;
   }
   if(state.boss.active){api.toast("O Vigia Afogado já despertou.");return true}
-  const armed=api.inventory.get("wood_sword")>0||api.inventory.get("iron_sword")>0;
+  const armed=api.inventory.get("wood_sword")>0||api.inventory.get("copper_sword")>0||api.inventory.get("iron_sword")>0;
   if(!state.camp||!armed||state.hunger<25){
    const missing=[];
    if(!state.camp)missing.push("monte um acampamento");
@@ -166,8 +166,8 @@ function bossDamage(){
  if(d>66||dot<.2||!api.lineOfSight(api.player.x,api.player.y,b.x,b.y)){api.toast("Aproxime-se e fique de frente para o Vigia.");return true}
  if(state.attackCooldown>0)return true;
  state.attackCooldown=.48;
- const weapon=api.inventory.get("iron_sword")>0? "iron":api.inventory.get("wood_sword")>0?"wood":"none";
- const damage=weapon==="iron"?18:weapon==="wood"?11:4;
+ const weapon=api.inventory.get("iron_sword")>0? "iron":api.inventory.get("copper_sword")>0?"copper":api.inventory.get("wood_sword")>0?"wood":"none";
+ const damage=weapon==="iron"?18:weapon==="copper"?14:weapon==="wood"?11:4;
  b.hp=Math.max(0,b.hp-damage);b.flash=.18;
  api.log("Golpe no Vigia Afogado: -"+damage+" · "+b.hp+"/"+b.maxHp);
  if(b.hp<=0)defeatBoss();
