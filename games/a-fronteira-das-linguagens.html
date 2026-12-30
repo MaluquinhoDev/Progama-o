@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101a20">
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <title>PORTUGOL — A Fronteira das Linguagens</title>
-<link rel="stylesheet" href="../assets/css/mundo.css?v=20261230-modal-camera-01">
+<link rel="stylesheet" href="../assets/css/mundo.css?v=20261230-survival-01">
 </head>
 <body>
 <header class="topbar"><a href="../index.html">← PROGRAMAÇÃO LAB</a><div class="brand">PORTUGOL <span>// A FRONTEIRA</span></div><div class="topstatus"><span id="saveState">MUNDO NOVO</span><span id="clock">DIA 01 · 08:00</span><button id="newGameBtn" class="top-reset" type="button" title="Apagar o progresso salvo e começar do início">NOVO JOGO ↻</button></div></header>
@@ -40,6 +40,7 @@
  <section class="panel"><div class="panel-head">MOCHILA <span>INVENTÁRIO</span></div><div class="inventory" id="inventory"></div></section>
 
  <section class="panel rpg-panel"><div class="panel-head">AVENTURA RPG <span id="rpgHealth">30/30</span></div><div class="statline"><span>Arma</span><b id="rpgWeapon">Mãos</b></div><div class="statline"><span>Derrotas</span><b id="rpgKills">0</b></div><p id="rpgObjective" class="rpg-objective">Explore, colete materiais e prepare-se.</p><div class="rpg-actions"><button id="craftBtn">⚒ FABRICAR</button><button id="characterBtn">♙ PERSONAGEM</button><button id="achievementsBtn">🏆 CONQUISTAS</button><button id="modsBtn">▣ MÓDULOS</button><button id="potionBtn">🧪 USAR POÇÃO</button><button id="foodBtn">🍲 COMER REFEIÇÃO</button></div></section>
+ <section class="panel survival-panel"><div class="panel-head">SOBREVIVÊNCIA <span id="survivalState">ESTÁVEL</span></div><div class="statline"><span>Fome</span><b id="survivalHunger">100/100</b></div><div class="survival-meter"><i id="survivalHungerBar"></i></div><p id="survivalObjective">Encontre o caderno de campo perto da clareira.</p><div class="survival-actions"><button id="survivalCampBtn" type="button">MONTAR ACAMPAMENTO</button><button id="survivalEatBtn" type="button">COMER COLETA</button><button id="survivalCookBtn" type="button">COZINHAR ENSOPADO</button></div><div class="survival-boss hidden"><div class="survival-meter boss-meter"><i id="survivalBossBar"></i></div><small id="survivalBossText">NENHUM CHEFE ATIVO</small></div></section>
  <section class="panel save-panel"><div class="panel-head">PROTEÇÃO DOS DADOS <span>BACKUP</span></div><p id="saveBackupStatus" class="save-backup-status">PREPARANDO ARMAZENAMENTO LOCAL…</p><div class="save-actions"><button id="saveExportBtn" type="button">EXPORTAR ARQUIVO</button><button id="saveImportBtn" type="button">IMPORTAR ARQUIVO</button><button id="saveRestoreBtn" type="button">RECUPERAR BACKUP</button></div><input id="saveImportFile" type="file" accept=".json,application/json" hidden></section>\n <section class="panel"><div class="panel-head">FERRAMENTAS <span>DEV KIT</span></div><div class="toolgrid">
   <button id="mapBtn">▦ MAPA</button><button id="debugBtn">⌘ DIAGNÓSTICO</button><button id="logBtn">≡ REGISTRO</button><button id="helpBtn">? CONTROLES</button>
  </div></section>
@@ -92,6 +93,7 @@
 <script src="../assets/js/mobile-controls.js?v=20261230-02"></script>
 <script src="../assets/js/browser-controls.js?v=20261230-modal-camera-02"></script>
 <script src="../assets/js/rpg.js?v=20261230-04"></script>
+<script src="../assets/js/survival-world.js?v=20261230-01"></script>
 <script src="../assets/js/output.js?v=20261230-01"></script>
 <script src="../assets/js/learning.js?v=20261230-03"></script>
 <script src="../assets/js/input-engine.js?v=20261230-01"></script>
