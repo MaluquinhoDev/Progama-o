@@ -388,3 +388,20 @@ O acompanhamento executável foi dividido em issues para evitar uma tarefa monol
 9. [Testes, salvamento e diagnóstico](https://github.com/MaluquinhoDev/Progama-o/issues/9)
 
 A ordem recomendada é: issues 2 e 3 em conjunto; issue 4 para amarrar a entrega ao mundo; issue 5 para transferência pedagógica; depois 6, 7 e 8. A issue 9 acompanha todas as etapas e deve ser considerada desde a primeira alteração de dados persistidos.
+
+### 10.6 Primeira entrega implementada — Laboratório de Sinais
+
+**Commit de implementação:** [6db1ba4](https://github.com/MaluquinhoDev/Progama-o/commit/6db1ba4512abb35b42570e890a0da805ff64f666). A entrega substituiu a validação por seleção isolada de porta por uma primeira montagem em grade 5×3:
+
+- fontes de entrada e terminal de saída aparecem em posições definidas pela missão;
+- o jogador escolhe FIO, AND, NOT ou OR e instala/remove fios nos encaixes da grade;
+- a simulação só transmite sinal quando todos os trechos exigidos estão conectados;
+- a verificação percorre todas as combinações da tabela-verdade e rejeita porta incompatível ou rede aberta;
+- o estado das quatro montagens, entradas, componente escolhido, tentativas e simulações é salvo na extensão engineering, schema 2, com leitura do progresso antigo schema 1;
+- cada conclusão registra uma flag própria: signalLampFixed, sluiceRepaired, nightLightingRestored e stationAlarmRestored; o último circuito também registra signalLabComplete e entrega o manual;
+- o mundo desenha as quatro consequências individuais e o HUD informa quantas máquinas foram reparadas;
+- o relatório F3 inclui quantidade de nós, encaixes de fio, fios instalados e progresso.
+
+**Limite honesto desta versão:** a grade é um protótipo guiado por encaixes predefinidos por desafio. Ainda não há posicionamento livre de componentes, roteamento arbitrário, grafo de conexões geral, repetidores, ciclos, atraso de sinal ou depuração temporal passo a passo. Portanto, esta entrega cumpre a primeira camada de montagem e validação das issues #2 e #3, mas não encerra essas issues.
+
+**Verificação automatizada:** node --check valida a sintaxe do módulo e node --test tests/engineering-network.test.js cobre fio ausente, porta incompatível, conclusão dos quatro circuitos, flags do mundo, entrega do manual e migração do save. A execução do workflow de publicação continua sendo a confirmação final da publicação no Pages.
