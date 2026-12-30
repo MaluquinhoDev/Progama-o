@@ -32,7 +32,11 @@ Object.entries(itemDefs).forEach(([id,data])=>api.registerItem(id,data[0],data[1
 
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function nodeById(id){return state.nodes.find(n=>n.id===id)}
+function applyBiome(){
+ for(let y=21;y<=29;y++)for(let x=25;x<=37;x++)if(["grass","flower","sand"].includes(api.world[y]?.[x]))api.world[y][x]="mud";
+}
 function syncNodes(){
+ applyBiome();
  state.nodes.forEach(n=>{
   if(!n.available)return;
   if(!api.props.some(p=>p.id===n.id))api.props.push({id:n.id,x:n.x,y:n.y,k:n.k});
@@ -74,7 +78,7 @@ function takeNode(target){
    [{label:"Despertar o Vigia Afogado",run:()=>{
     state.boss.active=true;state.boss.hp=state.boss.maxHp;state.boss.phase=1;state.boss.state="idle";state.boss.cooldown=1;
     api.log("CHEFE DESPERTADO: Vigia Afogado · Guardião das Comportas.");
-    api.toast("O VIGIA AFogado DESPERTOU");api.save(true);
+    api.toast("O VIGIA AFOGADO DESPERTOU");api.save(true);
    }},{label:"Ainda não",run:()=>{}}]);
   return true;
  }
@@ -82,7 +86,8 @@ function takeNode(target){
   berry_bush:["berry",2,105],
   reed_patch:["fiber",2,120],
   fungus_cluster:["mushroom",2,110],
-  copper_vein:["copper_ore",2,180]
+  copper_vein:["copper_ore",2,180],
+  echo_fragment:["ancient_core",1,0]
  }[p.k];
  if(!yields)return false;
  if(p.k==="copper_vein"&&(api.inventory.get("wood_pickaxe")||0)<=0&&(api.inventory.get("iron_pickaxe")||0)<=0){
@@ -144,7 +149,7 @@ function eat(){
  state.hunger=Math.min(100,state.hunger+amount);
  if(heal)api.healPlayer?.(heal);
  state.starveTimer=0;
- api.log("Alimento consumido: "+itemDefs[id]?.[1]||id);
+ api.log("Alimento consumido: "+(itemDefs[id]?.[1]||id));
  api.toast("ALIMENTADO · FOME +"+amount+(heal?" · VIDA +"+heal:""));
  api.save(true);renderHUD();
 }
@@ -177,7 +182,7 @@ function defeatBoss(){
  if(!state.nodes.some(n=>n.id==="echo-fragment"))state.nodes.push({id:"echo-fragment",x:33,y:26,k:"echo_fragment",available:true,respawn:0});
  syncNodes();
  api.addItem("ancient_core",1);
- api.log("VIGIA AFogado DESATIVADO. A comporta abriu uma passagem para a Câmara do Eco.");
+ api.log("VIGIA AFOGADO DESATIVADO. A comporta abriu uma passagem para a Câmara do Eco.");
  api.toast("CHEFE DERROTADO · PASSAGEM REVELADA");
  api.showDialog("VIGIA DESATIVADO","O guardião não era uma fera",
   "Quando o ruído cessa, o Vigia deixa de atacar. Sob a carapaça há uma placa de manutenção: “PROTOCOLO DE CONTENÇÃO — proteger o reservatório até a qualidade da água voltar ao nível seguro”.\n\nO sistema confundiu a contaminação com vida. O fragmento recuperado parece ser uma chave de memória. Ao sul, as raízes se afastam e revelam a entrada da Câmara do Eco.",
@@ -241,7 +246,7 @@ function render(ctx,camera){
   if(b.state==="windup"||b.state==="dash"){ctx.strokeStyle=b.state==="windup"?"#ffe18a":"#ff765e";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,31,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#fff0c2";ctx.font="bold 14px monospace";ctx.textAlign="center";ctx.fillText("!",0,-34)}
   ctx.restore();
   const barW=90;ctx.fillStyle="#241c1b";ctx.fillRect(x-barW/2,y-42,barW,6);ctx.fillStyle="#d86c5f";ctx.fillRect(x-barW/2,y-42,barW*(b.hp/b.maxHp),6);
-  ctx.fillStyle="#f6e8ca";ctx.font="bold 9px monospace";ctx.textAlign="center";ctx.fillText("VIGIA AFogado",x,y-47);ctx.textAlign="left";
+  ctx.fillStyle="#f6e8ca";ctx.font="bold 9px monospace";ctx.textAlign="center";ctx.fillText("VIGIA AFOGADO",x,y-47);ctx.textAlign="left";
  }
  if(state.boss.defeated){ctx.fillStyle="#b6e8ba";ctx.font="bold 9px monospace";ctx.fillText("CÂMARA DO ECO",32*api.T,25*api.T)}
  ctx.restore();
@@ -255,18 +260,18 @@ function renderHUD(){
   objective.textContent=!state.journalRead?"Encontre o caderno de campo perto da clareira e descubra o que existe ao sul.":!state.camp?"Monte um acampamento: 5 madeiras, 3 pedras e 2 fibras.":!state.boss.defeated?"Explore o Brejo das Raízes, reúna comida e cobre e investigue o altar.":"O Vigia caiu. A passagem para a Câmara do Eco foi revelada.";
  }
  if(bossBar){bossBar.style.width=(state.boss.active?state.boss.hp/state.boss.maxHp*100:state.boss.defeated?0:0)+"%";bossBar.parentElement.classList.toggle("hidden",!state.boss.active)}
- if(bossText)bossText.textContent=state.boss.active?"VIGIA AFogado · "+state.boss.hp+"/"+state.boss.maxHp:state.boss.defeated?"VIGIA DESATIVADO":"NENHUM CHEFE ATIVO";
+ if(bossText)bossText.textContent=state.boss.active?"VIGIA AFOGADO · "+state.boss.hp+"/"+state.boss.maxHp:state.boss.defeated?"VIGIA DESATIVADO":"NENHUM CHEFE ATIVO";
  if(campBtn)campBtn.textContent=!state.camp?"MONTAR ACAMPAMENTO":nearCamp()?"DESCANSAR / ACAMPAR":"ACAMPAMENTO MONTADO";
 }
 function serialize(){return JSON.parse(JSON.stringify(state))}
 function load(data){
  if(!data||data.version!==1){state.nodes=baseNodes.map(n=>({...n}));syncNodes();return}
- state.hunger=Math.max(0,Math.min(100,Number(data.hunger)||100));
+ state.hunger=Math.max(0,Math.min(100,Number.isFinite(data.hunger)?data.hunger:100));
  state.hungerClock=Math.max(0,Number(data.hungerClock)||0);state.starveTimer=0;
  state.lastMinute=Number.isFinite(data.lastMinute)?data.lastMinute:api.getDay();
  state.journalRead=!!data.journalRead;
  state.camp=data.camp&&Number.isInteger(data.camp.x)&&Number.isInteger(data.camp.y)&&data.camp.x>0&&data.camp.y>0&&data.camp.x<api.W-1&&data.camp.y<api.H-1?{x:data.camp.x,y:data.camp.y}:null;
- state.nodes=Array.isArray(data.nodes)?data.nodes.filter(n=>baseNodes.some(base=>base.id===n.id)||n.id==="echo-fragment").map(n=>({id:String(n.id),x:Math.max(1,Math.min(api.W-2,Number(n.x)||1)),y:Math.max(1,Math.min(api.H-2,Number(n.y)||1)),k:typeof n.k==="string"?n.k:"berry_bush",available:n.available!==false,respawn:Math.max(0,Number(n.respawn)||0)})):baseNodes.map(n=>({...n}));
+ state.nodes=Array.isArray(data.nodes)?data.nodes.filter(n=>baseNodes.some(base=>base.id===n.id)||n.id==="echo-fragment").map(n=>({id:String(n.id),x:Math.max(1,Math.min(api.W-2,Number(n.x)||1)),y:Math.max(1,Math.min(api.H-2,Number(n.y)||1)),k:["field_journal","berry_bush","reed_patch","fungus_cluster","copper_vein","sealed_altar","echo_fragment"].includes(n.k)?n.k:"berry_bush",available:n.available!==false,respawn:Math.max(0,Number(n.respawn)||0)})):baseNodes.map(n=>({...n}));
  const b=data.boss&&typeof data.boss==="object"?data.boss:{};
  state.boss={...state.boss,active:!!b.active,defeated:!!b.defeated,x:Number.isFinite(b.x)?b.x:32*api.T+16,y:Number.isFinite(b.y)?b.y:26*api.T+16,hp:Math.max(0,Math.min(160,Number.isFinite(b.hp)?b.hp:160)),phase:b.phase===2?2:1,state:["idle","windup","dash","recover","defeated"].includes(b.state)?b.state:"idle",timer:Math.max(0,Number(b.timer)||0),cooldown:Math.max(0,Number(b.cooldown)||0),dirX:Number.isFinite(b.dirX)?b.dirX:0,dirY:Number.isFinite(b.dirY)?b.dirY:1,didHit:!!b.didHit,flash:0};
  if(state.boss.defeated)state.boss.active=false;
