@@ -6,13 +6,12 @@ if(!api)return;
 const clues=[
  {id:"water",x:26,y:23,title:"A água depois da comporta",body:"A inscrição foi feita por uma técnica do reservatório:\n\n“Quando a comporta voltou a circular, a água perdeu a coloração escura. O sensor azul confirmou: a água está limpa. O Vigia continuou atacando mesmo assim.”\n\nREGISTRO: aguaContaminada = falso.\n\nNo rodapé, alguém escreveu: ‘O guardião confunde presença com perigo.’"},
  {id:"core",x:37,y:23,title:"O pulso do Núcleo",body:"A pedra conserva um desenho do Núcleo de Memória ligado ao reservatório:\n\n“Quando o sinal verde reaparecer, a estação reconhece os habitantes do Vale. O pulso estável significa autorização ativa.”\n\nREGISTRO: sinalDoNucleo = verdadeiro.\n\nUma seta aponta para o altar."},
- {id:"protocol",x:29,y:26,title:"A regra de contenção",body:"O último registro contém a regra original do Vigia:\n\n“Fechar a comporta somente quando a água estiver contaminada E o sinal autorizado estiver ausente.”\n\nREGRA: aguaContaminada E NAO sinalDoNucleo.\n\nAbaixo, há uma sequência de três símbolos: RAIZ → MARÉ → ECO. O desenho parece indicar a ordem das plataformas ao sul."}
+ {id:"protocol",x:29,y:26,title:"A regra de contenção",body:"O último registro contém a regra original do Vigia:\n\n“Fechar a comporta somente quando a água estiver contaminada E o sinal autorizado estiver ausente.”\n\nREGRA: aguaContaminada E NAO sinalDoNucleo.\n\nAbaixo, há uma sequência de três símbolos: RAIZ → MARÉ → ECO. O desenho indica a ordem das plataformas ao sul: a RAIZ fica acima da margem, a MARÉ segue à direita e o ECO fica acima e à direita da MARÉ. Vire na direção da próxima plataforma e pressione INTERAGIR para saltar."}
 ];
 const pads=[
  {id:"root",x:29,y:27,label:"RAIZ",glyph:"Y",step:1},
  {id:"tide",x:32,y:29,label:"MARÉ",glyph:"≈",step:2},
  {id:"echo",x:35,y:28,label:"ECO",glyph:"◎",step:3},
- {id:"decoy-tide",x:27,y:30,label:"MARÉ",glyph:"≈",step:1},
  {id:"decoy-echo",x:29,y:30,label:"ECO",glyph:"◎",step:2},
  {id:"decoy-root",x:32,y:30,label:"RAIZ",glyph:"Y",step:3}
 ];
@@ -129,13 +128,11 @@ function interactBridge(){
    {label:"Procurar as inscrições",run:()=>api.toast("Investigue as três placas antigas no Brejo das Raízes.")}
   ]);return true;
  }
- const direction=api.player.dir;
- const choice=state.bridgeStep===0?(direction==="up"?"root":direction==="down"?"decoy-tide":null):direction==="right"?["","tide","echo"][state.bridgeStep]:direction==="down"?["","decoy-echo","decoy-root"][state.bridgeStep]:null;
- if(!choice){
-  api.toast(state.bridgeStep===0?"VIRE PARA CIMA PARA A RAIZ OU PARA BAIXO PARA A MARÉ.":"VIRE PARA A DIREITA PARA SEGUIR A SEQUÊNCIA OU PARA BAIXO PARA TESTAR OUTRO APOIO.");
-  return true;
- }
- jumpTo(choice);return true;
+ const direction=api.player.dir;let choice=null;
+ if(state.bridgeStep===0){if(direction==="up")choice="root";else{api.toast("A primeira plataforma é a RAIZ. Ela está acima da marca verde: vire para CIMA e interaja.");return true}}
+ else if(state.bridgeStep===1){if(direction==="right")choice="tide";else if(direction==="down")choice="decoy-echo";else{api.toast("A MARÉ está à direita da RAIZ. Vire para a DIREITA e interaja.");return true}}
+ else if(state.bridgeStep===2){if(direction==="up")choice="echo";else if(direction==="down")choice="decoy-root";else{api.toast("O ECO está acima e à direita da MARÉ. Vire para CIMA e interaja.");return true}}
+ if(!choice)return true;jumpTo(choice);return true;
 }
 function takeTablet(target){
  if(target?.type!=="prop")return false;
