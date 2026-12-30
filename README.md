@@ -103,3 +103,15 @@ A versão sandbox acrescenta uma camada RPG integrada ao mundo original:
 - O jogo continua em Canvas 2D, sem bibliotecas externas ou servidor.
 
 Controles novos: Espaço ataca uma criatura próxima; E interage com NPCs e estações; os painéis laterais abrem fabricação, personagem, conquistas e módulos. A fabricação também pode ser aberta ao interagir com a bancada ou a forja.
+
+
+### Estratégias de aprendizagem integradas à narrativa
+- **Caderno de aprendizagem:** arquivo de Lia com revisão ativa de conceitos já desbloqueados pela campanha.
+- **Recuperação ativa:** o jogador tenta responder antes de consultar pistas ou exemplos.
+- **Repetição espaçada:** cada conceito recebe intervalo de revisão próprio; acertos ampliam o intervalo e erros antecipam o retorno.
+- **Prática intercalada:** sessões misturam tópicos diferentes para exercitar a distinção entre ideias próximas.
+- **Apoio gradual:** pistas e exemplos ficam disponíveis, mas o jogador é incentivado a tentar sem consulta quando demonstra domínio.
+- **Metacognição:** o jogador registra confiança antes da resposta e identifica a estratégia usada; o resumo aponta acertos frágeis e erros com excesso de confiança.
+- **Caderno de descobertas:** guarda dúvidas e respostas incorretas para que o erro seja tratado como informação de aprendizagem, não como punição.
+- O progresso é salvo junto às extensões do jogo. A agenda usa tempo real do dispositivo, não o relógio acelerado do mundo.
+- O banco atual cobre fundamentos, estrutura, variáveis, tipos e saída de dados já ensinados nas oficinas. Não substitui o curso nem é um sistema de avaliação validado; é uma ferramenta de prática formativa.
