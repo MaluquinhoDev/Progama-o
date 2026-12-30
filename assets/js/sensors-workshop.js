@@ -15,7 +15,7 @@ function refresh(){
  cacheKey="";return read();
 }
 function read(){
- const minutes=game.getDay(),dark=minutes<360||minutes>=1140,player=game.player||{x:0,y:0},targetX=40*game.T+16,targetY=19*game.T+13;
+ const minutes=game.getDay(),dark=minutes<360||minutes>=1140,player=game.player||{x:0,y:0},targetX=40*game.T+16,targetY=21*game.T+16;
  const readings={bright:!dark,dark,reservoirAdequate:state.reservoirLevel>=50,soilDry:state.soilMoisture<30,presence:Math.hypot(player.x-targetX,player.y-targetY)<88,emergency:state.emergency,machineRunning:state.machineRunning};
  const key=[minutes,Math.floor(player.x/16),Math.floor(player.y/16),state.reservoirLevel,state.soilMoisture,state.emergency,state.machineRunning,...Object.values(state.automation)].join("|");
  if(key!==cacheKey){const result=engine.evaluate(readings,state.automation);snapshot={readings,outputs:result.outputs,diagnostics:result.diagnostics,durationMs:result.durationMs,evaluations:result.evaluations};cacheKey=key;}
@@ -57,6 +57,6 @@ game.registerSystem("sensor-workshop",{serialize(){return JSON.parse(JSON.string
 game.registerHook("hud",updateAvailability);
 game.registerHook("report",()=>{const d=read();return {system:"sensor-workshop",schema:1,readings:d.readings,outputs:d.outputs,evaluationDurationMs:d.durationMs||0,evaluations:d.evaluations||0,automationsEnabled:Object.values(state.automation).filter(Boolean).length,tests:state.tests};});
 const button=document.getElementById("sensorWorkshopBtn");if(button)button.addEventListener("click",open);
-window.ValeSensors={read,refresh,report:()=>read()};
+window.ValeSensors={open,read,refresh,report:()=>read()};
 refresh();updateAvailability();game.log("Sensores inicializados · quatro automações lógicas disponíveis após restaurar o Computador Antigo.");
 })();
