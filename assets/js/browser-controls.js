@@ -54,7 +54,8 @@
       const toast = document.getElementById("toast");
       if (toast) {
         toast.textContent = "Este navegador não permitiu abrir a tela cheia.";
-        toast.classList.add("visible");
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 2600);
       }
     }
     updateFullscreen();
