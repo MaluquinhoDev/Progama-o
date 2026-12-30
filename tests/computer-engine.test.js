@@ -12,3 +12,5 @@ test("rejeita variável não declarada, tipos incompatíveis e divisão por zero
 test("ULA executa OR e NOT com valores lógicos",()=>{const code=["programa","{","funcao inicio()","{","logico a","logico b","logico c","logico d","a = verdadeiro","b = falso","c = a ou b","d = nao b","escreva(c)","escreva(d)","}","}"].join("\n");const p=engine.compile(code),s=engine.runAll(p);assert.deepEqual(s.output,["true","true"]);});
 
 test("registra duração da execução do ciclo",()=>{const p=engine.compile(sample),s=engine.runAll(p);assert.equal(typeof s.executionDurationMs,"number");assert.ok(s.executionDurationMs>=0);assert.equal(typeof s.lastStepDurationMs,"number");});
+
+test("limita programa a 6.000 caracteres e 50 instruções",()=>{assert.equal(engine.compile("x".repeat(6001)).ok,false);const code=["programa","{","funcao inicio()","{","inteiro a",...Array(51).fill("a = 1"),"escreva(a)","}","}"].join("\n");assert.equal(engine.compile(code).ok,false);});
