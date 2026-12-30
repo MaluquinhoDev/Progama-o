@@ -34,3 +34,53 @@
 /* Engenharia Viva do Vale — Laboratório de Sinais */
 .engineering-card{width:min(820px,100%);border-color:#718c65}.engineering-card h3{font:10px ui-monospace,monospace;letter-spacing:1.3px;color:#c8e879;margin:17px 0 8px}.engineering-progress{height:6px;background:#293a31;border-radius:8px;overflow:hidden;margin:8px 0}.engineering-progress>div{height:100%;width:0;background:#a6d27d;transition:width .2s}.engineering-stage{font:10px ui-monospace,monospace;color:#a9c98b;letter-spacing:1px}.engineering-card blockquote{margin:12px 0;padding:12px 14px;border-left:3px solid #8eaa68;background:#17251f;color:#c9d7c3;font:12px/1.65 system-ui}.engineering-card>p{font:12px/1.65 system-ui}.engineering-inputs,.engineering-palette{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0}.engineering-input,.engineering-gate{border:1px solid #526b51;background:#17251f;color:#e7eddf;border-radius:6px;padding:10px;font:10px ui-monospace,monospace}.engineering-input[aria-pressed=true],.engineering-gate.selected{background:#405a37;border-color:#c8e879;color:#f1ffd9}.engineering-gate{min-width:64px;font-weight:700}.engineering-gate:disabled,.engineering-input:disabled{opacity:.55}.engineering-circuit{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:14px 0;padding:14px;background:#101c18;border:1px solid #40574a;border-radius:7px}.engineering-circuit>div{display:grid;gap:7px;min-width:0}.engineering-circuit small{font:9px ui-monospace,monospace;color:#91a895}.engineering-circuit b{font:12px ui-monospace,monospace;color:#dbe9ce;overflow-wrap:anywhere}.engineering-output.active{color:#c8e879}.engineering-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.engineering-actions button{border:1px solid #526b51;background:#263b38;color:#e7eddf;border-radius:6px;padding:11px 8px;font:10px ui-monospace,monospace}.engineering-actions button:hover{border-color:#c8e879;color:#c8e879}.engineering-actions button:disabled{opacity:.45}.engineering-actions #engineeringNext{grid-column:1/-1;background:#405a37;border-color:#8eaa68}.engineering-truth-table{display:grid;gap:3px;margin:10px 0}.engineering-truth-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px 9px;background:#14201c;border-radius:4px;text-align:center;font:10px ui-monospace,monospace;color:#d4e0d1}.engineering-truth-row.head{color:#a9c98b;background:#1d3027}.engineering-truth-row.wrong{background:#412a26;color:#ffd0c5}.engineering-records{display:grid;gap:5px}.engineering-record{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:5px;background:#14201c;font:10px ui-monospace,monospace;color:#b9c9b7}.engineering-record b{font-size:9px;color:#85978a}.engineering-record.active{outline:1px solid #8eaa68}.engineering-record b:first-letter{color:#c8e879}
 @media(max-width:560px){.engineering-card{max-height:94vh;padding:15px}.engineering-actions{grid-template-columns:1fr}.engineering-circuit{gap:7px;padding:10px}.engineering-circuit b{font-size:10px}.engineering-record{font-size:9px}}
+
+
+/* Controles touch para Android: mantêm o teclado como entrada equivalente. */
+.mobile-controls{display:none}
+@media (pointer:coarse) and (max-width:900px){
+  .mobile-controls{
+    position:absolute;z-index:5;left:12px;right:12px;bottom:43px;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+    pointer-events:none;user-select:none;-webkit-user-select:none;
+    -webkit-touch-callout:none;padding-bottom:env(safe-area-inset-bottom,0px)
+  }
+  .touch-dpad{display:grid;grid-template-columns:repeat(3,clamp(46px,13.5vw,58px));grid-template-rows:repeat(2,clamp(46px,13.5vw,58px));gap:4px;pointer-events:auto}
+  .touch-up{grid-column:2;grid-row:1}
+  .touch-left{grid-column:1;grid-row:2}
+  .touch-down{grid-column:2;grid-row:2}
+  .touch-right{grid-column:3;grid-row:2}
+  .touch-actions{display:flex;align-items:flex-end;gap:5px;pointer-events:auto}
+  .touch-key{
+    width:clamp(46px,13.5vw,58px);height:clamp(46px,13.5vw,58px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:1px solid #d1e6a0a8;border-radius:13px;
+    background:linear-gradient(145deg,#243b32eF,#101d1beF);
+    color:#f0f7df;font:700 19px/1 system-ui,sans-serif;
+    box-shadow:0 3px 0 #07100d,0 5px 14px #0008;
+    touch-action:none;pointer-events:auto;padding:3px;
+    -webkit-tap-highlight-color:transparent
+  }
+  .touch-key small{font:700 8px/1 system-ui,sans-serif;letter-spacing:.4px;color:#d3e7a7}
+  .touch-key.pressed{transform:translateY(2px);background:#647d46;border-color:#e3f6b8;box-shadow:0 1px 0 #07100d,0 2px 8px #0008;color:#fff}
+  .touch-action{border-color:#e5a17c;background:linear-gradient(145deg,#673d32ed,#2a201ced)}
+  .touch-action small{color:#ffd1b2}
+  .touch-interact{border-color:#d1c58a}
+  .touch-map{font-size:17px;background:linear-gradient(145deg,#334b55ed,#18272bed)}
+  .controls-hint{font-size:0;padding:4px 0 0}
+  .controls-hint:after{content:"TOQUE PARA ANDAR · SEGURE O DIRECIONAL · AÇÃO / FALAR / MAPA";font:9px/1.4 ui-monospace,monospace;color:#a5b5a5}
+}
+@media (pointer:coarse) and (max-width:390px){
+  .mobile-controls{left:8px;right:8px;gap:3px}
+  .touch-dpad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,46px);gap:3px}
+  .touch-key{width:46px;height:46px;border-radius:11px}
+  .touch-actions{gap:3px}
+  .touch-actions .touch-key{width:44px;height:46px}
+  .touch-key small{font-size:7px}
+}
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  .mobile-controls{bottom:34px;left:14px;right:14px}
+  .touch-dpad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px)}
+  .touch-key{width:48px;height:48px}
+  .touch-actions .touch-key{width:48px;height:48px}
+}
