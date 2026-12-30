@@ -99,7 +99,7 @@ $("mwAnalyze").addEventListener("click",()=>{const r=report();$("mwFeedback").te
 $("mwProcess").addEventListener("click",process);
 game.registerSystem("mechanical-workshop",{serialize(){return JSON.parse(JSON.stringify(state));},load});
 game.registerHook("hud",updateAvailability);
-game.registerHook("report",()=>{const r=report();return {system:"mechanical-workshop",schema:1,components:state.nodes.length,connections:state.edges.length,machinesActive:Object.values(r.machines||{}).filter(m=>m.active).length,capacity:r.capacity||10,demand:r.demand||0,overload:!!r.overload,itemsProcessed:state.processed,overloadObserved:state.overloadSeen,complete:game.hasStoryFlag("mechanicalWorkshopComplete")};});
+game.registerHook("report",()=>{const r=report();return {system:"mechanical-workshop",schema:1,components:state.nodes.length,connections:state.edges.length,machinesActive:Object.values(r.machines||{}).filter(m=>m.active).length,capacity:r.capacity||10,demand:r.demand||0,overload:!!r.overload,evaluationDurationMs:r.durationMs||0,evaluations:r.evaluations||0,itemsProcessed:state.processed,overloadObserved:state.overloadSeen,complete:game.hasStoryFlag("mechanicalWorkshopComplete")};});
 const button=document.getElementById("mechanicalWorkshopBtn");if(button)button.addEventListener("click",open);
 window.MechanicalWorkshop={open,report:()=>report()};
 updateAvailability();game.log("Oficina Mecânica inicializada · transmissão discreta disponível após a tradução lógica.");
