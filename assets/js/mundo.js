@@ -384,7 +384,7 @@ function interact(){
   openDialog("ENCONTRO // BETO","O construtor de pontes","A estrutura da conversa é parecida mesmo quando o idioma muda. Em português dizemos “Olá” e em inglês “Hi”. A palavra muda; a função de cumprimentar permanece. As linguagens de programação também têm estruturas e particularidades.",[
    {label:"A forma pode permanecer, mesmo com palavras diferentes.",run:()=>{
     if(!storyFlags.has("betoAnalogy")){storyFlags.add("betoAnalogy");completeQuest(2);if(!interacted.has("beto")){interacted.add("beto");addItem("book")}log("Analogia compreendida: função comunicativa e palavras são coisas distintas");}
-    openProgrammingWorkshop();
+    openDialog("BETO // UM PEDIDO DA CLAREIRA","A estação não está sozinha","O transmissor precisa de um programa correto, mas a clareira também precisa de proteção. As gosmas rondam a bancada e assustam os animais. Uma espada de madeira e a derrota de uma gosma bastam para proteger a oficina. Isso é uma missão paralela: o transmissor pode ser reativado sem concluí-la.",[{label:"Vou proteger a clareira também.",run:openProgrammingWorkshop},{label:"Vou direto ao transmissor.",run:openProgrammingWorkshop}]);
    }},
    {label:"Toda linguagem tem exatamente as mesmas regras.",run:()=>toast("Não exatamente: linguagens compartilham algumas ideias, mas cada uma tem sintaxe e regras próprias.")},
    {label:"Programar é apenas traduzir palavras do português.",run:()=>toast("Não. É preciso expressar instruções seguindo as regras da linguagem.")}
@@ -472,7 +472,7 @@ function frame(now){
  if(debugOpen)refreshDebug();
  requestAnimationFrame(frame)
 }
-window.addEventListener("keydown",e=>{const target=e.target;const typing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(typing)return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="f3"){diagnostic();return}if(k==="escape"){closeDialog();["mapModal","helpModal"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById("debug").classList.add("hidden");debugOpen=false;return}if(k==="m"){document.getElementById("mapModal").classList.remove("hidden");drawMap();return}if(k==="e"){interact();return}if(k===" "){action();return}keys[k]=true});
+window.addEventListener("keydown",e=>{const target=e.target;const typing=target instanceof HTMLElement&&(target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));if(typing)return;const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="f3"){diagnostic();return}if(k==="escape"){closeDialog();["mapModal","helpModal","craftModal","modsModal","achievementsModal","characterModal","studioModal","variableModal"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));document.getElementById("debug").classList.add("hidden");debugOpen=false;return}if(worldPaused()&&k!=="f3")return;if(k==="m"){document.getElementById("mapModal").classList.remove("hidden");drawMap();return}if(k==="e"){interact();return}if(k===" "){action();return}keys[k]=true});
 window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false});
 window.addEventListener("error",e=>{const item={time:new Date().toISOString(),type:"javascript",message:e.message||"erro desconhecido",filename:e.filename||"",line:e.lineno||0,column:e.colno||0,stack:e.error&&e.error.stack?String(e.error.stack):""};runtimeErrors.push(item);if(runtimeErrors.length>100)runtimeErrors.shift();log("ERRO JS: "+item.message+" ("+item.filename+":"+item.line+":"+item.column+")");});
 window.addEventListener("unhandledrejection",e=>{const reason=e.reason,item={time:new Date().toISOString(),type:"unhandledrejection",message:reason&&reason.message?reason.message:String(reason),stack:reason&&reason.stack?String(reason.stack):""};runtimeErrors.push(item);if(runtimeErrors.length>100)runtimeErrors.shift();log("PROMESSA REJEITADA: "+item.message);});
@@ -499,7 +499,7 @@ window.GameAPI={
  isPaused:worldPaused,
  lineOfSight(x1,y1,x2,y2){const d=Math.hypot(x2-x1,y2-y1),steps=Math.max(1,Math.ceil(d/12));for(let i=1;i<steps;i++){const t=i/steps;if(solidAt(x1+(x2-x1)*t,y1+(y2-y1)*t))return false}return true},
  registerSystem(id,system){extensionSystems.set(id,system);if(system.load){try{system.load(pendingExtensions&&pendingExtensions[id]?pendingExtensions[id]:null)}catch(err){log("Falha ao carregar extensão "+id+": "+err.message)}}},
- getExtensionReport:()=>{const out={};runExtensionHooks("report").forEach((v,i)=>out[i]=v);return out}
+ getExtensionReport:()=>collectExtensionReports()
 };
 
 loadGame();updateHUD();runStartupDiagnostics();window.addEventListener("pagehide",()=>{if(!isResetting)saveGame(true)});log("Mundo carregado: "+W+"×"+H+" tiles");log("Renderizador otimizado: somente área visível");log("Sistemas de colisão ativos");requestAnimationFrame(frame);
