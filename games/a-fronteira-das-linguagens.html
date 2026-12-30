@@ -22,7 +22,7 @@
  <section class="panel"><div class="panel-head">MOCHILA <span>INVENTÁRIO</span></div><div class="inventory" id="inventory"></div></section>
 
  <section class="panel rpg-panel"><div class="panel-head">AVENTURA RPG <span id="rpgHealth">30/30</span></div><div class="statline"><span>Arma</span><b id="rpgWeapon">Mãos</b></div><div class="statline"><span>Derrotas</span><b id="rpgKills">0</b></div><p id="rpgObjective" class="rpg-objective">Explore, colete materiais e prepare-se.</p><div class="rpg-actions"><button id="craftBtn">⚒ FABRICAR</button><button id="characterBtn">♙ PERSONAGEM</button><button id="achievementsBtn">🏆 CONQUISTAS</button><button id="modsBtn">▣ MÓDULOS</button><button id="potionBtn">🧪 USAR POÇÃO</button><button id="foodBtn">🍲 COMER REFEIÇÃO</button></div></section>
- <section class="panel"><div class="panel-head">FERRAMENTAS <span>DEV KIT</span></div><div class="toolgrid">
+ <section class="panel save-panel"><div class="panel-head">PROTEÇÃO DOS DADOS <span>BACKUP</span></div><p id="saveBackupStatus" class="save-backup-status">PREPARANDO ARMAZENAMENTO LOCAL…</p><div class="save-actions"><button id="saveExportBtn" type="button">EXPORTAR ARQUIVO</button><button id="saveImportBtn" type="button">IMPORTAR ARQUIVO</button><button id="saveRestoreBtn" type="button">RECUPERAR BACKUP</button></div><input id="saveImportFile" type="file" accept=".json,application/json" hidden></section>\n <section class="panel"><div class="panel-head">FERRAMENTAS <span>DEV KIT</span></div><div class="toolgrid">
   <button id="mapBtn">▦ MAPA</button><button id="debugBtn">⌘ DIAGNÓSTICO</button><button id="logBtn">≡ REGISTRO</button><button id="helpBtn">? CONTROLES</button>
  </div></section>
  <section class="panel mini"><div class="panel-head">ESTADO DO MUNDO <span id="worldState">ESTÁVEL</span></div><div class="statline"><span>Dimensão do mapa</span><b id="regionStat">1</b></div><div class="statline"><span>Objetos próximos</span><b id="nearStat">0</b></div><div class="statline"><span>Bloqueios / s</span><b id="collisionStat">0</b></div></section>
@@ -70,7 +70,7 @@
 <p>Essa linguagem é fantástica! Pois utilizamos comandos baseados na língua portuguesa para nos comunicarmos com o computador. E não se preocupe, se você precisar programar em outras linguagens, bastará traduzir os principais comandos para a linguagem de programação desejada. Afinal, assim como no português, a estrutura será bem semelhante, somente temos que aprender novas palavras.</p>
 <p class="source-note">Fonte: curso IFRS — Lógica de Programação: começando a desenvolver seus primeiros programas, Turma 2026B, seção 1.1. O jogo adapta o texto em desafios interativos.</p>
 </details>
-<script src="../assets/js/mundo.js?v=20261230-04"></script>
+<script src="../assets/js/save-manager.js?v=20261230-01"></script>\n<script src="../assets/js/mundo.js?v=20261230-05"></script>
 <script src="../assets/js/rpg.js?v=20261230-01"></script>
 <script src="../assets/js/output.js?v=20261230-01"></script>
 <script src="../assets/js/learning.js?v=20261230-03"></script>
