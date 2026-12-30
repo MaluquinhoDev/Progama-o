@@ -61,6 +61,13 @@ function takeNode(target){
    api.showDialog("ALTAR DO RESERVATÓRIO","O Vigia está em silêncio","O mecanismo não tenta mais expulsar quem se aproxima. O fragmento recuperado pulsa no mesmo ritmo do Núcleo de Memória.",[{label:"Examinar o fragmento",run:()=>api.toast("O fragmento ainda guarda um sinal desconhecido.")}]);
    return true;
   }
+  if(window.EchoMystery?.canShutdown()){
+   api.showDialog("ALTAR DO RESERVATÓRIO","As três inscrições formam uma regra","Você reuniu os registros da água, do Núcleo e do protocolo. O Vigia não precisa ser destruído à força: a própria condição lógica que o mantém ativo pode ser corrigida.",[
+    {label:"Reconstruir o protocolo com as pistas",run:()=>window.EchoMystery.startBossShutdown()},
+    {label:"Enfrentar o guardião",run:()=>api.toast("O combate continua disponível. Prepare-se antes de despertar o Vigia.")}
+   ]);
+   return true;
+  }
   if(state.boss.active){api.toast("O Vigia Afogado já despertou.");return true}
   const armed=api.inventory.get("wood_sword")>0||api.inventory.get("copper_sword")>0||api.inventory.get("iron_sword")>0;
   if(!state.camp||!armed||state.hunger<25){
@@ -175,7 +182,7 @@ function bossDamage(){
  else api.toast("VIGIA ATINGIDO · -"+damage);
  api.save(true);renderHUD();return true;
 }
-function defeatBoss(){
+function defeatBoss(method="combat"){
  const b=state.boss;b.active=false;b.defeated=true;b.state="defeated";
  api.addStoryFlag("rootWardenDefeated");
  api.world[25][31]="path";api.world[26][31]="path";api.world[27][31]="path";
@@ -183,8 +190,8 @@ function defeatBoss(){
  syncNodes();
  api.log("VIGIA AFOGADO DESATIVADO. A comporta abriu uma passagem para a Câmara do Eco; um fragmento ficou no chão.");
  api.toast("CHEFE DERROTADO · PASSAGEM REVELADA");
- api.showDialog("VIGIA DESATIVADO","O guardião não era uma fera",
-  "Quando o ruído cessa, o Vigia deixa de atacar. Sob a carapaça há uma placa de manutenção: “PROTOCOLO DE CONTENÇÃO — proteger o reservatório até a qualidade da água voltar ao nível seguro”.\n\nO sistema confundiu a contaminação com vida. O fragmento que caiu no chão parece ser uma chave de memória. Ao sul, as raízes se afastam e revelam a entrada da Câmara do Eco.",
+ api.showDialog(method==="logic"?"PROTOCOLO RESTAURADO":"VIGIA DESATIVADO",method==="logic"?"O guardião reconheceu a regra correta":"O guardião não era uma fera",
+  method==="logic"?"A expressão foi avaliada: aguaContaminada E NAO sinalDoNucleo. A água está limpa (falso) e o sinal do Núcleo está ativo (verdadeiro). Portanto, falso E falso resulta em falso.\n\nO Vigia reconhece a autorização, interrompe o ataque e abre a comporta sem precisar ser destruído. O fragmento de núcleo cai da carapaça. Ao sul, as raízes se afastam e revelam a Câmara do Eco.":"Quando o ruído cessa, o Vigia deixa de atacar. Sob a carapaça há uma placa de manutenção: “PROTOCOLO DE CONTENÇÃO — proteger o reservatório até a qualidade da água voltar ao nível seguro”.\n\nO sistema confundiu a contaminação com vida. O fragmento que caiu no chão parece ser uma chave de memória. Ao sul, as raízes se afastam e revelam a entrada da Câmara do Eco.",
   [{label:"Examinar a passagem",run:()=>api.toast("O fragmento está no chão, próximo à entrada da Câmara do Eco.")}]);
  api.save(true);renderHUD();
 }
@@ -214,7 +221,7 @@ function updateBoss(dt){
 function update(dt){
  const minute=api.getDay();let elapsed=minute-state.lastMinute;if(elapsed<0)elapsed+=1440;
  state.lastMinute=minute;state.hungerClock+=elapsed;
- while(state.hungerClock>=45){state.hungerClock-=120;state.hunger=Math.max(0,state.hunger-1)}
+ while(state.hungerClock>=45){state.hungerClock-=45;state.hunger=Math.max(0,state.hunger-1)}
  if(state.hunger===0){state.starveTimer+=dt;if(state.starveTimer>=12){state.starveTimer=0;api.damagePlayer?.(1)}}else state.starveTimer=0;
  state.attackCooldown=Math.max(0,state.attackCooldown-dt);
  state.nodes.forEach(n=>{
@@ -256,7 +263,7 @@ function renderHUD(){
  if(meter){meter.style.width=state.hunger+"%";meter.style.background=state.hunger<=25?"#d86d62":state.hunger<=60?"#e4b86c":"#b7d76d";}
  if(status)status.textContent=state.hunger>60?"ESTÁVEL":state.hunger>25?"ATENÇÃO":"FOME";
  if(objective){
-  objective.textContent=!state.journalRead?"Encontre o caderno de campo perto da clareira e descubra o que existe ao sul.":!state.camp?"Monte um acampamento: 5 madeiras, 3 pedras e 2 fibras.":!state.boss.defeated?"Explore o Brejo das Raízes, reúna comida e cobre e investigue o altar.":"Recolha o fragmento no brejo e siga a passagem aberta para a Câmara do Eco.";
+  objective.textContent=!state.journalRead?"Encontre o caderno de campo perto da clareira e descubra o que existe ao sul.":!state.camp?"Monte um acampamento: 5 madeiras, 3 pedras e 2 fibras.":!state.boss.defeated?"Explore o Brejo, leia as três inscrições e investigue o altar. Você pode corrigir o protocolo ou lutar.":!window.EchoMystery?.state?.bridgeSolved?"Recolha o fragmento e decifre a travessia: RAIZ → MARÉ → ECO.":"A Câmara do Eco foi aberta. Investigue o que os antigos deixaram.";
  }
  if(bossBar){bossBar.style.width=(state.boss.active?state.boss.hp/state.boss.maxHp*100:state.boss.defeated?0:0)+"%";bossBar.parentElement.classList.toggle("hidden",!state.boss.active)}
  if(bossText)bossText.textContent=state.boss.active?"VIGIA AFOGADO · "+state.boss.hp+"/"+state.boss.maxHp:state.boss.defeated?"VIGIA DESATIVADO":"NENHUM CHEFE ATIVO";
@@ -289,5 +296,5 @@ document.getElementById("survivalEatBtn")?.addEventListener("click",eat);
 document.getElementById("survivalCookBtn")?.addEventListener("click",cookStew);
 renderHUD();
 api.log("Sobrevivência narrativa carregada · fome, coleta regional, acampamento e Vigia Afogado.");
-window.SurvivalWorld={state,buildCamp,eat,cookStew,restAtCamp};
+window.SurvivalWorld={state,buildCamp,eat,cookStew,restAtCamp,resolveBossByKnowledge(){if(state.boss.defeated)return false;state.boss.active=false;state.boss.hp=0;defeatBoss("logic");return true}};
 })();
