@@ -17,11 +17,10 @@
   function press(button, pointerId) {
     const key = keyFor(button);
     if (!key || active.has(pointerId)) return;
+    const alreadyHeld = Array.from(active.values()).includes(key);
     active.set(pointerId, key);
     button.classList.add("pressed");
-    if (active.size === 1 || !Array.from(active.values()).includes(key)) {
-      keyEvent("keydown", key);
-    }
+    if (!alreadyHeld) keyEvent("keydown", key);
     if (button.dataset.tap === "true") {
       window.setTimeout(() => release(pointerId), 65);
     }
