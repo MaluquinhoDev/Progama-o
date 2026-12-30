@@ -65,6 +65,13 @@
     }
   });
 
+  function releaseAll() {
+    for (const pointerId of Array.from(active.keys())) release(pointerId);
+    root.querySelectorAll(".pressed").forEach(button => button.classList.remove("pressed"));
+  }
+
+  window.MobileControls = { releaseAll };
+  window.addEventListener("pagehide", releaseAll);
   root.addEventListener("selectstart", event => event.preventDefault());
   root.setAttribute("aria-label", "Controles de toque do jogo");
 })();
