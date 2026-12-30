@@ -18,7 +18,7 @@ function read(){
  const minutes=game.getDay(),dark=minutes<360||minutes>=1140,player=game.player||{x:0,y:0},targetX=40*game.T+16,targetY=19*game.T+13;
  const readings={bright:!dark,dark,reservoirAdequate:state.reservoirLevel>=50,soilDry:state.soilMoisture<30,presence:Math.hypot(player.x-targetX,player.y-targetY)<88,emergency:state.emergency,machineRunning:state.machineRunning};
  const key=[minutes,Math.floor(player.x/16),Math.floor(player.y/16),state.reservoirLevel,state.soilMoisture,state.emergency,state.machineRunning,...Object.values(state.automation)].join("|");
- if(key!==cacheKey){const result=engine.evaluate(readings,state.automation);snapshot={readings,outputs:result.outputs,diagnostics:result.diagnostics};cacheKey=key;}
+ if(key!==cacheKey){const result=engine.evaluate(readings,state.automation);snapshot={readings,outputs:result.outputs,diagnostics:result.diagnostics,durationMs:result.durationMs,evaluations:result.evaluations};cacheKey=key;}
  return snapshot;
 }
 function save(){game.save(true);cacheKey="";}
