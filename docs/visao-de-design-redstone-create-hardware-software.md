@@ -424,7 +424,7 @@ A ordem recomendada é: issues 2 e 3 em conjunto; issue 4 para amarrar a entrega
 
 **Validação automatizada:** workflow de 30/12/2026 executou 24 testes, com 24 aprovados e zero falhas. Build concluído; o deploy estava em fila no instante da auditoria. A validação é automatizada em ambiente Node com DOM simulado; não substitui inspeção visual e teste manual em Android/desktop.
 
-**Limite restante:** a grade é editável dentro de uma área pequena e guiada, não um editor de desenho de fios com roteamento visual por célula. A depuração passo a passo já foi adicionada: a trilha avança componente por componente e destaca o nó atual e os anteriores. Ainda faltam destaque gráfico das conexões na grade, diagnóstico preciso do pino sem sinal e teste manual de usabilidade por toque.
+**Limite restante:** a grade é editável dentro de uma área pequena e guiada, não um editor de desenho de fios com roteamento visual por célula. A depuração passo a passo já foi adicionada: a trilha avança componente por componente e destaca o nó atual e os anteriores. As conexões agora são desenhadas na grade com setas; durante a depuração, as arestas já percorridas recebem destaque. Ainda faltam diagnóstico preciso do pino sem sinal e teste manual de usabilidade por toque.
 
 
 ### 10.8 Depuração visual e consequências no Vale
@@ -432,7 +432,7 @@ A ordem recomendada é: issues 2 e 3 em conjunto; issue 4 para amarrar a entrega
 **Depuração do circuito**
 - Botão PASSO A PASSO percorre a ordem topológica produzida pelo motor.
 - O nó atual recebe destaque; os nós anteriores permanecem marcados.
-- A interface mostra o valor ligado, desligado ou sem sinal e avisa quando a trilha termina.
+- A interface mostra o valor ligado, desligado ou sem sinal e avisa quando a trilha termina. As arestas são desenhadas na grade com setas e as já percorridas recebem destaque.
 - Alterar uma conexão invalida a trilha anterior para impedir que o jogador depure resultados obsoletos.
 - O teste automatizado cobre a sequência entrada → NOT → saída.
 
@@ -446,4 +446,4 @@ A ordem recomendada é: issues 2 e 3 em conjunto; issue 4 para amarrar a entrega
 
 **Validação automatizada:** workflow [52685841600](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52685841600) — build e deploy concluídos; 25 testes aprovados, zero falhas.
 
-**Limites restantes:** o fluxo da água é uma consequência visual, não uma simulação hidráulica nem uma mudança de colisão/passagem no mapa. O alarme ainda não está ligado a eventos reais de emergência/invasão. O laboratório ainda é aberto pela conversa com Beto, não por um terminal físico interativo no local. A grade não desenha as arestas como fios entre os componentes; a topologia é apresentada também na lista de conexões. Testes de toque e inspeção visual em dispositivos reais continuam pendentes.
+**Limites restantes:** o fluxo da água é uma consequência visual, não uma simulação hidráulica nem uma mudança de colisão/passagem no mapa. O alarme ainda não está ligado a eventos reais de emergência/invasão. O laboratório ainda é aberto pela conversa com Beto, não por um terminal físico interativo no local. As conexões agora aparecem como fios/setas na própria grade e também na lista textual. Testes de toque e inspeção visual em dispositivos reais continuam pendentes.
