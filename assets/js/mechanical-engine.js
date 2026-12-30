@@ -43,7 +43,7 @@ function evaluate(graph,active={},inventory={}){
  const machines={};
  for(const node of nodes.filter(n=>n.type==="press"||n.type==="mill")){
   const connected=pathToMachine(node.id),enabled=active[node.id]!==false;
-  machines[node.id]={type:node.type,connected,active:enabled,consumption:CONSUMPTION[node.type],powered:false};
+  machines[node.id]={type:node.type,connected,active:enabled,consumption:CONSUMPTION[node.type],speedRatio:connected?2:0,powered:false};
   if(!connected&&enabled)warnings.push({code:"unpowered",node:node.id,message:"A máquina não recebe transmissão completa: roda d'água → eixo → engrenagem → correia."});
  }
  const demand=Object.values(machines).filter(m=>m.connected&&m.active).reduce((sum,m)=>sum+m.consumption,0),capacity=CAPACITY.wheel,overload=demand>capacity;
