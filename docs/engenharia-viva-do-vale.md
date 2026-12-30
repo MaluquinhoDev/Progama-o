@@ -1,7 +1,7 @@
 # Engenharia Viva do Vale
 ## Proposta de expansão para A Fronteira das Linguagens
 
-> **Status:** proposta de design e arquitetura. Os sistemas descritos neste documento ainda não estão implementados apenas por esta especificação.
+> **Status:** proposta de design e arquitetura. A primeira fatia jogável — Laboratório de Sinais — foi integrada ao jogo após a restauração do Núcleo de Memória. Oficina Mecânica, Computador Antigo, sensores avançados e autômatos permanecem planejados.
 >
 > **Repositório:** [Maluquinhodev/Progama-o](https://github.com/Maluquinhodev/Progama-o)
 
