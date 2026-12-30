@@ -524,3 +524,18 @@ A camada de diagnóstico passou a registrar duração de avaliação e volume de
 **Validação automatizada:** workflow [52690169901](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52690169901) — build concluído; 62 testes aprovados, zero falhas; publicação do Pages em andamento na atualização desta seção.
 
 **Limites restantes:** nível e umidade ainda são valores de bancada; a irrigação não altera crescimento/estado persistente de canteiros; o alarme não está ligado a eventos reais de invasão; teste manual e medição em hardware modesto permanecem pendentes.
+
+
+### 10.13 Sexta entrega — estações físicas das oficinas
+
+Foram adicionados três pontos de interação ao mapa, com desbloqueio vinculado à progressão:
+
+- Oficina Mecânica em (28,17), liberada após a tradução lógica.
+- Marco de acesso ao Computador Antigo em (35,19), liberado após a placa de ferro e a conclusão da Oficina.
+- Central de Sensores em (39,21), liberada após restaurar o Computador Antigo.
+
+A interação usa o mesmo hook do comando de interação do mundo e abre os módulos existentes; os botões de interface permanecem como acesso alternativo. O sensor de presença agora usa a localização da Central de Sensores. As estações são desenhadas no mundo e não adicionam colisão, evitando bloquear caminhos.
+
+**Validação automatizada:** workflow [52760772604](https://github.com/MaluquinhoDev/Progama-o/actions/runs/52760772604) — 66 testes aprovados, zero falhas; publicação do Pages ainda em andamento na atualização desta seção.
+
+**Limite:** o ponto do computador é por enquanto um marco de acesso no mapa, não uma sala subterrânea explorável. A validação de toque e legibilidade em dispositivos reais continua pendente.
