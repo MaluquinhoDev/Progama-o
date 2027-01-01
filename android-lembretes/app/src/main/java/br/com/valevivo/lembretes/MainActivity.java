@@ -1,7 +1,13 @@
 package br.com.valevivo.lembretes;
 
 import android.Manifest;
-import android.app.Activity;
+import androidx.fragment.app.FragmentActivity;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
 import android.app.TimePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -27,7 +33,13 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class MainActivity extends Activity {
+public class MainActivity extends FragmentActivity {
+    private WebView activeWebView;
+    private boolean showingHub = true;
+    private static final String PAGES_HOST = "maluquinhodev.github.io";
+    private static final String URL_WORLD = "https://maluquinhodev.github.io/Progama-o/";
+    private static final String URL_NOTEBOOK = "https://maluquinhodev.github.io/Progama-o/caderno-pessoal.html";
+    private static final String URL_LIFE = "https://maluquinhodev.github.io/Progama-o/prototipo-vale-vivo.html";
     private SharedPreferences prefs;
     private TextView permissionStatus;
     private TextView habitProgress;
@@ -39,7 +51,7 @@ public class MainActivity extends Activity {
         habitStore = new HabitStore(this);
         NotificationHelper.createChannel(this);
         ReminderScheduler.scheduleAll(this);
-        buildScreen();
+        buildHubScreen();
         requestNotificationPermissionIfNeeded();
     }
 
@@ -54,7 +66,158 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
+
+    private void buildHubScreen() {
+        showingHub = true;
+        activeWebView = null;
+        int bg = 0xFF101815, panel = 0xFF1B2A21, text = 0xFFF0F4EC;
+        int muted = 0xFFB4C1B3, accent = 0xFFB9D7A8;
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(20), dp(28), dp(20), dp(30));
+        root.setBackgroundColor(bg);
+        scroll.addView(root);
+
+        TextView eyebrow = label("VALE VIVO  /  HUB CENTRAL", 11, accent);
+        eyebrow.setLetterSpacing(0.14f);
+        root.addView(eyebrow);
+        TextView title = label("Seu mundo, em um só lugar.", 29, text);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        LinearLayout.LayoutParams tp = params(); tp.topMargin = dp(8);
+        root.addView(title, tp);
+        TextView intro = label("Entre nas áreas do Vale Vivo por uma única tela. Cada módulo mantém suas próprias funções e seus próprios dados.", 14, muted);
+        LinearLayout.LayoutParams ip = params(); ip.topMargin = dp(8);
+        root.addView(intro, ip);
+
+        TextView section = label("SEU VALE", 12, accent);
+        section.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        LinearLayout.LayoutParams sp = params(); sp.topMargin = dp(24);
+        root.addView(section, sp);
+
+        addModuleCard(root, panel, text, muted, accent, "Mundo / RPG",
+            "Mundo interativo, oficinas, desafios e progressão. Abre a versão web publicada; requer internet.",
+            "Disponível · online", "Entrar no mundo", () -> openWebModule("Mundo / RPG", URL_WORLD));
+        addModuleCard(root, panel, text, muted, accent, "Minha Vida",
+            "Protótipo de organização pessoal com tarefas, hábitos e projetos. Ainda não é o gestor completo da issue #15.",
+            "Experimental · online", "Abrir protótipo", () -> openWebModule("Minha Vida", URL_LIFE));
+        addModuleCard(root, panel, text, muted, accent, "Caderno Pessoal",
+            "Registros pessoais guardados no armazenamento do navegador desta página. Não sincroniza com o banco Android.",
+            "Experimental · online", "Abrir caderno", () -> openWebModule("Caderno Pessoal", URL_NOTEBOOK));
+        addModuleCard(root, panel, text, muted, accent, "Lembretes e Rotina",
+            "Práticas diárias, horários, notificações e registros locais do aplicativo.",
+            "Disponível · neste aparelho", "Abrir lembretes", () -> buildScreen());
+        addModuleCard(root, panel, text, muted, accent, "Aprendizagem",
+            "As oficinas e desafios de programação estão dentro do Mundo / RPG nesta versão.",
+            "Acesso pelo Mundo", "Abrir oficinas", () -> openWebModule("Aprendizagem", URL_WORLD));
+        addModuleCard(root, panel, text, muted, accent, "Projetos",
+            "Área própria ainda não implementada. Os projetos aparecem parcialmente no protótipo Minha Vida.",
+            "Planejado", "Ainda não disponível", null);
+
+        TextView privacy = label("O Hub não unifica nem sincroniza os bancos dos módulos. As páginas web carregam pela internet e podem manter dados no armazenamento próprio do WebView. Os lembretes continuam armazenados localmente no app.", 11, muted);
+        LinearLayout.LayoutParams fp = params(); fp.topMargin = dp(18);
+        root.addView(privacy, fp);
+        setContentView(scroll);
+        refreshPermissionStatus();
+    }
+
+    private void addModuleCard(LinearLayout root, int panel, int text, int muted, int accent,
+                               String title, String description, String status, String action,
+                               Runnable onOpen) {
+        LinearLayout tile = card(panel);
+        TextView heading = label(title, 18, text);
+        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        tile.addView(heading);
+        TextView detail = label(description, 12, muted);
+        LinearLayout.LayoutParams dp = params(); dp.topMargin = dp(5);
+        tile.addView(detail, dp);
+        TextView state = label(status, 11, accent);
+        LinearLayout.LayoutParams st = params(); st.topMargin = dp(8);
+        tile.addView(state, st);
+        Button open = button(action, accent);
+        open.setEnabled(onOpen != null);
+        open.setAlpha(onOpen == null ? 0.55f : 1f);
+        if (onOpen != null) open.setOnClickListener(v -> onOpen.run());
+        LinearLayout.LayoutParams bp = params(); bp.topMargin = dp(8);
+        tile.addView(open, bp);
+        root.addView(tile, spaced());
+    }
+
+    private void openWebModule(String title, String url) {
+        showingHub = false;
+        int bg = 0xFF101815, text = 0xFFF0F4EC, accent = 0xFFB9D7A8;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(bg);
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(10), dp(4), dp(10), dp(4));
+        Button home = button("‹  Hub", accent);
+        home.setOnClickListener(v -> buildHubScreen());
+        header.addView(home);
+        TextView heading = label(title, 16, text);
+        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(0, -2, 1);
+        hp.leftMargin = dp(10);
+        header.addView(heading, hp);
+        root.addView(header, new LinearLayout.LayoutParams(-1, dp(54)));
+
+        WebView web = new WebView(this);
+        activeWebView = web;
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setSupportZoom(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        web.setBackgroundColor(bg);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return routeWebUrl(view, request.getUrl().toString());
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String target) {
+                return routeWebUrl(view, target);
+            }
+        });
+        root.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
+        web.loadUrl(url);
+    }
+
+    private boolean routeWebUrl(WebView view, String target) {
+        try {
+            Uri uri = Uri.parse(target);
+            if ("https".equalsIgnoreCase(uri.getScheme()) && PAGES_HOST.equalsIgnoreCase(uri.getHost())) {
+                return false;
+            }
+            Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+            startActivity(intent);
+            return true;
+        } catch (Exception e) {
+            Toast.makeText(this, "Não foi possível abrir este link externo.", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+    }
+
+    @Override public void onBackPressed() {
+        if (activeWebView != null && activeWebView.canGoBack()) {
+            activeWebView.goBack();
+            return;
+        }
+        if (!showingHub) {
+            buildHubScreen();
+            return;
+        }
+        super.onBackPressed();
+    }
+
     private void buildScreen() {
+        showingHub = false;
+        activeWebView = null;
         int bg = 0xFF101815, panel = 0xFF1B2A21, text = 0xFFF0F4EC;
         int muted = 0xFFB4C1B3, accent = 0xFFB9D7A8;
 
@@ -65,6 +228,10 @@ public class MainActivity extends Activity {
         root.setPadding(dp(20), dp(24), dp(20), dp(30));
         root.setBackgroundColor(bg);
         scroll.addView(root);
+
+        Button backToHub = button("‹  Voltar ao Hub", accent);
+        backToHub.setOnClickListener(v -> buildHubScreen());
+        root.addView(backToHub, spaced());
 
         TextView eyebrow = label("VALE VIVO  /  APOIO À ROTINA", 11, accent);
         eyebrow.setLetterSpacing(0.12f);
