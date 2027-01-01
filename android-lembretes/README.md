@@ -14,9 +14,11 @@ Esses itens são pontos de partida, não diagnóstico nem prescrição. O app n�
 
 ## Dados e privacidade
 - Marcações diárias gravadas em SQLite privado no armazenamento interno do aplicativo.
-- Nenhum registro pessoal é enviado ao GitHub, a servidores ou à internet.
+- Registro pontual de pausa protegido por AES-GCM, com chave mantida no Android Keystore e autenticação biométrica forte para autorizar a criptografia.
+- A digital não é armazenada nem enviada. O registro protegido permanece local; esta primeira versão guarda apenas o registro de pausa mais recente.
+- Nenhum registro pessoal é enviado ao GitHub, a servidores ou à internet. O GitHub recebe somente o código-fonte genérico.
 - O resumo dos últimos sete dias só é copiado para a área de transferência após ação explícita do usuário.
-- Desinstalar ou limpar os dados do aplicativo remove o banco local; o resumo copiado pode ser guardado pelo próprio usuário.
+- Desinstalar ou limpar os dados do aplicativo remove os dados locais. A chave criptográfica é vinculada ao aparelho e à biometria cadastrada; não há recuperação em outro aparelho. Alterações na biometria podem invalidar a chave.
 - O código público contém apenas a estrutura e os nomes genéricos das práticas, nunca os registros diários.
 
 ## Lembretes
