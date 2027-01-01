@@ -127,3 +127,8 @@ Controles novos: Espaço ataca uma criatura próxima; E interage com NPCs e esta
 Após a restauração do Núcleo de Memória, Beto revela uma instalação antiga de circuitos. A primeira fatia jogável da expansão é o Laboratório de Sinais, com quatro desafios progressivos: conexão direta, porta AND, inversor NOT e porta OR. O progresso é salvo na extensão `engineering`, os resultados aparecem no diagnóstico F3 e a conclusão altera visualmente o mundo. A oficina é acessada conversando com Beto depois de concluir a restauração do Núcleo de Memória.
 
 Arquivo principal: `assets/js/engineering.js`. A Oficina Mecânica, o Computador Antigo, sensores e autômatos permanecem como etapas futuras da proposta, não como sistemas já implementados.
+
+
+## Governança e documentação do Vale Vivo
+
+A documentação de identidade, princípios, governança, arquitetura, privacidade, aprendizagem, qualidade, riscos e roadmap está em [`docs/vale-vivo/`](docs/vale-vivo/README.md). Ela diferencia sistemas existentes de requisitos e propostas ainda não implementados. A especificação funcional do gestor pessoal permanece na [issue #15](https://github.com/MaluquinhoDev/Progama-o/issues/15).
