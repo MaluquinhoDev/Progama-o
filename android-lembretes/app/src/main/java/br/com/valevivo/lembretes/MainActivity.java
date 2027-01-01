@@ -17,6 +17,11 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.biometric.BiometricPrompt;
+import androidx.biometric.BiometricManager;
+import androidx.core.content.ContextCompat;
+import java.util.concurrent.Executor;
+import javax.crypto.Cipher;
 import android.content.SharedPreferences;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -112,6 +117,11 @@ public class MainActivity extends Activity {
             habitCard.addView(description, d);
         }
         refreshHabitProgress(today);
+        Button restLog = button("Registrar pausa de descanso com digital", accent);
+        restLog.setOnClickListener(v -> registerRestWithBiometrics());
+        LinearLayout.LayoutParams restParams = params(); restParams.topMargin = dp(12);
+        habitCard.addView(restLog, restParams);
+
         Button copySummary = button("Copiar resumo dos últimos 7 dias", accent);
         copySummary.setOnClickListener(v -> {
             String summary = habitStore.buildSevenDaySummary();
@@ -193,6 +203,51 @@ public class MainActivity extends Activity {
 
         setContentView(scroll);
         refreshPermissionStatus();
+    }
+
+
+    private void registerRestWithBiometrics() {
+        int biometricStatus = BiometricManager.from(this)
+            .canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG);
+        if (biometricStatus != BiometricManager.BIOMETRIC_SUCCESS) {
+            Toast.makeText(this,
+                "Configure uma biometria forte nas configurações do Android para proteger este registro.",
+                Toast.LENGTH_LONG).show();
+            return;
+        }
+        try {
+            Cipher cipher = RestLogVault.createEncryptCipher();
+            Executor executor = ContextCompat.getMainExecutor(this);
+            BiometricPrompt prompt = new BiometricPrompt(this, executor,
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        try {
+                            Cipher authenticatedCipher = result.getCryptoObject().getCipher();
+                            String record = "Pausa para repouso — " +
+                                new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(new Date()) +
+                                "\\nAtividade: fechar os olhos e deixar o tempo passar.\\nStatus: registrado.";
+                            RestLogVault.saveEncrypted(MainActivity.this, authenticatedCipher, record);
+                            Toast.makeText(MainActivity.this,
+                                "Pausa registrada e protegida pela criptografia do aparelho.",
+                                Toast.LENGTH_LONG).show();
+                        } catch (Exception e) {
+                            Toast.makeText(MainActivity.this,
+                                "Não foi possível proteger o registro. Nenhum dado foi enviado.",
+                                Toast.LENGTH_LONG).show();
+                        }
+                    }
+                });
+            BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Confirmar registro de descanso")
+                .setSubtitle("Use sua digital para criptografar o registro neste aparelho.")
+                .setNegativeButtonText("Cancelar")
+                .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                .build();
+            prompt.authenticate(info, new BiometricPrompt.CryptoObject(cipher));
+        } catch (Exception e) {
+            Toast.makeText(this, "Não foi possível iniciar a proteção biométrica.", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void refreshHabitProgress(String day) {
