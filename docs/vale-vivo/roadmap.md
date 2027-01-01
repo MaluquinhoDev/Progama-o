@@ -1,90 +1,109 @@
 # Roadmap de implantação — Vale Vivo
 
-**Status:** sequência recomendada, não cronograma comprometido.  
-**Versão:** 1.0 — 2027-01-01.
+**Status:** sequência de prioridade; não é cronograma comprometido.  
+**Versão:** 1.1 — 2027-01-01.  
+**Prioridade principal:** Hub central no APK Android — [issue #16](https://github.com/MaluquinhoDev/Progama-o/issues/16).
 
 ## Objetivo
 
-Transformar princípios em controles práticos sem interromper o desenvolvimento do jogo nem tentar construir todos os módulos ao mesmo tempo.
+Entregar primeiro uma porta de entrada única e funcional para o ecossistema Vale Vivo no celular. O Hub organiza o acesso; não funde os módulos, bancos de dados ou regras de domínio.
 
-## Fase 0 — Alinhamento documental
+## P0 — Hub Android e navegação unificada
 
-- [x] Consolidar identidade e fundamentos em documento.
-- [x] Definir governança e critérios de decisão.
-- [x] Registrar arquitetura de referência e fronteiras.
-- [x] Documentar requisitos de privacidade e segurança.
-- [x] Definir diretrizes pedagógicas e de gamificação.
-- [x] Definir riscos e estratégia de verificação.
-- [ ] Revisar os documentos junto ao código e ajustar divergências.
+A issue #16 é o trabalho principal do próximo ciclo. O APK atual abre diretamente os lembretes e ainda não tem lobby. O primeiro passo é transformar o app Android no contêiner principal do Vale Vivo.
 
-**Saída:** base normativa versionada. Esta fase não significa que os controles técnicos estejam implementados.
+### P0.1 — Desbloqueio e linha de base Android
+- [ ] Corrigir a compilação Android atual, incluindo a incompatibilidade entre `Activity` e `BiometricPrompt`.
+- [ ] Obter APK no GitHub Actions e guardar evidência do artefato.
+- [ ] Registrar versão mínima, permissões e comportamento em aparelho real.
+- [ ] Corrigir regressões críticas dos lembretes antes de ampliar a interface.
 
-## Fase 1 — Inventário e linha de base
+### P0.2 — Casca do Hub
+- [ ] Criar tela inicial Vale Vivo como primeira tela do APK.
+- [ ] Criar catálogo/manifesto central de módulos com identificador, título, descrição, ícone, categoria, tipo e estado real.
+- [ ] Mostrar Mundo/RPG, Minha Vida, Caderno, Aprendizagem, Projetos e Lembretes/Rotina.
+- [ ] Distinguir módulos disponíveis, experimentais, planejados e indisponíveis.
+- [ ] Implementar navegação central, retorno ao Hub e botão Voltar previsível.
+- [ ] Manter os lembretes existentes como módulo interno, sem remover funções.
 
-- [ ] Mapear módulos e arquivos reais.
-- [ ] Registrar formatos de save e versões aceitas.
-- [ ] Inventariar eventos, dependências e pontos de acoplamento.
-- [ ] Identificar dados persistidos e fluxos de exportação.
-- [ ] Criar testes de regressão para os sistemas existentes.
-- [ ] Registrar limitações conhecidas e dispositivos de teste.
+### P0.3 — Entrada dos módulos web
+- [ ] Inventariar pontos de entrada, recursos, dependências e caminhos relativos de cada página.
+- [ ] Empacotar os módulos selecionados no APK para uso offline, sem depender do GitHub Pages para abrir conteúdo essencial.
+- [ ] Abrir conteúdo web em WebView isolada e controlada; manter módulos nativos nativos.
+- [ ] Integrar primeiro o mundo/RPG; depois Caderno Pessoal e protótipo de gestão.
+- [ ] Tratar links externos, permissões, downloads, navegação e falhas sem perder o estado do Hub.
+- [ ] Testar botão Voltar, recriação da Activity, retomada e ausência de rede.
 
-**Saída:** mapa verificável do sistema atual.
+### P0.4 — Verificação do Hub
+- [ ] Testar cada entrada e retorno.
+- [ ] Testar em Android real e registrar aparelho/versão.
+- [ ] Confirmar que falha de um módulo não derruba os demais.
+- [ ] Confirmar preservação dos saves existentes e dos dados locais.
+- [ ] Publicar APK debug verificável pelo Actions.
 
-## Fase 2 — Fundação de dados do gestor pessoal
+**Saída obrigatória:** um APK que abre no lobby, apresenta o estado verdadeiro dos módulos e permite entrar e voltar sem se perder.
 
-Conforme issue #15:
-- [ ] Aplicação independente e navegação responsiva.
-- [ ] IndexedDB e camada de repositório.
-- [ ] Migrações versionadas e fixtures.
-- [ ] Backup/restore com validação.
-- [ ] Metas, projetos, tarefas, hábitos e rotinas.
-- [ ] Calendário e painel Hoje.
-- [ ] Testes de datas, recorrências e recuperação.
+## P1 — Estabilização e proteção dos módulos existentes
 
-**Bloqueio:** não adicionar dados sensíveis antes de demonstrar exportação, exclusão, validação e privacidade.
+- [ ] Corrigir integridade da cadeia de salvamento e importação do RPG.
+- [ ] Corrigir ações de conclusão de hábitos e agendamento/snooze de lembretes.
+- [ ] Corrigir e testar o armazenamento biométrico: histórico, leitura, retenção e falhas da chave.
+- [ ] Criar testes automatizados para persistência, datas, recorrência, importação e restauração.
+- [ ] Documentar limitações e comportamento de degradação de cada módulo.
 
-## Fase 3 — Registros pessoais e reflexão
+**Bloqueio:** não tratar a biometria como concluída enquanto o APK não compilar e o fluxo não for testado em aparelho real.
 
-- [ ] Adicionar registros opcionais com minimização.
-- [ ] Separar saúde e reflexão de telemetria e RPG.
-- [ ] Criar histórico sem pontuação moral.
-- [ ] Integrar links externos sem copiar conteúdo protegido.
-- [ ] Validar exportação e exclusão de dados sensíveis.
+## P2 — Gestor pessoal (issue #15)
 
-## Fase 4 — Aprendizagem e desenvolvimento
+A issue #15 continua como especificação funcional. Sua implementação completa começa depois que o Hub e a navegação principal estiverem estáveis.
+
+- [ ] Aplicação modular e responsiva.
+- [ ] IndexedDB, migrações e camada de repositório.
+- [ ] Backup/restore JSON com validação e recuperação.
+- [ ] Metas, projetos, tarefas, hábitos, rotinas, calendário e painel Hoje.
+- [ ] Testes de datas, recorrências, integridade e recuperação.
+
+## P3 — Caderno, saúde e reflexão
+
+- [ ] Preservar o Caderno Pessoal como módulo independente.
+- [ ] Evoluir registros opcionais com minimização de dados.
+- [ ] Garantir exportação, exclusão e privacidade.
+- [ ] Não misturar dados pessoais com telemetria ou progressão do RPG.
+
+## P4 — Aprendizagem, estudos e projetos
 
 - [ ] Organizar disciplinas, trabalhos, provas e sessões de estudo.
 - [ ] Implementar revisão espaçada com parâmetros transparentes.
-- [ ] Criar evidências de aplicação e transferência.
-- [ ] Avaliar acessibilidade e qualidade do feedback.
-- [ ] Evitar alegações de domínio sem evidência.
+- [ ] Relacionar projetos reais a evidências de aprendizagem.
+- [ ] Manter módulos experimentais claramente identificados no Hub.
 
-## Fase 5 — Integração opcional com o mundo
+## P5 — Interoperabilidade seletiva
 
-- [ ] Definir contrato de eventos versionado.
-- [ ] Implementar ponte isolada e idempotente.
-- [ ] Enviar somente eventos de aprendizagem/projeto permitidos.
-- [ ] Não enviar dados pessoais ou de saúde.
-- [ ] Testar funcionamento independente dos dois sistemas.
-- [ ] Criar recompensas narrativas/cosméticas opcionais sem punição.
+- [ ] Definir contratos de eventos versionados.
+- [ ] Implementar exportação/importação manual, validada e idempotente.
+- [ ] Preservar origem, horário e significado dos registros.
+- [ ] Não sincronizar automaticamente dados pessoais.
+- [ ] Integrar o RPG apenas com eventos de aprendizagem/projetos autorizados.
+- [ ] Testar que todos os módulos funcionam independentemente.
 
-## Fase 6 — Revisão e expansão
+## P6 — Revisão e expansão
 
 - [ ] Avaliar utilidade real e custo de manutenção.
 - [ ] Revisar riscos e métricas.
 - [ ] Remover ou simplificar funcionalidades sem benefício.
-- [ ] Planejar módulos opcionais restantes.
-- [ ] Atualizar ADRs, documentos e issue #15.
+- [ ] Atualizar ADRs, documentos e issues.
 
-## Ordem de prioridade
+## Regras de prioridade
 
-1. Preservar saves e sistemas existentes.
-2. Garantir integridade de dados e recuperação.
-3. Estabelecer fronteiras entre jogo e gestor.
-4. Entregar funcionalidades essenciais pequenas.
-5. Testar em dispositivos reais.
-6. Ampliar somente com evidência de utilidade.
+1. Hub Android e navegação única.
+2. Compilação, estabilidade e preservação de dados.
+3. Acesso aos módulos existentes.
+4. Implementação do gestor pessoal e evolução do caderno.
+5. Interoperabilidade de dados.
+6. Expansões do mundo e novos módulos.
 
-## Critério de passagem entre fases
+Nenhuma expansão isolada deve atrasar a entrega do Hub funcional, salvo correção crítica de segurança, integridade ou regressão.
 
-Uma fase só avança quando sua saída está documentada, os critérios de aceite foram verificados e riscos críticos possuem mitigação. A existência de uma tela ou commit não equivale a uma fase concluída.
+## Critério de passagem
+
+Uma fase só avança quando sua saída está documentada, os critérios de aceite foram verificados e riscos críticos possuem mitigação. Um commit, uma tela ou uma compilação isolada não equivale a uma fase concluída.
