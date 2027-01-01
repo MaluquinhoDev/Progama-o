@@ -68,10 +68,16 @@ final class ReminderScheduler {
         candidate.set(Calendar.SECOND, 0);
         candidate.set(Calendar.MILLISECOND, 0);
         if (!candidate.after(now)) candidate.add(Calendar.DAY_OF_YEAR, 1);
-        for (int attempt = 0; attempt < 3; attempt++) {
-            int minute = candidate.get(Calendar.HOUR_OF_DAY) * 60 + candidate.get(Calendar.MINUTE);
-            if (!isQuiet(minute, quietStart, quietEnd)) return candidate.getTimeInMillis();
-            candidate.add(Calendar.DAY_OF_YEAR, 1);
+
+        int minute = candidate.get(Calendar.HOUR_OF_DAY) * 60 + candidate.get(Calendar.MINUTE);
+        if (isQuiet(minute, quietStart, quietEnd)) {
+            if (quietStart > quietEnd && minute >= quietStart) {
+                candidate.add(Calendar.DAY_OF_YEAR, 1);
+            }
+            candidate.set(Calendar.HOUR_OF_DAY, quietEnd / 60);
+            candidate.set(Calendar.MINUTE, quietEnd % 60);
+            candidate.set(Calendar.SECOND, 0);
+            candidate.set(Calendar.MILLISECOND, 0);
         }
         return candidate.getTimeInMillis();
     }
