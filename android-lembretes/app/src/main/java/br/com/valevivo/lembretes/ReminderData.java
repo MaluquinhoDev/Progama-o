@@ -19,12 +19,12 @@ final class ReminderData {
     }
 
     static final Item[] ITEMS = {
-        new Item(1, "Começar o dia", "Escolha uma prioridade possível para hoje. O restante pode esperar.", 9 * 60, true),
-        new Item(2, "Refeição e pausa", "Faça uma pausa para comer com atenção, sem pressa ou cobrança.", 12 * 60 + 30, false),
+        new Item(1, "Começar com intenção", "Antes de entrar no feed, faça uma pausa e escolha uma prioridade possível.", 9 * 60, true),
+        new Item(2, "Alimentação com atenção", "Perceba fome e saciedade com tranquilidade, sem contar ou julgar alimentos.", 12 * 60 + 30, false),
         new Item(3, "Água e movimento", "Uma pausa breve: água, alongamento ou alguns passos.", 15 * 60, true),
-        new Item(4, "Estudos", "Um bloco de estudo possível já conta. Escolha uma tarefa pequena.", 19 * 60, false),
-        new Item(5, "Autocuidado", "Confira o que precisa de cuidado hoje, respeitando seu ritmo.", 20 * 60 + 30, false),
-        new Item(6, "Desacelerar", "Comece a encerrar o dia. Descanso também faz parte do progresso.", 21 * 60 + 30, true)
+        new Item(4, "Estudo focado", "Escolha um assunto e faça um bloco possível de estudo.", 19 * 60, false),
+        new Item(5, "Atenção e reflexão", "Reserve um momento para sua prática de atenção, como “Som de uma Mão”.", 20 * 60 + 30, false),
+        new Item(6, "Desacelerar", "Comece a encerrar o dia. Descanso também faz parte do desenvolvimento.", 21 * 60 + 30, true)
     };
 
     static Item get(int id) {
