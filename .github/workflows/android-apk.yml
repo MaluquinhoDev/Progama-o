@@ -32,6 +32,8 @@ jobs:
           gradle-version: '8.9'
       - name: Configurar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Instalar plataforma e ferramentas Android
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Compilar APK
