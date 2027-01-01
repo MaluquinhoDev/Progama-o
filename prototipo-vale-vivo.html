@@ -85,8 +85,21 @@
 (()=> {
 "use strict";
 const KEY="vale-vivo-prototype-v1";
-const today=()=>new Date().toISOString().slice(0,10);
-const dayOffset=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const localDate=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day};
+const today=()=>localDate(new Date());
+const dayOffset=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return localDate(d)};
+const validDate=s=>{if(typeof s!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return false;const [y,m,d]=s.split("-").map(Number);const date=new Date(y,m-1,d);return date.getFullYear()===y&&date.getMonth()===m-1&&date.getDate()===d};
+const emptyState=()=>({version:1,tasks:[],habits:[],studies:[],projects:[]});
+const validData=d=>{
+ if(!d||typeof d!=="object"||d.version!==1||!Array.isArray(d.tasks)||!Array.isArray(d.habits)||!Array.isArray(d.studies)||!Array.isArray(d.projects))return false;
+ if(d.tasks.length>2000||d.habits.length>500||d.studies.length>5000||d.projects.length>1000)return false;
+ const ids=new Set();
+ const uniqueId=x=>typeof x.id==="string"&&x.id.length>0&&x.id.length<=80&&!ids.has(x.id)&&(ids.add(x.id),true);
+ return d.tasks.every(x=>x&&typeof x==="object"&&uniqueId(x)&&typeof x.title==="string"&&x.title.length<=90&&typeof x.area==="string"&&(x.due===""||validDate(x.due))&&typeof x.done==="boolean")
+ &&d.habits.every(x=>x&&typeof x==="object"&&uniqueId(x)&&typeof x.name==="string"&&x.name.length<=60&&Array.isArray(x.days)&&x.days.length<=5000&&x.days.every(validDate))
+ &&d.studies.every(x=>x&&typeof x==="object"&&uniqueId(x)&&typeof x.topic==="string"&&x.topic.length<=90&&Number.isInteger(x.minutes)&&x.minutes>=1&&x.minutes<=1440&&validDate(x.date)&&typeof x.kind==="string"&&x.kind.length<=50)
+ &&d.projects.every(x=>x&&typeof x==="object"&&uniqueId(x)&&typeof x.name==="string"&&x.name.length<=70&&typeof x.description==="string"&&x.description.length<=150&&Number.isInteger(x.progress)&&x.progress>=0&&x.progress<=100&&typeof x.status==="string"&&x.status.length<=40);
+};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const seed=()=>({
  version:1,
@@ -105,9 +118,9 @@ const seed=()=>({
  ],
  projects:[{id:uid(),name:"Vale Vivo",description:"Protótipo de gestão pessoal independente do RPG.",progress:35,status:"Em andamento"},{id:uid(),name:"Laboratório de programação",description:"Oficinas e desafios de aprendizagem.",progress:65,status:"Em andamento"}]
 });
-let state;
-try{const raw=localStorage.getItem(KEY);state=raw?JSON.parse(raw):seed();if(!state||state.version!==1)state=seed()}catch(e){state=seed()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){toast("Não foi possível salvar: armazenamento indisponível.")}};
+let state,storageBlocked=false;
+try{const raw=localStorage.getItem(KEY);if(raw===null)state=seed();else{const parsed=JSON.parse(raw);if(!validData(parsed))throw Error("Dados locais incompatíveis ou corrompidos.");state=parsed}}catch(e){state=emptyState();storageBlocked=true}
+const save=()=>{if(storageBlocked){toast("Gravação bloqueada para preservar dados locais inválidos. Exporte ou apague os dados antes de continuar.");return false}try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){storageBlocked=true;toast("Falha ao salvar. Os dados atuais permanecem na tela, mas não foram gravados.");return false}};
 const $=id=>document.getElementById(id);
 const fmtDate=s=>new Date(s+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -132,12 +145,12 @@ function exportData(){const blob=new Blob([JSON.stringify({app:"ValeVivoPrototyp
 document.addEventListener("click",e=>{const nav=e.target.closest("[data-view]");if(nav)go(nav.dataset.view);const goto=e.target.closest("[data-goto]");if(goto)go(goto.dataset.goto);const modal=e.target.closest("[data-modal]");if(modal)openModal(modal.dataset.modal);const delTask=e.target.closest("[data-delete-task]");if(delTask){state.tasks=state.tasks.filter(t=>t.id!==delTask.dataset.deleteTask);save();render()}const delHabit=e.target.closest("[data-delete-habit]");if(delHabit){state.habits=state.habits.filter(h=>h.id!==delHabit.dataset.deleteHabit);save();render()}const delProject=e.target.closest("[data-delete-project]");if(delProject){state.projects=state.projects.filter(p=>p.id!==delProject.dataset.deleteProject);save();render()}});
 document.addEventListener("change",e=>{if(e.target.matches("[data-task]")){const t=state.tasks.find(x=>x.id===e.target.dataset.task);if(t)t.done=e.target.checked;save();render()}if(e.target.matches("[data-habit]")){const h=state.habits.find(x=>x.id===e.target.dataset.habit);if(h){h.days=h.days.filter(d=>d!==today());if(e.target.checked)h.days.push(today())}save();render()}if(e.target.id==="taskFilter")renderTaskLists();if(e.target.matches("[data-project-progress]")){const p=state.projects.find(x=>x.id===e.target.dataset.projectProgress);if(p)p.progress=Number(e.target.value);save();renderProjects()}});
 $("quickAdd").addEventListener("click",()=>openModal("task"));$("cancelModal").addEventListener("click",closeModal);$("saveModal").addEventListener("click",saveModal);$("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))closeModal()});$("exportBtn").addEventListener("click",exportData);$("exportTop").addEventListener("click",exportData);
-$("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error("Arquivo maior que 2 MB.");const parsed=JSON.parse(await file.text());const d=parsed.data;if(parsed.app!=="ValeVivoPrototype"||parsed.version!==1||!d||d.version!==1||!Array.isArray(d.tasks)||!Array.isArray(d.habits)||!Array.isArray(d.studies)||!Array.isArray(d.projects))throw Error("Formato ou versão incompatível.");if(!confirm("A restauração substituirá os dados atuais deste protótipo. Continuar?"))return;state=d;save();render();toast("Backup restaurado.")}catch(err){toast("Importação recusada: "+err.message)}finally{e.target.value=""}});
-$("clearBtn").addEventListener("click",()=>{if(confirm("Apagar permanentemente os registros deste protótipo neste navegador? Exporte um backup antes, caso precise deles.")){state={version:1,tasks:[],habits:[],studies:[],projects:[]};save();render();toast("Dados locais apagados.")}});
+$("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error("Arquivo maior que 2 MB.");const parsed=JSON.parse(await file.text());const d=parsed.data;if(parsed.app!=="ValeVivoPrototype"||parsed.version!==1||!validData(d))throw Error("Formato, versão ou campos inválidos.");if(!confirm("A restauração substituirá os dados atuais deste protótipo. Continuar?"))return;state=d;storageBlocked=false;if(!save())throw Error("Não foi possível gravar os dados restaurados.");render();toast("Backup restaurado.")}catch(err){toast("Importação recusada: "+err.message)}finally{e.target.value=""}});
+$("clearBtn").addEventListener("click",()=>{if(confirm("Apagar permanentemente os registros deste protótipo neste navegador? Exporte um backup antes, caso precise deles.")){state=emptyState();storageBlocked=false;if(save()){render();toast("Dados locais apagados.")}}});
 $("taskFilter").addEventListener("change",renderTaskLists);
 window.addEventListener("resize",()=>drawCharts());
 $("todayLabel").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-render();go("overview");
+render();go("overview");if(storageBlocked)toast("Atenção: dados locais inválidos foram preservados; novas gravações estão bloqueadas.");
 })();
 </script>
 </body></html>
