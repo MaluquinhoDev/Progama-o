@@ -1,8 +1,36 @@
-# Vale Vivo — Lembretes Android
+# Vale Vivo — Aplicativo Android
 
-Aplicativo Android nativo e independente para lembretes e acompanhamento leve de práticas diárias. Complementa o Vale Vivo e o Caderno pessoal; não substitui nem altera os dados desses módulos.
+**Direção do produto:** este APK será o ponto de entrada principal do ecossistema Vale Vivo, com um Hub central/lobby.  
+**Estado atual:** implementação inicial de lembretes; o Hub ainda não foi implementado.  
+**Prioridade:** [issue #16 — Hub central Android](https://github.com/MaluquinhoDev/Progama-o/issues/16).
+
+## Objetivo do aplicativo
+
+O usuário deve abrir um único APK e encontrar as áreas do Vale Vivo em um lobby organizado: Mundo/RPG, Minha Vida, Caderno, Aprendizagem, Projetos e Lembretes/Rotina. Cada módulo deve apresentar seu estado real (disponível, experimental, planejado ou indisponível) e oferecer retorno consistente ao Hub.
+
+O Hub coordena a navegação; não funde bancos de dados, não reescreve os módulos e não exige sincronização automática.
+
+## Estado atual
+
+A versão atual abre diretamente a tela nativa de lembretes. Ela ainda não contém:
+- lobby ou catálogo de módulos;
+- navegação global;
+- WebView para páginas do projeto;
+- empacotamento offline do RPG, Caderno ou protótipo.
+
+O build biométrico mais recente falhou porque `MainActivity` estende `android.app.Activity`, enquanto o construtor de `BiometricPrompt` utilizado exige `FragmentActivity` ou `Fragment`. Não considerar o APK atual como build biométrico validado.
+
+## Arquitetura pretendida
+
+- Shell Android nativo para lobby, catálogo, navegação, permissões e notificações.
+- Módulos nativos continuam nativos.
+- Páginas web selecionadas podem ser carregadas em WebView controlada, com recursos essenciais empacotados no APK para funcionamento offline.
+- Catálogo central descreve id, nome, categoria, tipo de execução, ponto de entrada e estado de cada módulo.
+- Botão Voltar e retorno ao Hub devem funcionar em todos os módulos.
+- Falha de um módulo não deve encerrar o aplicativo nem afetar os dados dos demais.
 
 ## Práticas diárias iniciais
+
 1. **Começar com intenção:** pausar antes do consumo automático de feeds e escolher uma prioridade possível.
 2. **Alimentação com atenção:** perceber fome e saciedade sem contagem de calorias, restrições ou julgamento.
 3. **Água e movimento:** lembrar da hidratação e incluir movimento confortável, mesmo breve.
@@ -12,26 +40,28 @@ Aplicativo Android nativo e independente para lembretes e acompanhamento leve de
 
 Esses itens são pontos de partida, não diagnóstico nem prescrição. O app não transforma dias sem marcação em falha.
 
-## Dados e privacidade
+## Dados e privacidade atuais
+
 - Marcações diárias gravadas em SQLite privado no armazenamento interno do aplicativo.
-- Registro pontual de pausa protegido por AES-GCM, com chave mantida no Android Keystore e autenticação biométrica forte para autorizar a criptografia.
-- A digital não é armazenada nem enviada. O registro protegido permanece local; esta primeira versão guarda apenas o registro de pausa mais recente.
-- Nenhum registro pessoal é enviado ao GitHub, a servidores ou à internet. O GitHub recebe somente o código-fonte genérico.
+- Registro pontual de pausa proposto com AES-GCM e chave no Android Keystore, sujeito a correção de build e validação em aparelho.
+- A digital não é armazenada nem enviada.
+- Nenhum registro pessoal é enviado ao GitHub, a servidores ou à internet.
 - O resumo dos últimos sete dias só é copiado para a área de transferência após ação explícita do usuário.
-- Desinstalar ou limpar os dados do aplicativo remove os dados locais. A chave criptográfica é vinculada ao aparelho e à biometria cadastrada; não há recuperação em outro aparelho. Alterações na biometria podem invalidar a chave.
-- O código público contém apenas a estrutura e os nomes genéricos das práticas, nunca os registros diários.
+- Desinstalar ou limpar os dados do aplicativo remove os dados locais.
+- O Hub não deve alterar estes limites nem compartilhar dados entre módulos sem ação explícita.
 
-## Lembretes
-- Horários configuráveis para começo do dia, alimentação, água/movimento, estudo, atenção e desaceleração.
-- Horário de silêncio configurável (padrão: 22h–7h).
-- Ações na notificação: concluir ou adiar por 30 minutos.
-- Reagendamento diário e restauração após reinicialização do aparelho.
-- Notificações aproximadas com AlarmManager.setAndAllowWhileIdle; não solicita permissão de alarmes exatos.
+## Compatibilidade e build
 
-## Compatibilidade
 - Android 8.0 (API 26) ou superior.
 - Android 13+ exige autorização de notificações.
 - Economia de bateria e políticas do fabricante podem atrasar avisos.
+- O workflow Android APK compila APK debug e publica o arquivo como artefato quando o build passa.
 
-## Compilar
-O workflow Android APK — Vale Vivo Lembretes compila o APK de depuração e publica o arquivo como artefato do GitHub Actions.
+## Ordem de desenvolvimento
+
+1. Corrigir build Android e validar o APK.
+2. Implementar shell e lobby central.
+3. Preservar e integrar os lembretes como módulo.
+4. Inventariar e empacotar o RPG e páginas web selecionadas.
+5. Testar navegação, offline, ciclo de vida e preservação de dados.
+6. Implementar interoperabilidade seletiva somente depois da navegação estável.
