@@ -3,6 +3,8 @@ package br.com.valevivo.lembretes;
 import android.Manifest;
 import android.app.Activity;
 import android.app.TimePickerDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
@@ -16,15 +18,20 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.content.SharedPreferences;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private TextView permissionStatus;
+    private TextView habitProgress;
+    private HabitStore habitStore;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences(ReminderData.PREFS, Context.MODE_PRIVATE);
+        habitStore = new HabitStore(this);
         NotificationHelper.createChannel(this);
         ReminderScheduler.scheduleAll(this);
         buildScreen();
@@ -35,6 +42,11 @@ public class MainActivity extends Activity {
         super.onResume();
         refreshPermissionStatus();
         ReminderScheduler.scheduleAll(this);
+    }
+
+    @Override protected void onDestroy() {
+        if (habitStore != null) habitStore.close();
+        super.onDestroy();
     }
 
     private void buildScreen() {
@@ -56,7 +68,7 @@ public class MainActivity extends Activity {
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         LinearLayout.LayoutParams titleParams = params(); titleParams.topMargin = dp(7);
         root.addView(title, titleParams);
-        TextView intro = label("Pequenos avisos para cuidar do que importa. Sem cobrança, sequência ou punição.", 14, muted);
+        TextView intro = label("Pequenas práticas para cuidar do que importa. Sem cobrança, sequência ou punição.", 14, muted);
         LinearLayout.LayoutParams introParams = params(); introParams.topMargin = dp(7);
         root.addView(intro, introParams);
 
@@ -69,9 +81,53 @@ public class MainActivity extends Activity {
         permissionCard.addView(permissionButton, pButton);
         root.addView(permissionCard, spaced());
 
-        TextView section = label("SEUS LEMBRETES", 12, accent);
+        TextView habitTitle = label("PRÁTICAS DIÁRIAS", 12, accent);
+        habitTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        LinearLayout.LayoutParams hTitleParams = params(); hTitleParams.topMargin = dp(17);
+        root.addView(habitTitle, hTitleParams);
+        TextView habitIntro = label("Marque apenas o que aconteceu hoje. Um dia sem marcações não é um fracasso.", 12, muted);
+        LinearLayout.LayoutParams hIntroParams = params(); hIntroParams.topMargin = dp(5);
+        root.addView(habitIntro, hIntroParams);
+
+        LinearLayout habitCard = card(panel);
+        habitProgress = label("", 13, accent);
+        habitProgress.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        habitCard.addView(habitProgress);
+        String today = HabitStore.todayKey();
+        for (HabitStore.Habit habit : HabitStore.HABITS) {
+            CheckBox check = new CheckBox(this);
+            check.setText(habit.title);
+            check.setTextColor(text);
+            check.setTextSize(14);
+            check.setButtonTintList(android.content.res.ColorStateList.valueOf(accent));
+            check.setChecked(habitStore.isCompleted(today, habit.id));
+            check.setOnCheckedChangeListener((button, checked) -> {
+                habitStore.setCompleted(today, habit.id, checked);
+                refreshHabitProgress(today);
+            });
+            LinearLayout.LayoutParams c = params(); c.topMargin = dp(9);
+            habitCard.addView(check, c);
+            TextView description = label(habit.description, 11, muted);
+            LinearLayout.LayoutParams d = params(); d.leftMargin = dp(34); d.topMargin = dp(1);
+            habitCard.addView(description, d);
+        }
+        refreshHabitProgress(today);
+        Button copySummary = button("Copiar resumo dos últimos 7 dias", accent);
+        copySummary.setOnClickListener(v -> {
+            String summary = habitStore.buildSevenDaySummary();
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("Resumo de hábitos do Vale Vivo", summary));
+                Toast.makeText(this, "Resumo copiado. Os dados continuam neste aparelho.", Toast.LENGTH_LONG).show();
+            }
+        });
+        LinearLayout.LayoutParams copyParams = params(); copyParams.topMargin = dp(12);
+        habitCard.addView(copySummary, copyParams);
+        root.addView(habitCard, spaced());
+
+        TextView section = label("LEMBRETES", 12, accent);
         section.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        LinearLayout.LayoutParams sectionParams = params(); sectionParams.topMargin = dp(12);
+        LinearLayout.LayoutParams sectionParams = params(); sectionParams.topMargin = dp(18);
         root.addView(section, sectionParams);
 
         for (ReminderData.Item item : ReminderData.ITEMS) {
@@ -131,12 +187,18 @@ public class MainActivity extends Activity {
         TextView footer = label("Os horários ficam salvos neste aparelho. O Android pode atrasar avisos em economia de bateria. Os horários são aproximados, não alarmes de precisão.", 11, muted);
         LinearLayout.LayoutParams footerParams = params(); footerParams.topMargin = dp(18);
         root.addView(footer, footerParams);
-        TextView privacy = label("Sem conta, servidor, anúncios, rastreamento ou envio de dados. Desativar um lembrete não apaga registros do Caderno pessoal.", 11, muted);
+        TextView privacy = label("Os registros dos hábitos ficam em um banco privado no aparelho. O resumo só sai do app quando você escolhe copiá-lo. Nada é enviado automaticamente ao GitHub ou à internet.", 11, muted);
         LinearLayout.LayoutParams privacyParams = params(); privacyParams.topMargin = dp(10);
         root.addView(privacy, privacyParams);
 
         setContentView(scroll);
         refreshPermissionStatus();
+    }
+
+    private void refreshHabitProgress(String day) {
+        if (habitProgress != null) {
+            habitProgress.setText("Hoje: " + habitStore.completedCount(day) + " de " + HabitStore.HABITS.length + " práticas marcadas");
+        }
     }
 
     private void chooseTime(int id) {
