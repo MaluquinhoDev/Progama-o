@@ -4,8 +4,11 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const html = fs.readFileSync("prototipo-vale-vivo.html", "utf8");
-const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];
-const source = scripts.at(-1)?.[1];
+const scriptStart = html.lastIndexOf("<script>");
+const scriptEnd = html.indexOf("</script>", scriptStart);
+const source = scriptStart >= 0 && scriptEnd > scriptStart
+  ? html.slice(scriptStart + 8, scriptEnd)
+  : "";
 
 test("o JavaScript embutido do Vale Vivo tem sintaxe válida", () => {
   assert.ok(source, "script principal não encontrado");
