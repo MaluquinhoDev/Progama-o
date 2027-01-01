@@ -22,6 +22,7 @@ Esta documentação transforma os fundamentos já discutidos em regras verificá
 6. [Qualidade, riscos e verificação](qualidade-e-riscos.md) — matriz de riscos, controles, testes e critérios de aceite.
 7. [Roadmap de implantação documental e técnica](roadmap.md) — sequência incremental e dependências.
 8. [Referências e evidências](referencias.md) — fontes técnicas, científicas e limites de interpretação.
+9. [Caderno pessoal](caderno-pessoal.md) — acompanhamento opcional e exportação seletiva para análise no ChatGPT.
 
 ## Relação com a especificação existente
 
@@ -36,8 +37,9 @@ A consolidação conceitual e o plano de riscos já registrados nos comentários
 | Elemento | Situação documental |
 |---|---|
 | Mundo 2D, oficinas educacionais, RPG e salvamento local | Descritos no README do projeto como sistemas existentes |
-| Sistema de gestão pessoal da issue #15 | Especificação; não presumir implementação |
+| Sistema de gestão pessoal da issue #15 | Especificação; o caderno pessoal tem um protótipo independente, não é o sistema completo |
 | Carta, governança, arquitetura transversal e critérios deste conjunto | Formalizados aqui; ainda precisam ser aplicados ao código |
+| Caderno pessoal (sono, alimentação, saciedade, energia, humor e reflexão) | Protótipo em caderno-pessoal.html; IndexedDB local, exportação JSON e resumo manual para ChatGPT; sem criptografia nem envio automático |
 | Controles de privacidade, segurança e qualidade aqui propostos | Requisitos e verificações futuras; não presumir conformidade |
 
 ## Regra de leitura
