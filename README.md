@@ -131,4 +131,4 @@ Arquivo principal: `assets/js/engineering.js`. A Oficina Mecânica, o Computador
 
 ## Governança e documentação do Vale Vivo
 
-A documentação de identidade, princípios, governança, arquitetura, privacidade, aprendizagem, qualidade, riscos e roadmap está em [`docs/vale-vivo/`](docs/vale-vivo/README.md). Ela diferencia sistemas existentes de requisitos e propostas ainda não implementados. A especificação funcional do gestor pessoal permanece na [issue #15](https://github.com/MaluquinhoDev/Progama-o/issues/15).
+A documentação de identidade, princípios, governança, arquitetura, privacidade, aprendizagem, qualidade, riscos e roadmap está em [`docs/vale-vivo/`](docs/vale-vivo/README.md). Ela diferencia sistemas existentes de requisitos e propostas ainda não implementados. A especificação funcional do gestor pessoal permanece na [issue #15](https://github.com/MaluquinhoDev/Progama-o/issues/15). A relação entre os módulos, os limites atuais de armazenamento e a arquitetura futura de interoperabilidade estão descritos em [Integração do ecossistema Vale Vivo](docs/vale-vivo/integracao-ecossistema.md).
