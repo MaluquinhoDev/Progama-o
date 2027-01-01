@@ -70,8 +70,10 @@ final class ReminderScheduler {
         if (!candidate.after(now)) candidate.add(Calendar.DAY_OF_YEAR, 1);
 
         int minute = candidate.get(Calendar.HOUR_OF_DAY) * 60 + candidate.get(Calendar.MINUTE);
+        boolean candidateIsToday = candidate.get(Calendar.YEAR) == now.get(Calendar.YEAR)
+            && candidate.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR);
         if (isQuiet(minute, quietStart, quietEnd)) {
-            if (quietStart > quietEnd && minute >= quietStart) {
+            if (quietStart > quietEnd && minute >= quietStart && candidateIsToday) {
                 candidate.add(Calendar.DAY_OF_YEAR, 1);
             }
             candidate.set(Calendar.HOUR_OF_DAY, quietEnd / 60);
